@@ -42,6 +42,17 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 
 ---
 
+## 2026-11-28 (Plan audit and re-order)
+
+### The queue re-ordered around year-end giving and the two milestones
+**Branch:** `docs/cc/plan-audit-2026-11-28`
+
+- **Why.** The 2026-11-23 audit note said the work had stopped following the queue: since 6 November almost every PR went to maps, the site banner and Language Rights, while the funnel items (1.1, 1.3, 2.1) hadn't moved. This audit checked the plan against the product roadmap, recent team meetings and the open design sessions.
+- **Queue.** Dated moments come first: year-end giving on the new site banner, a GA4 baseline before the December spikes, and the 10 December Language Rights announcement. The two secret-scanning items follow, then search step 1 (data only; closes #379), then design system steps 0–3 and search step 2 on the frame card, then 1.1, 2.1, 1.3 and the homepage. Language and territory pages (2.3) and the maps' further ideas (3.2) move to Next.
+- **Why this work.** Besides donations, the site has a second job: proving the work to funders, press and partners. Each queue item now names its job. Email follow-up (Mailchimp, outside the repo) is recorded as the largest gap between the thesis and the work.
+- **Specs to write.** Native Language AI (a new 2.4 stub, written with Daniel), and the community and learning platform, which is membership-shaped and so sits under 8.
+- **Open questions the re-order settles:** 2.3 question 5, 3.3 question 5 and 9 question 2.
+
 ## 2026-11-28 (Maps, step 2; plan 3.2 closed)
 
 ### Maps on every place page, hover labels and clicks, claims on hover, map analytics (plan 3.2)
