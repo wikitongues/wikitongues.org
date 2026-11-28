@@ -67,12 +67,12 @@ Last reviewed 2026-11-28.
 | 6 | Giving page redesign | The page donors land on; bias it toward monthly | [1.2](#12-giving-page-redesign) |
 | 7 | Donor recognition | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
 | 8 | Dynamic homepage | The first real test of the engagement thesis | [3.1](#31-dynamic-homepage) |
-| 9 | Maps, step 2: interactive territory and region maps (step 1, the locator map, shipped) | Discovery by place | [3.2](#32-maps) |
-| 10 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
+| 9 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
+| 10 | Maps: evaluate further ideas (region shading, a world map, two maps per language) | Decide whether any is worth building | [3.2](#32-maps-further-ideas) |
 
 The order follows the product roadmap, with two exceptions: secret scanning (#1–2) goes first, because a credential shipped in a public build until 2026-11-23 while its alert went unread, and the dated Language Rights announcement (#3) goes before the rest. Search's first step (#379) is small and can ship early.
 
-**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#3), maps (#9), language geography (6.8) and shared styles. FundraiseUp configuration (#4) hasn't started, and #5–7 haven't moved since the donate redesign. Either return to the order or re-order the queue.
+**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#3), maps (3.2), language geography (6.8) and shared styles. FundraiseUp configuration (#4) hasn't started, and #5–7 haven't moved since the donate redesign. Either return to the order or re-order the queue.
 
 ### Next
 
@@ -217,7 +217,7 @@ The *Report on the Global State of Language Rights* on wikitongues.org: a hub, s
 - **Region** `/language-rights/report/{region}/`: a map of its countries, headline, introduction, findings, evidence and story cards, indicator comparison across its countries, the country grid, the treaty register (collapsible), the region's letter from the director.
 - **Country** `/language-rights/report/{country}/`: its territory's map, "At a glance" (headline sentence, language count, baseline and trend, five answers), the six sections with sources collapsed, story card, link to its territory and region.
 - **Territory pages:** a block linking to the country's Released report.
-- **Look** lifts the prototype's HTML into Stylus modules; the map is the 3.2 component; print CSS collapses sources and points to the PDF.
+- **Look** lifts the prototype's HTML into Stylus modules; the map is the wt-maps component; print CSS collapses sources and points to the PDF.
 - **Instrument:** GTM `content_type` for `/language-rights/report/` (see 2.1); the gated PDF reports through the download gateway's existing GA4 funnel events.
 
 ##### Steps
@@ -430,212 +430,35 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 - **Measure:** homepage exit rate, pages per session, and the rate of homepage entries that end in a donation.
 - **Evaluate** 60–90 days after launch by comparing donation rates for visitors who use discovery features against those who don't. That comparison is the thesis test, and its result decides what follows this queue.
 
-#### 3.2 Maps
+#### 3.2 Maps: further ideas
 
-*Now #9. Step 1, the locator map on language pages, shipped 2026-11-23 (see the [archive](docs/plan-archive.md) and [maps.md](docs/maps.md)). Steps 1b, 1c and 2a reached production on 2026-11-25 ([#761](https://github.com/wikitongues/wikitongues.org/pull/761)), with map interaction switched off in Settings → Maps. The claims work (table, undisputed parts, review layers, contested-area display) reached production on 2026-11-26 ([#772](https://github.com/wikitongues/wikitongues.org/pull/772)); map interaction was switched on everywhere the same day. Next: claims on hover, below.*
+*Now #10. To evaluate, not approved to build. The maps built so far are archived ([plan-archive.md](docs/plan-archive.md), 2026-11-28) and described in [maps.md](docs/maps.md).*
 
-##### Step 2: interactive maps
+**Decision needed:** which ideas, if any, become a spec.
 
-**Decided 2026-11-24: prebuilt maps plus a small script, not MapLibre.** Every map stays a wt-maps SVG built ahead of time, and one deferred script (about 3 KB gzipped) adds hover labels and clicks to any map on the page. No tile hosting, no second visual style, and without JavaScript each map is the step 1 image. MapLibre (self-hosted PMTiles) comes back only if pan and zoom, or language point markers, become goals.
-
-- **Every map:** hover labels and clicks, per the step 2a spec below.
-- **Territory pages:** the territory's map (step 1b, shipped in [#741](https://github.com/wikitongues/wikitongues.org/pull/741)), with its neighbouring countries clickable. Languages have no coordinates, so links go from shapes, not language markers.
-- **Region pages:** each territory on the sub-region map links to its page (step 2a). Shading each territory by how many languages it has is a class PHP adds at render, with no rebuild; it gets its own spec. Some territories list hundreds of languages (India: 403): count raw IDs, as territory pages already do.
-- **A world view**, if one is wanted (homepage, region index): one more prebuilt map. Compare a Waterman butterfly with Equal Earth in the Brand style before choosing.
-- **Instrument:** two GA4 events sent by the script; see step 2b.
-- **Order:** step 2a (the settings switch, neighbours tagged in the build, a full rebuild, the script and its CSS); then region shading; then instrumentation.
-- **Idea (2026-11-23): two sidebar maps** for a language with more than one territory: an origin map (where it's traditionally spoken) and a range map (everywhere it's spoken), as Wikipedia's language infoboxes do. The range map needs 6.8's "also spoken in" data; until then the two maps would differ only through the February `territories` copy.
-
-##### Step 1b: territory and sub-region pages
-
-Approved 2026-11-23 (spec: territories in the sidebar, sub-regions beside it, continents held). Built on `feature/cc/maps-place-pages`; see [maps.md](docs/maps.md#territory-and-region-pages). Follow-ups:
-
-- [ ] Eastern Europe: Russia fills the frame and the SVG is 20.1 KB gzipped, just over budget. Accepted for now.
-- [ ] Andorra's (33.4 KB) and South Ossetia's (30.8 KB) hillshades are over the 30 KB image budget, like Tajikistan's.
-- [x] Continent maps: spec below, approved and built 2026-11-24 ([maps.md](docs/maps.md#territory-and-region-pages)). Europe's SVG is over budget.
-- [x] Territory framed in its region with the territory highlighted: tried 2026-11-23; works for mid-sized countries (Ghana, Brazil), loses small islands to a ring (Guam). Decided 2026-11-26: no change, territory pages keep their own framing.
-- [ ] Build tests: framing, globe and ring triggers, and a check in `doctor` for maps whose claimed areas sit far from their places (would have caught the Lawa Headwaters bug).
-- [ ] Guam, French Polynesia and Martinique list no languages: their languages' origin is the nation (6.8 phase C).
-- [x] **Australia & New Zealand moves under Oceania** (decided 2026-11-24; UN M49). Done on local, staging and production (2026-11-25; `doctor` clean on both). Sync to Staging undid it on staging once, because production didn't have it yet. The command used: `wp term update region $(wp term get region australia-new-zealand --by=slug --field=term_id) --parent=$(wp term get region oceania --by=slug --field=term_id)`. The taxonomy is edited in WordPress, not synced. URLs don't change. Its sub-region map (`set-c2f998001d7e`) is already built; until the edit, `doctor` lists it as left over.
-
-##### Step 1c: continent maps (approved and built 2026-11-24)
-
-Maps for the five continent pages.
-
-**Glossary.** *Continent:* a top-level `region` term. *Sub-region:* its child term. *Small territory:* under the ring threshold in the frame (largest island under 150 square units). *Island sub-region:* its land covers under 15% of the area its territories span (measured 2026-11-24: island groups 0–11%, all others 21% or more).
-
-**Entities**
-
-| Thing | Stored | Source |
+| Idea | What it is | Status |
 |---|---|---|
-| Continent frame (centre, radius in degrees) | a table in `place-maps.php`, keyed on the term slug | editorial |
-| Group: territory → sub-region | `sets.json`, rebuilt on every export | `region` taxonomy |
-| Halo sub-regions | worked out by the build (`render.mjs`) | the island rule, on the drawn areas |
+| Region shading | Shade each territory on a sub-region map by how many languages it has (a class PHP adds at render, no rebuild; count raw IDs, India lists 403) | Unsure it is wanted |
+| A world map | One more prebuilt map for the homepage or region index; compare a Waterman butterfly with Equal Earth | Backlogged |
+| Two sidebar maps | For a language in more than one territory: an origin map and a range map, as Wikipedia's infoboxes do; the range map needs 6.8's "also spoken in" | Pinned |
+| Pan, zoom, language markers | MapLibre with self-hosted PMTiles; only if these become goals | Not planned |
 
-**Rules**
-- A continent map draws every published territory in its sub-regions, all active.
-- One strong outline per sub-region; country borders inside it are hidden. **No tints**: sub-regions differ by outline only.
-- No rings. Every small territory shows as a dot. An island sub-region also gets one **halo**: a narrow field grown from its islands and joined along a minimum spanning tree, under the land, with a thin edge.
-- The frame is set per continent (centre, radius, roll, crop, include), tuned by eye so margins are even; Europe's is fitted, so Russia is drawn whole, and includes the Canary Islands (2026-11-24). The set key stays the hash of the record IDs; frame, groups and halos travel as set options, like `globe`.
-
-**Example cases**
-
-| Continent | Expected |
-|---|---|
-| Americas | four outlines; the Caribbean is one halo (seen in round 3) |
-| Oceania | Micronesia, Melanesia and Polynesia are one halo each; Polynesia touches Melanesia near Fiji (round 3) |
-| Africa | six outlines, no halo; Comoros, Mauritius and Seychelles as dots |
-| Europe | four outlines; Russia whole, so the frame reaches the Pacific |
-| Asia | five outlines, no halo; the Maldives and Singapore as dots |
-| Australia & New Zealand | a sub-region of Oceania (moved 2026-11-24): outlined in Oceania's map, no halo |
-
-**Display.** In the sidebar under the title, as on sub-region pages. Outlines, halos and dots in brand deep blue on parchment. Region borders only (2026-11-24): no country borders inside the continent or round it.
-
-**Decisions (2026-11-24)**
-- Small territories outside island sub-regions get dots too.
-- Sidebar, like sub-region maps.
-- One style, Light full (2026-11-24); the dark styles' palettes were dropped with them.
-- Australia & New Zealand is a sub-region of Oceania.
-
-**Out of scope:** tints, the world view, interactivity (step 2).
-
-##### Step 2a: hover labels and clicks (approved 2026-11-23)
-
-Prototype on branch `claude/maps-interactivity-01b803`, from before option B.
-
-**Glossary.** *Place:* a territory or subdivision a map highlights (`data-place` = its record ID). *Neighbour:* any other country in the frame. *Contested area:* a Natural Earth disputed area (`data-area`). *Link table:* per figure, record ID → label and URL (`data-wt-map` JSON), built at render.
-
-**Rules**
-- Places and neighbours resolve by record ID, never by title. Neighbours get `data-place` in the build (`render.mjs`, on land shapes), so map units such as France (`units:FXX`) resolve too. That needs a full rebuild.
-- A territory links to its page. A subdivision links to its nation's page and is labelled "Part of" the nation. A place with no published page gets a label and no link.
-- A contested area shows its Natural Earth name and "Contested area", and never links.
-- The SVG stays `role="img"` with no tab stops. The place links next to the map are the keyboard and screen reader path; focusing one outlines its place.
-- Mouse: hover labels, click opens. Touch: the first tap labels with an "Open" link, a second tap opens.
-- On/off in Settings → Maps, like the sidebar map.
-
-**Example cases**
-
-| Language | Shape | Label | Click |
-|---|---|---|---|
-| Tahitian | French Polynesia (rings) | French Polynesia | its territory page |
-| Hawaiian | Hawaii (subdivision) | Hawaii · Part of the United States | United States page |
-| French | six places | each name | each page |
-| Ukrainian | Crimea | Crimea · Contested area | none |
-| Ukrainian | Poland (neighbour) | Poland | Poland page |
-| Spanish | France (neighbour, unit FXX) | France | France page |
-
-**Display.** An outline above all layers: brand blue on a parchment casing. Fills don't change. A black label chip. No other affordance than the pointer cursor. The CSS is its own partial, `wt-maps-interactive.styl`.
-
-**Costs (prototype, local data).** Places: no extra queries, 0.14–0.30 KB gzipped per map. Neighbours resolved in PHP measured +1 to +5 queries and up to 2.5 KB (French); tagging them in the build removes the queries. Script 2.7 KB gzipped, deferred.
-
-**Out of scope.** Zoom and pan, labels drawn on the map, links to languages, subdivision pages.
-
-| Date | Decision | Why |
-|---|---|---|
-| 2026-11-23 | Links resolve at render through one JSON table per figure; the SVGs stay shared | No per-language SVGs, no rebuild for links |
-| 2026-11-23 | Neighbours clickable, tagged in the build | Discovery by place; covers map units |
-| 2026-11-23 | Contested areas use Natural Earth names and never link | Neutral borders |
-| 2026-11-23 | No extra affordance; on/off in Settings → Maps | Quiet by default; can be turned off without a deploy |
-| 2026-11-23 | Keyboard and screen readers use the links next to the map | No duplicate tab stops |
-| 2026-11-24 | One map style, Light full; the other three, the fog and their files are retired | Organizational buy-in for Light full |
-| 2026-11-24 | Continent maps label and open regions, inside and outside the continent, and draw region borders only | A continent page is about its regions, not its countries |
-| 2026-11-24 | Step 2 builds on prebuilt maps, not MapLibre | Reuses step 1's maps and look; about 3 KB of script instead of a map library and hosted tiles |
-| 2026-11-25 | On hover, inactive claimed areas hatch in blue; red stays for the page's places | Red on every hover was too loud (India's claims on Taiwan's map); one meaning per colour |
-| 2026-11-25 | Hover outline: solid round the undisputed part, dashed round claimed areas | Shows every claim, Ukraine's included, without drawing any claim as a settled border |
-| 2026-11-25 | Production ships with map interaction off (Settings → Maps, also off on staging) | Hover outlines show contested areas by control until the claims table lands |
-| 2026-11-26 | Map interaction switched on everywhere (Settings → Maps), once the claims work reached production | Territories are drawn as their undisputed part, so hover outlines no longer take sides; claims on hover follows as an addition |
-| 2026-11-26 | Claims on hover: blue areas sit on plain land, not relief | Relief stays a sign of the page's own places |
-| 2026-11-26 | Small contested areas get no special treatment on hover | The dashed line marks them; a second look isn't worth maintaining |
-| 2026-11-26 | `data-claimants` carries every claimant; active is the `hatch-claimed` class | The script needs neighbours' claims; one meaning for "claimant" across the table and the SVG |
-| 2026-11-26 | Territory pages keep their own framing; no region-framed variant | The current maps work; region framing loses small islands to a ring |
-
-##### Step 2b: map analytics
-
-*Draft for approval (2026-11-26). The last piece of 3.2; once it ships, 3.2 closes and the remaining ideas move to a new epic.*
-
-**Decision needed:** approve the two events and their parameters below; open questions 1–2 have recommendations.
-
-**Glossary.** *Show:* a place's label stays up on the map (hover, tap, or focus on its link next to the map). *Open:* the map sends the visitor to a page (click, or a second tap). *Kind:* what was shown: the page's own `place`, a `neighbour`, a `contested` area, or a `region` (continent maps).
-
-**Rules**
-- The map script pushes two events to `window.dataLayer`, as the download gateway does; GTM forwards them to GA4. No gtag code.
-- `map_place_show` fires when a label has stayed up for 1 second, once per place per page view. A pointer sweeping across the map sends nothing.
-- `map_place_open` fires on every open from the map, just before the browser leaves (new-tab clicks included). Contested areas never open, so never send it.
-- Parameters, the same on both: `place_name` (the label's name), `place_id` (the record ID; empty for contested areas and regions), `place_kind`, `input` (`mouse`, `touch` or `list`).
-- Page type is not sent by the script: the GA4 tags add GTM's `content_type` variable, so a language page and a territory page report apart.
-- Nothing personal is sent; record IDs and place names only.
-
-**Example cases**
-
-| Page | Visitor does | Event | place_name | place_kind | input |
-|---|---|---|---|---|---|
-| Ukrainian | rests the pointer on Russia | `map_place_show` | Russia | neighbour | mouse |
-| Ukrainian | clicks Poland | `map_place_open` | Poland | neighbour | mouse |
-| Hawaiian | taps Hawaii, then taps again | show, then open (to the United States page) | Hawaii | place | touch |
-| Ukrainian | rests on Crimea | `map_place_show` (no `place_id`) | Crimea | contested | mouse |
-| Europe | clicks Western Europe | `map_place_open` | Western Europe | region | mouse |
-| French | tabs to the Monaco link next to the map | `map_place_show` | Monaco | place | list |
-| Ukrainian | sweeps across six countries in two seconds | nothing | | | |
-| Ukrainian | rests on Russia, leaves, comes back | one show only | | | |
-
-**Display.** None: nothing on the page changes.
-
-**Setup outside the code (GTM and GA4, by hand).** 4 data-layer variables, 2 custom-event triggers, 2 GA4 event tags (with `content_type`); register `place_name`, `place_kind` and `input` as custom dimensions. Check in GTM preview on staging before production.
-
-**Open questions**
-1. Two events, or one `map_interaction` with an `action` parameter (the earlier plan line)? *Recommend two:* matches the gateway's naming, and either can be marked a key event on its own.
-2. Is 1 second the right hold before a show counts? *Recommend 1 second;* change it later without touching GA4.
-
-**Out of scope.** Which claimed areas lit up, maps scrolled into view, clicks on the place links next to the map (ordinary links), GA4 reports and dashboards.
-
-##### Claims on hover (what is left of the claims spec)
-
-*Draft for approval (2026-11-26). The claims table and the contested-area display shipped to production on 2026-11-26 ([archive](docs/plan-archive.md), [maps.md](docs/maps.md)); interaction is on everywhere. This adds the hover part.*
-
-**Glossary.** *Claimant:* a place the claims table says claims an area (any place, on the map or not). *Active area:* one a place on the map claims or is (already red-hatched, or Taiwan's dashed `edge` on its own map). *Hovered place:* a place or neighbour under the pointer, or focused from the list next to the map.
-
-**Rules**
-- Hovering a place lights every contested area on the map whose claimants include it. Areas out of frame show nothing.
-- A lit area that is active keeps its red hatch. Any other is hatched in the hover blue over plain land. Red only ever marks the page's places.
-- The hover outline is one line: solid round the place's undisputed part, dashed round its lit areas, nothing along the borders between them or between two lit areas.
-- Hovering a contested area outlines that area only and lights nothing else. Its label stays "Crimea · Contested area". Labels never name claimants or who administers an area.
-- Touch: a tap does what hover does; a second tap opens the place's page (step 2a, unchanged).
-- Data: the build writes every claimant's record ID on each contested area as `data-claimants`, the claims table's meaning. Active areas are marked by the `hatch-claimed` class, which `Renderer` reads instead of the attribute. Ship the `Renderer` change first (it works on today's SVGs), then the full rebuild.
-
-**Example cases**
-
-| Map | Hover | Lights | Colour |
-|---|---|---|---|
-| Ukrainian | Russia | Crimea, Donetsk, Luhansk, Zaporizhzhia, Kherson | red (active) |
-| Ukrainian | Moldova | Transnistria | blue (thin: the dashed line carries it) |
-| Russian | Ukraine | the same five areas | red |
-| Russian | Georgia | Abkhazia, South Ossetia | blue |
-| Hebrew | Syria | Golan Heights | red |
-| Amis (Taiwan) | China | Taiwan itself | neither: relief stays, dashed line only |
-| China only | India | border areas / Kashmir, Junagadh | red / blue |
-| India + China | China, then India | each one's border areas | red |
-| Any | Crimea | nothing else | label "Crimea · Contested area" |
-
-**Display.** The dashed line is the hover blue on the parchment casing, round red and blue areas alike. The blue hatch is the red one's pattern in `$blue()`, on `--land`. Small areas get no special case.
-
-**Open questions.** None.
-
-**Out of scope.** Naming claims in labels or the list under the map, claims shown on continent (grouped) maps, a legend for the blue.
-
-##### Step 1 follow-ups
+**Open follow-ups** (small, carried over from 3.2)
 
 - [ ] Kashmir naming: Natural Earth's B08 is labelled Gilgit-Baltistan but takes in Azad Kashmir too. Decide the label (claims table `name`).
-- [ ] Credits on the site's credits page (there is none yet): Natural Earth, the Terrain Tiles sources, and the claims note: sources (Natural Earth, our claims table), the claim rule, and how to report an error.
+- [ ] Credits on a site credits page (there is none yet): Natural Earth, the Terrain Tiles sources, and the claims note (sources, the claim rule, how to report an error).
 - [ ] Review tooling: a territory-request issue template, and the contested-areas diff the build writes for each PR.
 - [ ] Put the yearly claims review on Frederico's calendar.
-- [ ] Two maps over budget: Tajikistan's hillshade (32.9 KB) and French's six-place set (20.9 KB gzipped SVG).
+- [ ] Build tests: framing, globe and ring triggers, and a `doctor` check for maps whose claimed areas sit far from their places (would have caught the Lawa Headwaters bug).
 - [ ] Run the `decorate()` test in CI; it skips there because WordPress core isn't in the repository.
+- [ ] Over budget, accepted for now: SVGs for Eastern Europe (20.1 KB gzipped), Russian's set (20.0), French's six-place set (20.9), the Asia (20.6) and Europe continent maps; hillshades for Tajikistan (32.9 KB), Andorra (33.4) and South Ossetia (30.8).
 - [ ] The deploy's delete pass stops at 100 files, so a rebuild that drops more than about 25 maps fails it. Handle before the subdivision rebuild (6.8, Maps step).
 - [ ] Remove the origins fallback (6.8 Steps).
+- [ ] Guam, French Polynesia and Martinique list no languages: their languages' origin is the nation (6.8 phase C).
 
 #### 3.3 Enhanced search
 
-*Now #10. Spec approved 2026-11-24; a clickable mockup is the design reference. Next: step 1.*
+*Now #9. Spec approved 2026-11-24; a clickable mockup is the design reference. Next: step 1.*
 
 **Decision needed:** the gap CTA (open question 1), before step 3.
 
@@ -713,7 +536,7 @@ Prototype on branch `claude/maps-interactivity-01b803`, from before option B.
 2. Should an exact ISO or glottocode jump straight to the language page? Recommend no: the answer card is one click, adds context, and keeps the search measurable.
 3. Include writing systems as a kind? Recommend later; few people search by script.
 4. Subdivisions (Hawaii, Guam's languages) aren't public yet (6.8). Until then, a subdivision name matches nothing of its own.
-5. Queue: this is Now #10, and the 2026-11-23 audit says the order isn't being followed. Keep it there, or move it up?
+5. Queue: this is Now #9, and the 2026-11-23 audit says the order isn't being followed. Keep it there, or move it up?
 
 ##### Out of scope
 
