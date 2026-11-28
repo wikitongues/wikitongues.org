@@ -61,19 +61,18 @@ Last reviewed 2026-11-28.
 |---|---|---|---|
 | 1 | Secret scanning: act on alerts, close the gaps | Scanning flagged the leaked token in February and nobody saw the alert | [7.10](#710-secret-scanning-act-on-alerts-close-the-gaps) |
 | 2 | Browser credential scan | Check what visitors actually receive, before each production deploy | [7.11](#711-browser-credential-scan) |
-| 3 | Site banner: step 0 for Giving Tuesday, step 1 for the Rights announcement | Dated: Giving Tuesday 1 December, Rights announcement 10 December | [1.4](#14-site-banner) |
-| 4 | Language Rights report: hub, region and country pages, released from Airtable and Google Docs | Dated: announcement 10 December, first regional release 19 February | [2.2](#22-language-rights-report) |
-| 5 | FundraiseUp configuration in ACF | Campaign and element IDs out of code, for the year-end campaign and the frequency test in 1.2 | [1.1](#11-fundraiseup-configuration) |
-| 6 | Pages and navigation, with minimal copy | Tell the story, and give contributors a way in (`/contribute`) | [2.1](#21-pages-and-navigation) |
-| 7 | Giving page redesign | The page donors land on; bias it toward monthly | [1.2](#12-giving-page-redesign) |
-| 8 | Donor recognition | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
-| 9 | Dynamic homepage | The first real test of the engagement thesis | [3.1](#31-dynamic-homepage) |
-| 10 | Maps, step 2: interactive territory and region maps (step 1, the locator map, shipped) | Discovery by place | [3.2](#32-maps) |
-| 11 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
+| 3 | Language Rights report: hub, region and country pages, released from Airtable and Google Docs | Dated: announcement 10 December, first regional release 19 February | [2.2](#22-language-rights-report) |
+| 4 | FundraiseUp configuration in ACF | Campaign and element IDs out of code, for the year-end campaign and the frequency test in 1.2 | [1.1](#11-fundraiseup-configuration) |
+| 5 | Pages and navigation, with minimal copy | Tell the story, and give contributors a way in (`/contribute`) | [2.1](#21-pages-and-navigation) |
+| 6 | Giving page redesign | The page donors land on; bias it toward monthly | [1.2](#12-giving-page-redesign) |
+| 7 | Donor recognition | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
+| 8 | Dynamic homepage | The first real test of the engagement thesis | [3.1](#31-dynamic-homepage) |
+| 9 | Maps, step 2: interactive territory and region maps (step 1, the locator map, shipped) | Discovery by place | [3.2](#32-maps) |
+| 10 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
 
-The order follows the product roadmap, with two exceptions: secret scanning (#1–2) goes first, because a credential shipped in a public build until 2026-11-23 while its alert went unread, and the site banner (#3) goes before the rest because Giving Tuesday and the Rights announcement are dated. Search's first step (#379) is small and can ship early.
+The order follows the product roadmap, with two exceptions: secret scanning (#1–2) goes first, because a credential shipped in a public build until 2026-11-23 while its alert went unread, and the dated Language Rights announcement (#3) goes before the rest. Search's first step (#379) is small and can ship early.
 
-**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#4), maps (#10), language geography (6.8) and shared styles. FundraiseUp configuration (#5) hasn't started, and #6–8 haven't moved since the donate redesign. Either return to the order or re-order the queue.
+**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#3), maps (#9), language geography (6.8) and shared styles. FundraiseUp configuration (#4) hasn't started, and #5–7 haven't moved since the donate redesign. Either return to the order or re-order the queue.
 
 ### Next
 
@@ -102,7 +101,7 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 
 #### 1.1 FundraiseUp configuration
 
-*Now #5, after the Rights announcement. The campaign banner it once included is now the site banner (1.4).*
+*Now #4, after the Rights announcement. The campaign banner it once included shipped as the site banner on 2026-11-28 ([site-banner.md](docs/site-banner.md)).*
 
 The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a campaign change needs a deploy. Move all FundraiseUp configuration into an ACF options page ("Fundraising").
 
@@ -110,7 +109,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
    - *Default campaign:* `fundraiseup_org_id`, `default_element_id`, `default_campaign_id`.
    - *Active campaign:* `active_campaign_status` (disabled, active or scheduled), `active_campaign_label` (admin only), `active_campaign_id`, `active_campaign_element_id`, `active_campaign_start` and `active_campaign_end`.
 2. **`wt_active_campaign()`** in `template-helpers.php`. It returns the active campaign when its status is `active`, or when it is `scheduled` and today falls within its dates, and the default campaign otherwise. Every template reads IDs through it, so none are hardcoded.
-3. **Site banner.** A donation-form banner (1.4) stores its own campaign code. Once this lands, a blank code could fall back to `wt_active_campaign()`.
+3. **Site banner.** A donation-form banner ([site-banner.md](docs/site-banner.md)) stores its own campaign key. Once this lands, a blank code could fall back to `wt_active_campaign()`.
 
 - **Before starting:** find every template and editorial link that opens a FundraiseUp element, so that none stays hardcoded.
 - **Instrument:** `campaign_cta_click` (`campaign_slug`, `cta_type`). Keep `donate_cta_click` with `cta_location` on every donate placement.
@@ -118,7 +117,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 #### 1.2 Giving page redesign
 
-*Now #7.*
+*Now #6.*
 
 `/donate` runs `template-donate.php`, which has live stats, the donation links and CTA tracking. The redesign should make the page do the persuading:
 
@@ -131,7 +130,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 #### 1.3 Donor recognition
 
-*Now #8. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
+*Now #7. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
 
 Donors are People: add a **Donor** term to `people-type`, so a board member who donates stays one record ([content-model.md → People](docs/content-model.md#people)).
 
@@ -145,107 +144,11 @@ Donors are People: add a **Donor** term to `people-type`, so a board member who 
 - **Instrument:** `donor_story_view` (`surface`).
 - **Follow-on:** donor cards in galleries on campaign pages and the homepage.
 
-#### 1.4 Site banner
-
-*Approved 2026-11-28. Now #3. Step 0 merged (#783); on production by Monday 30 November for Giving Tuesday (1 December). Step 1 by 9 December for the Language Rights announcement (10 December).*
-
-**The job.** One strip above the header on every page, set by editors, that points this week's attention at one thing: a gift or a launch. It replaces the alert banner (`banner_alert_*` in Global Options), which has no schedule, no tracking and no dismiss, opens its link in a new tab, and is unused (Off; last copy "Help us make Wikitongues better!").
-
-##### Glossary
-
-| Term | Means |
-|---|---|
-| **Site banner** | The strip at the top of every page, above the header. Code: `site_banner`. Not a **page banner** (`banner--main`, the editorial `banner_layout`, 5.5), which is the hero inside one page |
-| **Banner** | One row in the site banner list: an ID, a message, a button and a schedule |
-| **Banner ID** | A slug the editor sets once (`giving-tuesday-2026`). Analytics and dismissals key on it, never on the message |
-| **Live** | Switched On, and now (Eastern) falls within its start and end |
-| **Target page** | Where the button leads. For a donation-form button, `/donate` |
-| **Archived** | A banner whose end has passed. Worked out from its end date, never stored; moving the end later restores it |
-
-##### Rules
-
-| # | Rule |
-|---|---|
-| 1 | At most one banner shows: the first live banner in list order. Editors set priority by dragging rows. |
-| 2 | A banner is live when its switch is On and now falls within its window. Start and end are optional: no start means from now, no end means until switched off. Off always wins. |
-| 3 | Times are entered and checked in Eastern (`America/New_York`), whatever the site timezone. Production runs on UTC (`gmt_offset` 0), and changing that would shift post dates. Every time field is labelled "Eastern". |
-| 4 | Liveness is decided on each page request. Production has no page cache (checked 2026-11-28: no cache headers, every request reaches PHP), so a banner appears on the first request after its start. If a page cache is ever added, this check moves client-side first. |
-| 5 | The button is a **link** (any URL) or a **donation form** (a FundraiseUp campaign key, `FUN…`, opened as the modal over the current page with `?form=`). Both open in the same tab. A donation-form banner can't be saved without a key, and the `X…` element codes in `donorsupport.co` links are refused: they look like campaign codes but `?form=` ignores them. |
-| 6 | A banner never shows on its target page. |
-| 7 | The message is plain text, one line, at most 100 characters; the button label at most 24. ACF enforces both. Output is escaped. |
-| 8 | Every click sends `site_banner_click` (`banner_id`, `cta_type`) and carries `data-cta-location="site-banner"`, so donation clicks also count in `donate_cta_click`. A visible banner sends `site_banner_view` once per page; dismissing sends `site_banner_dismiss`. |
-| 9 | A dismissed banner stays hidden for that banner ID in that browser (localStorage). A new ID shows again; edited copy under the same ID doesn't. |
-| 10 | Nothing live means no strip, and the masthead takes no space. |
-| 11 | An end before its start can't be saved. |
-| 12 | Banner IDs are unique in the list; a duplicate can't be saved. |
-| 13 | Archived banners stay in the list, in place. The admin page hides them behind "Show archived (n)", decided when the page loads, so a banner never vanishes while being edited. Nothing is moved or deleted for them. |
-| 14 | Banner rows are autoloaded, so reading them costs no queries beyond the one WordPress already makes. Saving the page sets autoload on every banner row (absolute state, safe to repeat). |
-
-##### Example cases
-
-| Case | Data | Result |
-|---|---|---|
-| Giving Tuesday | `giving-tuesday-2026`; On; 1 Dec 00:00 → 23:59 ET; donation form with the GT campaign code; message names the matching gift | Appears at 00:00 ET (05:00 UTC) on every page except `/donate`; gone at midnight with nobody touching it |
-| GT, no campaign code by Monday | Button type donation form, code blank | Can't be saved (rule 5). The editor uses a link to `/donate` instead |
-| Rights announcement | `language-rights-launch`; 10 Dec → 24 Dec 23:59 ET; link to `/language-rights` | Shows everywhere except `/language-rights` |
-| Overlap | `year-end-2026` (26–31 Dec) dragged above an announcement with no end | Year-end shows 26–31 Dec; the announcement comes back on 1 Jan (rule 1) |
-| Emergency off | GT switched Off at 14:00 on 1 Dec | Gone on the next request (rules 2, 4) |
-| Visitor dismissed GT | The Rights banner starts on 10 Dec | The Rights banner shows (rule 9) |
-| All Off, or an empty list | — | No strip (rule 10) |
-| Giving Tuesday, a week later | End 2 Dec has passed | Archived: hidden on the admin page behind "Show archived (1)"; its pill reads "Archived · ended 2 Dec". Moving the end to next year brings it back on the next load (rule 13) |
-
-##### Admin
-
-Its own options page, **Site banner**, in the admin menu, not inside Global Options:
-
-1. **Now showing:** a read-only line at the top, worked out when the page loads. "Live now: giving-tuesday-2026, until 1 Dec 11:59 pm Eastern" · "Next: language-rights-launch, from 10 Dec 12:00 am Eastern" · "Nothing is showing."
-2. **Banners:** a repeater whose collapsed rows show the ID and the switch. Each row has two parts. *Content:* ID, message, button label, button type, then URL or campaign code. *Schedule:* switch (On/Off), start, end.
-
-3. **Schedule status:** a pill right-aligned on each banner's Schedule heading: Off, Scheduled (with its start), Live now (with its end), Live but outranked by a banner above it (rule 1), Archived, or End is before start. It follows the form as edited, before saving, using rule 2.
-
-Step 0 shipped the repeater capped at one row; step 1 removes the cap. Field names don't change, so no data moves.
-
-##### Display
-
-Where the alert banner sits today: the first child of the sticky `.wt_masthead`, above the header, in the same blue and parchment. On desktop the message and button share one line; on mobile the button wraps below. *(Step 1)* A close button at the right.
-
-##### Steps
-
-| # | PR | Done when |
-|---|---|---|
-| 0 | Options page and fields (one row); `wt_site_banner()` returns the live banner, unit-tested against the example cases; the render module replaces `banner--alert.php`; rules 1–8, 10–11. The `banner_alert_*` fields and module are removed. Nothing migrates: the old option rows stay in the database, unused | On production by Mon 30 Nov. The GT row is saved, and a test row with a window in the next few minutes switches on and off by itself on staging. The click shows in DebugView |
-| 1 | Any number of rows, with unique IDs, archived banners filtered (rule 13), autoloaded rows (rule 14), Now showing, the view event (dismiss shipped early, 2026-11-28). Built 2026-11-28 | By 9 Dec, with the Rights banner scheduled |
-| 2 | *Nice to have, after the plan's Now queue ships.* Skeleton state for the admin page: one banner open with its empty fields, and a preview of the strip with plain placeholder blocks (not example text) where the message and button go, filled as the editor types. See *Admin* in [Ideas](#ideas) | An empty page shows the shape of a banner without instructions |
-
-##### Open questions
-
-1. **GT campaign in FundraiseUp:** who creates it, with the matching gift attached, and sends the campaign code before Monday? Without one, the banner links to `/donate` (example case 2).
-2. **Matching-gift wording:** the amount and the terms the copy can state ("Gifts matched up to $X today").
-3. **Rights banner start:** midnight on 10 Dec, or the hour of the announcement?
-
-##### Out of scope
-
-FundraiseUp configuration (1.1); countdowns and progress bars; audience or per-page targeting beyond rule 6; A/B tests; pop-ups; an urgent variant; translations.
-
-##### Decision log
-
-| Date | Decision | Why |
-|---|---|---|
-| 2026-11-28 | The site banner is its own entity, apart from FundraiseUp configuration (1.1) | The Rights banner is an announcement, not a campaign, and Giving Tuesday can't wait for the config work |
-| 2026-11-28 | It replaces the alert banner instead of running beside it | One strip, one set of controls; the alert banner was unused |
-| 2026-11-28 | Its own admin page, with a schedule per banner | A clear set of controls that can grow (user's request) |
-| 2026-11-28 | Times are Eastern | The organization works on Eastern time; the site clock is UTC |
-| 2026-11-28 | A list from step 0, capped at one row | Step 1 lifts the cap without moving data |
-| 2026-11-28 | Copy ships without review beforehand; Kristen reviews it after launch | The dates are close and fixed |
-| 2026-11-28 | No row limit; ended banners are *archived* by a filter, not moved, and rows are autoloaded | A limit forces clean-up mid-campaign. A filter has no write path to re-run or undo. Unloaded rows cost about 12 queries per page view for one banner |
-| 2026-11-28 | Dismiss moves from step 1 to before Giving Tuesday; text before the message's first colon is its bold lead-in | The banner sits in the sticky masthead, so one you can't close costs space on every page |
-| 2026-11-28 | Admin pages show more and tell less: skeleton states, not instructions. A nice-to-have once the plan ships | An editor understands a page from its shape faster than from text about it |
-
 ### 2. Pages & storytelling
 
 #### 2.1 Pages and navigation
 
-*Now #3, with minimal copy (decided 2026-09-13).*
+*Now #5, with minimal copy (decided 2026-09-13).*
 
 From the roadmap (step 6):
 
@@ -271,7 +174,7 @@ From the roadmap (step 6):
 
 #### 2.2 Language Rights report
 
-*Now #2: dated. The project announcement is on 10 December 2026; South and Central Asia, the first of seven regional releases, goes to press under embargo on 5 February 2027 and launches on 19 February. Dates are from the publishing plan, kept outside the repo.*
+*Now #3: dated. The project announcement is on 10 December 2026; South and Central Asia, the first of seven regional releases, goes to press under embargo on 5 February 2027 and launches on 19 February. Dates are from the publishing plan, kept outside the repo.*
 
 The *Report on the Global State of Language Rights* on wikitongues.org: a hub, seven region pages and one page per country or place (204 rows in Airtable, 171 Docs written). Content is authored in Airtable and Google Docs and reaches the site only through tagged releases, so editing never threatens production. How it works, the statuses and the editorial contract: [docs/language-rights.md](docs/language-rights.md).
 
@@ -519,7 +422,7 @@ Lexicons, resources and captions until the organization's review; language-speci
 
 #### 3.1 Dynamic homepage
 
-*Now #6.*
+*Now #8.*
 
 The homepage is static. Surface recent oral histories, the active campaign (from 1.1), featured languages and fellows, with a donation CTA in the stream. Decide which signals to use, such as the publication date or an editor-curated featured flag, and build from galleries server-side where possible. A "most recent video" block is a quick first step.
 
@@ -528,7 +431,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 #### 3.2 Maps
 
-*Now #7. Step 1, the locator map on language pages, shipped 2026-11-23 (see the [archive](docs/plan-archive.md) and [maps.md](docs/maps.md)). Steps 1b, 1c and 2a reached production on 2026-11-25 ([#761](https://github.com/wikitongues/wikitongues.org/pull/761)), with map interaction switched off in Settings → Maps. The claims work (table, undisputed parts, review layers, contested-area display) reached production on 2026-11-26 ([#772](https://github.com/wikitongues/wikitongues.org/pull/772)); map interaction was switched on everywhere the same day. Next: claims on hover, below.*
+*Now #9. Step 1, the locator map on language pages, shipped 2026-11-23 (see the [archive](docs/plan-archive.md) and [maps.md](docs/maps.md)). Steps 1b, 1c and 2a reached production on 2026-11-25 ([#761](https://github.com/wikitongues/wikitongues.org/pull/761)), with map interaction switched off in Settings → Maps. The claims work (table, undisputed parts, review layers, contested-area display) reached production on 2026-11-26 ([#772](https://github.com/wikitongues/wikitongues.org/pull/772)); map interaction was switched on everywhere the same day. Next: claims on hover, below.*
 
 ##### Step 2: interactive maps
 
@@ -1384,7 +1287,7 @@ Unprioritized. An idea moves into a workstream when data or capacity says so. Co
   - browser notification opt-in
   - expiry for career posts
 - **Admin:**
-  - *Principle: show more, tell less.* An empty admin page shows the shape of what it will hold, as a skeleton state with plain visual placeholders, instead of instructions or example text. Apply it across the admin once the plan ships; the Site banner page is the first candidate (1.4 step 2)
+  - *Principle: show more, tell less.* An empty admin page shows the shape of what it will hold, as a skeleton state with plain visual placeholders, instead of instructions or example text. Apply it across the admin once the plan ships; the Site banner page is the first candidate: one banner open with its empty fields, and a preview of the strip with plain placeholder blocks where the message and button go ([archive](docs/plan-archive.md))
 - **Fellows and toolkit:**
   - micro-blogging on fellow pages
   - newsletter, language and donate prompts in the Revitalization Toolkit

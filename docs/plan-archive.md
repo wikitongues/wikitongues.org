@@ -10,6 +10,7 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 
 | Initiative | Shipped | PRs | Described in |
 |---|---|---|---|
+| Site banner: a scheduled strip above the header, set by editors | 2026-11-28 | [#782]–[#786], [#788]–[#792] | [site-banner.md](site-banner.md) |
 | Maps: contested areas from a reviewed claims table | 2026-11-25 – 26 | [#764]–[#767], [#769]–[#771] | [maps.md](maps.md), [maps-claims-guide.md](maps-claims-guide.md) |
 | Typeahead: a search index built from WordPress | 2026-11-23 | [#725], [#726], [#729], [#730], [#733], [#735]; typeahead [#9][ta9], [#10][ta10] | [content-model.md](content-model.md#search) |
 | Maps, step 1: a locator map on every language page (`wt-maps`) | 2026-11-16 – 23 | [#669], [#698]–[#702], [#720] | [maps.md](maps.md) |
@@ -37,6 +38,35 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 | Bedrock evaluated and declined | 2026-02-28 | — | This log |
 | Tests and static analysis (PHPCS, PHPUnit, PHPStan) | 2026-02-19 | [#428], [#432], [#435], [#438], [#441] | [testing-strategy.md](testing-strategy.md) |
 | CI and deployment pipeline | 2026-02-19 – 03-05 | [#423], [#425], [#503], [#511] | [deployment.md](deployment.md) |
+
+---
+
+## 2026-11-28 (Site banner)
+
+### A scheduled site banner for Giving Tuesday and the Rights announcement (plan 1.4)
+**PRs:** [#782] (spec), [#783] (step 0), [#784] (fail-closed dates, sidebar, empty state), [#785] (one-line intro), [#786] (schedule as a section), [#788] (campaign key), [#789] (schedule status), [#790] (restyle and dismiss), [#791] (step 1: several banners, archive, autoload), [#792] (field tooltips). On staging ([#793]) and production ([#794]) on 2026-11-28; the Giving Tuesday banner set live on production the same day.
+
+- **Why.** Giving Tuesday (1 December) and the Language Rights announcement (10 December) needed a banner editors could change without a deploy. The old alert banner had no schedule, tracking or dismiss, and had gone unused.
+- **The model.** A list of banners on a **Site banner** options page (Publishing, after Pages). Each banner has an ID, a message, a button (a link, or a FundraiseUp donation form by campaign key) and a schedule: an On/Off switch plus an optional start and end in Eastern time. The first live banner in list order shows, never on its own target page. Liveness is decided on each request; production has no page cache.
+- **Admin.** A *Now showing* line; a status pill on each banner (Off, Scheduled, Live now, Live but outranked, Archived, End is before start); banners whose end has passed are *archived* behind "Show archived (n)", worked out from the date and never moved; field help as tooltips; unique IDs.
+- **Front end.** One line of about 50px, with a bold lead-in before the first colon and a yellow pill button; a dismiss button remembered per banner ID in localStorage and applied before paint; `site_banner_view`, `site_banner_click` and `site_banner_dismiss` to the data layer.
+- **Found on the way.** `XTRAFEBU`, the code in every `donorsupport.co` donate link, is a FundraiseUp *element*; `?form=` takes a *campaign* key (`FUNFLYUUBYT` is the General Fund). Banner rows weren't autoloaded, so reading one banner cost 12 queries per page view for every visitor; now 1.
+- **Left for later.** The skeleton state for the admin page (plan Ideas → Admin); a campaign dropdown fed by the FundraiseUp adapter (plan 1.1); cleaning the banner ID into a slug and locking it after the first save (proposed, not specced).
+
+**Decisions**
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-28 | The site banner is its own entity, apart from FundraiseUp configuration (1.1) | The Rights banner is an announcement, not a campaign, and Giving Tuesday couldn't wait for the config work |
+| 2026-11-28 | It replaces the alert banner instead of running beside it | One strip, one set of controls; the alert banner was unused |
+| 2026-11-28 | Its own admin page, with a schedule per banner | A clear set of controls that can grow |
+| 2026-11-28 | Times are Eastern | The organization works on Eastern time; the site clock is UTC |
+| 2026-11-28 | No row limit; ended banners are archived by a filter, not moved; rows are autoloaded | A limit forces clean-up mid-campaign; a filter has no write path to re-run or undo; unloaded rows cost 12 queries per page view |
+| 2026-11-28 | Dismiss shipped before Giving Tuesday; text before the first colon is a bold lead-in | The banner sits in the sticky masthead, so one you can't close costs space on every page |
+| 2026-11-28 | Admin pages show more and tell less: skeleton states and tooltips, not instructions | An editor understands a page from its shape faster than from text about it |
+| 2026-11-28 | Copy ships without review beforehand; Kristen reviews it after launch | The dates were close and fixed |
+
+Described in [site-banner.md](site-banner.md).
 
 ---
 
@@ -1223,3 +1253,15 @@ Minor fix to SSH agent action version in deployment workflow.
 [#772]: https://github.com/wikitongues/wikitongues.org/pull/772
 [ta9]: https://github.com/wikitongues/typeahead/pull/9
 [ta10]: https://github.com/wikitongues/typeahead/pull/10
+[#782]: https://github.com/wikitongues/wikitongues.org/pull/782
+[#783]: https://github.com/wikitongues/wikitongues.org/pull/783
+[#784]: https://github.com/wikitongues/wikitongues.org/pull/784
+[#785]: https://github.com/wikitongues/wikitongues.org/pull/785
+[#786]: https://github.com/wikitongues/wikitongues.org/pull/786
+[#788]: https://github.com/wikitongues/wikitongues.org/pull/788
+[#789]: https://github.com/wikitongues/wikitongues.org/pull/789
+[#790]: https://github.com/wikitongues/wikitongues.org/pull/790
+[#791]: https://github.com/wikitongues/wikitongues.org/pull/791
+[#792]: https://github.com/wikitongues/wikitongues.org/pull/792
+[#793]: https://github.com/wikitongues/wikitongues.org/pull/793
+[#794]: https://github.com/wikitongues/wikitongues.org/pull/794
