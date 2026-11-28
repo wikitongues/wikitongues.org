@@ -357,7 +357,10 @@ function wt_site_banner_enqueue(): void {
 	if ( null === wt_site_banner() ) {
 		return;
 	}
-	wp_enqueue_script( 'wt-site-banner', get_stylesheet_directory_uri() . '/js/site-banner.js', array(), '1.0.0', true );
+	// Versioned by the file's time, so a deploy changes the URL: the server
+	// lets browsers cache scripts for about two weeks.
+	$version = filemtime( get_stylesheet_directory() . '/js/site-banner.js' );
+	wp_enqueue_script( 'wt-site-banner', get_stylesheet_directory_uri() . '/js/site-banner.js', array(), $version ? (string) $version : '1.0.0', true );
 }
 add_action( 'wp_enqueue_scripts', 'wt_site_banner_enqueue' );
 
