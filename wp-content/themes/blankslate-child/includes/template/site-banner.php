@@ -390,6 +390,8 @@ function wt_site_banner_admin_styles(): void {
 		[data-key="field_wt_site_banner_rows"] .acf-row.wt-sb-archived { display: none; }
 		[data-key="field_wt_site_banner_rows"].wt-sb-show-archived .acf-row.wt-sb-archived { display: table-row; opacity: .7; }
 		.wt-sb-archive-toggle { margin-top: 12px; }
+		.wt-sb-tip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 4px; padding: 0; border: 1px solid #8c8f94; border-radius: 50%; background: none; color: #50575e; font-size: 11px; font-weight: 600; line-height: 1; vertical-align: 1px; cursor: help; }
+		.wt-sb-tip:hover, .wt-sb-tip:focus-visible { border-color: #2271b1; color: #2271b1; outline: none; box-shadow: 0 0 0 1px #2271b1; }
 		.wt-site-banner-status[data-state="outranked"] { background: #fcf9e8; color: #8a6100; }
 		[data-key="field_wt_site_banner_intro"] > .acf-input { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 		[data-key="field_wt_site_banner_intro"] > .acf-input p { margin: 0; }
@@ -437,3 +439,38 @@ function wt_site_banner_autoload_rows( $post_id ): void {
 	}
 }
 add_action( 'acf/save_post', 'wt_site_banner_autoload_rows', 20 );
+
+/**
+ * Admin: field help as tooltips, not paragraphs (show more, tell less). Each
+ * Site banner field's instructions move into a "?" button beside its label,
+ * which ACF's own tooltip script shows on hover and focus.
+ *
+ * @param mixed $field The field about to render.
+ * @return mixed
+ */
+function wt_site_banner_tip_field( $field ) {
+	if ( ! is_array( $field ) || ! str_starts_with( (string) ( $field['key'] ?? '' ), 'field_wt_site_banner_' ) || '' === trim( (string) ( $field['instructions'] ?? '' ) ) ) {
+		return $field;
+	}
+	$field['wt_tip']       = (string) $field['instructions'];
+	$field['instructions'] = '';
+	return $field;
+}
+add_filter( 'acf/prepare_field', 'wt_site_banner_tip_field' );
+
+/**
+ * Append the help button to a label that has a tip.
+ *
+ * @param string $label   The label HTML.
+ * @param mixed  $field   The field.
+ * @param string $context 'admin' in the field group editor.
+ */
+function wt_site_banner_tip_label( $label, $field, $context = '' ): string {
+	$label = (string) $label;
+	if ( 'admin' === $context || ! is_array( $field ) || empty( $field['wt_tip'] ) ) {
+		return $label;
+	}
+	$tip = wp_strip_all_tags( (string) $field['wt_tip'] );
+	return $label . ' <button type="button" class="acf-js-tooltip wt-sb-tip" title="' . esc_attr( $tip ) . '" aria-label="' . esc_attr( 'Help: ' . $tip ) . '">?</button>';
+}
+add_filter( 'acf/get_field_label', 'wt_site_banner_tip_label', 10, 3 );

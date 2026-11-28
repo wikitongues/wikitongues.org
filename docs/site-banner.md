@@ -42,6 +42,8 @@ Options page `site-banner` (`ui_options_page_wt_site_banner.json`), group `group
 
 **Now showing and schedule status.** On the admin page, `js/site-banner-admin.js` puts a line at the top saying which banner shows now (the first live one in list order) or which starts next, and a pill on each banner's Schedule heading: Off, Scheduled, Live now, Live but outranked by a banner above, Archived, or End is before start.
 
+**Field help as tooltips.** Field instructions don't print under each label. `wt_site_banner_tip_field()` moves them into a "?" button beside the label (`wt_site_banner_tip_label()`), which ACF's own tooltip script shows on hover and keyboard focus and hides on Escape. The help text still lives in each field's `instructions` in the JSON.
+
 **Archived banners.** A banner whose end has passed is *archived*. That's worked out from its end date and never stored. When the admin page loads, archived banners are hidden behind "Show archived (n)". They stay in the list, in place, and moving the end later restores one. Nothing is moved or deleted.
 
 **Autoload.** Banner rows are autoloaded (the options page has `autoload` on), so the front end reads them from the options WordPress already loads, at no extra queries; one banner went from 12 queries per page view to 1. WordPress only changes an existing option's autoload when its value changes, so `wt_site_banner_autoload_rows()` sets autoload on every `options_site_banners*` row after each save of the page. It's safe to repeat, and each environment fixes itself on its next save. It applies the same rule as `wt_site_banner_is_live()` to the form as it stands, in Eastern time from the browser's clock, and refreshes every second. It doesn't know about rule 6 (hidden on the target page).
