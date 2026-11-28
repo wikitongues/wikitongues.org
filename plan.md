@@ -92,6 +92,7 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 | Item | Waiting on |
 |---|---|
 | Membership, and the language passport and gamification built on it | The board's decision on what membership means ([8](#8-membership-blocked-on-the-board)) |
+| A pre-campaign preview banner with "Remind me" (1.4 follow-ups) | A campaign email to the list on the day, and a campaign page (Giving Campaign template, with the newsletter sign-up). It must not link to the home page, where the banner hides itself |
 
 ---
 
@@ -113,6 +114,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 - **Before starting:** find every template and editorial link that opens a FundraiseUp element, so that none stays hardcoded.
 - **Instrument:** `campaign_cta_click` (`campaign_slug`, `cta_type`). Keep `donate_cta_click` with `cta_location` on every donate placement.
+- **Campaign dropdown** (decided 2026-11-28): one FundraiseUp adapter (`wt_fundraiseup_campaigns()` and friends) holds the organization ID, campaigns, elements and `?form=` links. The site banner's campaign key becomes a dropdown fed by it, so nobody types `FUN…` keys or mistakes an `X…` element code for a campaign. The dropdown stores the same key, so nothing migrates.
 - **Enables:** the year-end campaign and point-in-time drives without a deploy, plus the frequency-default test in 1.2.
 
 #### 1.2 Giving page redesign
@@ -144,6 +146,19 @@ Donors are People: add a **Donor** term to `people-type`, so a board member who 
 - **Instrument:** `donor_story_view` (`surface`).
 - **Follow-on:** donor cards in galleries on campaign pages and the homepage.
 
+#### 1.4 Site banner follow-ups
+
+*Unscheduled. The site banner shipped 2026-11-28 ([site-banner.md](docs/site-banner.md), [archive](docs/plan-archive.md#2026-11-28-site-banner)).*
+
+| Item | Status |
+|---|---|
+| Kristen reviews the Giving Tuesday copy | After launch (decided 2026-11-28). Owner: Kristen |
+| A banner announcing the Language Rights report on 10 December | Part of 2.2's go-live steps; needs its copy |
+| Banner ID cleaned into a slug on save ("Giving Tuesday 2026" → `giving-tuesday-2026`) and locked after the first save | Proposed, needs a spec rule; analytics and dismissals key on the ID, so locking matters more than cleaning |
+| A pre-campaign preview banner with a "Remind me" sign-up | Blocked on third parties (see below) |
+| Campaign key as a dropdown | In 1.1 |
+| Skeleton state for the admin page | Ideas → Admin |
+
 ### 2. Pages & storytelling
 
 #### 2.1 Pages and navigation
@@ -162,7 +177,7 @@ From the roadmap (step 6):
 - **CTA copy pass:** first person and action-oriented, with donation and newsletter CTAs moved higher.
 - **Mostly editorial.** Pages compose from the existing editorial layouts; code changes are limited to the header and menus, and any new layout the pages turn out to need.
 - **Instrument:** add the new pages to GTM's `content_type` lookup so they report as their own content type.
-- **On production as a draft.** **Language Rights** (`/language-rights`) is a draft on production, with its nine FAQs published. It becomes the launch page (2.2, launch page spec). Going live on 10 December: set its template to *Language Rights project*, paste the programs copy (why it matters, background and method) into its content, upload the white paper PDF, then publish. The editorial banner and blocks are no longer shown, so the banner-photo questions lapse. While it is a draft, a logged-out visit is guessed by WordPress into one of the FAQs.
+- **On production as a draft.** **Language Rights** (`/language-rights`) is a draft on production, with its nine FAQs published. It becomes the launch page (2.2, launch page spec). Going live on 10 December: set its template to *Language Rights project*, paste the programs copy (why it matters, background and method) into its content, upload the white paper PDF, then publish. Then add a site banner (`language-rights-launch`, a link to `/language-rights`, from the announcement until the 24th); it hides itself on that page. The editorial banner and blocks are no longer shown, so the banner-photo questions lapse. While it is a draft, a logged-out visit is guessed by WordPress into one of the FAQs.
 - **GTM `content_type` (open, done in GTM rather than in code).** `content_type` is a RegEx Table variable in GTM that maps `{{Page Path}}` to a content type and goes out on every `page_view`. Pages it doesn't match get no content type of their own, so their traffic can't be separated out in GA4.
   - **Native Language AI:** live since 2026-11-18 and not mapped yet. Match `/revitalization/resources/native-language-ai/`. The `/ai` short link redirects there before the page loads, so it needs no row of its own.
   - **Language Rights:** add `/language-rights` (and its FAQs) when it launches, and `/language-rights/report/` when the first region releases (2.2).
