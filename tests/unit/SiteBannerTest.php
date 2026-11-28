@@ -323,4 +323,32 @@ class SiteBannerTest extends TestCase {
 		$this->assertSame( 1, wt_site_banner_id_count( $rows, 'a' ) );
 		$this->assertSame( 0, wt_site_banner_id_count( 'not rows', 'a' ) );
 	}
+
+	public function test_banner_field_help_moves_into_a_tip() {
+		$field = wt_site_banner_tip_field(
+			array(
+				'key'          => 'field_wt_site_banner_message',
+				'instructions' => 'One line of plain text, up to 100 characters.',
+			)
+		);
+		$this->assertSame( '', $field['instructions'] );
+		$this->assertSame( 'One line of plain text, up to 100 characters.', $field['wt_tip'] );
+	}
+
+	public function test_other_fields_keep_their_help() {
+		$field = array(
+			'key'          => 'field_5f3a',
+			'instructions' => 'Leave me alone.',
+		);
+		$this->assertSame( $field, wt_site_banner_tip_field( $field ) );
+	}
+
+	public function test_tip_button_is_added_to_the_label() {
+		WP_Mock::passthruFunction( 'wp_strip_all_tags' );
+		WP_Mock::passthruFunction( 'esc_attr' );
+		$label = wt_site_banner_tip_label( 'Message', array( 'wt_tip' => 'Up to 100 characters.' ) );
+		$this->assertStringContainsString( '<button type="button" class="acf-js-tooltip wt-sb-tip" title="Up to 100 characters."', $label );
+		$this->assertSame( 'Message', wt_site_banner_tip_label( 'Message', array( 'wt_tip' => 'x' ), 'admin' ) );
+		$this->assertSame( 'Message', wt_site_banner_tip_label( 'Message', array() ) );
+	}
 }
