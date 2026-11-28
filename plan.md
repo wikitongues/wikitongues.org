@@ -86,6 +86,7 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1â
 | Language geography cleanup across Airtable, Make and WordPress: origins, subdivisions, "also spoken in" | [6.8](#68-language-geography-across-airtable-make-and-wordpress) |
 | Move the Import External Resources Make scenario onto wt-airtable-sync, then uninstall integromat-connector | [airtable-sync.md](docs/airtable-sync.md#integromat-connector-old-sync-plugin) |
 | GTM: give Native Language AI (live since 2026-11-18) its own `content_type`, and Language Rights when it launches | [2.1](#21-pages-and-navigation) |
+| Audit data-layer event and parameter names, starting with the maps' `input` | [7.12](#712-analytics-event-naming-audit) |
 
 ### Blocked on a decision
 
@@ -1131,6 +1132,37 @@ Set baselines for the language, territory, region and search pages, and monitor 
 **Open question:** do third-party scripts (FundraiseUp, GTM) get scanned, or skipped as not ours?
 
 **Out of scope:** logged-in and admin pages.
+
+#### 7.12 Analytics event naming audit
+
+*Next.* Raised 2026-11-28, while setting up GTM for the banner and map events.
+
+**Decision needed:** one naming rule for data-layer events and parameters, and which existing names to rename.
+
+**Problem.** A parameter name is shared across every event and becomes the GA4 custom dimension's key, so a generic name claims a word for one feature. The maps' `input` (`mouse`, `touch`, `list`) is the clearest case: nothing in the name says it is about maps or how a place was chosen.
+
+**Today (inventory to complete in the audit)**
+
+| Source | Events | Parameters |
+|---|---|---|
+| Download gateway | `resource_download_click`, `_gate_open`, `_gate_submit`, `_redirect` | `language_slug`, `download_source`, â€¦ |
+| Site banner | `site_banner_view`, `_click`, `_dismiss` | `banner_id`, `cta_type` |
+| Maps | `map_place_show`, `map_place_open` | `place_name`, `place_id`, `place_kind`, `input` |
+| Language Rights | `rights_paper_click`, `rights_updates_signup`, `rights_updates_subscribed`, page context | `rights_page`, `rights_region`, `rights_country`, `report_version`, `release_status`, `cta_location` |
+| Site-wide | `donate_cta_click` | `cta_location` |
+
+**Rules to decide**
+
+- Events: `<feature>_<object>_<action>`, which most already follow.
+- Parameters: generic only where they mean the same thing on every event (`cta_location`, `content_type`); otherwise prefixed by feature (`map_input`, `banner_id`).
+- A rename follows the order-independent rule in CLAUDE.md: the code sends both names, GTM and GA4 switch, then the old name is dropped. GA4 history stays under the old dimension.
+
+**Also found 2026-11-28**
+
+- **GTM "Click" tag** (All Elements, All Clicks). It sent `click` to a placeholder ID (`G-1234`), so it recorded nothing; pointed at the real property, it would clash with GA4's enhanced-measurement `click`. Paused. Decide what it was for, then rebuild it with a distinct name and parameters, or delete it.
+- **Fixed script versions.** About 14 enqueued scripts in our code keep a fixed `?ver=` while their code changes, and the server caches scripts for about two weeks, so returning visitors run old code. The map and banner scripts were moved to file-time versions (#796); apply the same to the rest.
+
+**Out of scope:** FundraiseUp's own events, and GTM tag and variable labels, which can change freely.
 
 ### 8. Membership (blocked on the board)
 
