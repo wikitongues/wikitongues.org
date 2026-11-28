@@ -139,11 +139,15 @@ function wt_maps_interaction_json( array $links, array $groups = array(), ?array
  * Load the map script, once, in the footer.
  */
 function wt_maps_enqueue_script(): void {
+	// Versioned by the file's time, so a deploy changes the URL: the server
+	// lets browsers cache scripts for about two weeks, and WT_MAPS_VERSION
+	// doesn't change when the script does.
+	$mtime = filemtime( dirname( __DIR__ ) . '/assets/wt-maps.js' );
 	wp_enqueue_script(
 		'wt-maps',
 		plugins_url( 'assets/wt-maps.js', dirname( __DIR__ ) . '/wt-maps.php' ),
 		array(),
-		WT_MAPS_VERSION,
+		$mtime ? WT_MAPS_VERSION . '.' . $mtime : WT_MAPS_VERSION,
 		array(
 			'in_footer' => true,
 			'strategy'  => 'defer',
