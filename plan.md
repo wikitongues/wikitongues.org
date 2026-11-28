@@ -18,6 +18,7 @@ The live plan for wikitongues.org: what comes next, in order, and the spec for e
   - [6. Data quality & Airtable](#6-data-quality--airtable)
   - [7. Engineering foundations](#7-engineering-foundations)
   - [8. Membership (blocked on the board)](#8-membership-blocked-on-the-board)
+  - [9. Design system & brand](#9-design-system--brand)
 - [GitHub issues](#github-issues)
 - [Ideas](#ideas)
 - [Decided against](#decided-against)
@@ -48,7 +49,7 @@ The product roadmap's working thesis is that **engagement drives donations**. Pe
 - **When something ships:** remove it here, add a log entry and index row to [plan-archive.md](docs/plan-archive.md), and make sure the system it built is described in `docs/`.
 - **Security specifics**, such as open findings and credentials, stay out of this public file and are tracked privately.
 
-Last reviewed 2026-11-23.
+Last reviewed 2026-11-28.
 
 ---
 
@@ -60,18 +61,19 @@ Last reviewed 2026-11-23.
 |---|---|---|---|
 | 1 | Secret scanning: act on alerts, close the gaps | Scanning flagged the leaked token in February and nobody saw the alert | [7.10](#710-secret-scanning-act-on-alerts-close-the-gaps) |
 | 2 | Browser credential scan | Check what visitors actually receive, before each production deploy | [7.11](#711-browser-credential-scan) |
-| 3 | FundraiseUp configuration in ACF, and a campaign banner | The year-end campaign has to launch and change without deploys; it needs to be on production by mid-November | [1.1](#11-fundraiseup-configuration-and-campaign-banner) |
+| 3 | Site banner: step 0 for Giving Tuesday, step 1 for the Rights announcement | Dated: Giving Tuesday 1 December, Rights announcement 10 December | [1.4](#14-site-banner) |
 | 4 | Language Rights report: hub, region and country pages, released from Airtable and Google Docs | Dated: announcement 10 December, first regional release 19 February | [2.2](#22-language-rights-report) |
-| 5 | Pages and navigation, with minimal copy | Tell the story, and give contributors a way in (`/contribute`) | [2.1](#21-pages-and-navigation) |
-| 6 | Giving page redesign | The page donors land on; bias it toward monthly | [1.2](#12-giving-page-redesign) |
-| 7 | Donor recognition | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
-| 8 | Dynamic homepage | The first real test of the engagement thesis | [3.1](#31-dynamic-homepage) |
-| 9 | Maps, step 2: interactive territory and region maps (step 1, the locator map, shipped) | Discovery by place | [3.2](#32-maps) |
-| 10 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
+| 5 | FundraiseUp configuration in ACF | Campaign and element IDs out of code, for the year-end campaign and the frequency test in 1.2 | [1.1](#11-fundraiseup-configuration) |
+| 6 | Pages and navigation, with minimal copy | Tell the story, and give contributors a way in (`/contribute`) | [2.1](#21-pages-and-navigation) |
+| 7 | Giving page redesign | The page donors land on; bias it toward monthly | [1.2](#12-giving-page-redesign) |
+| 8 | Donor recognition | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
+| 9 | Dynamic homepage | The first real test of the engagement thesis | [3.1](#31-dynamic-homepage) |
+| 10 | Maps, step 2: interactive territory and region maps (step 1, the locator map, shipped) | Discovery by place | [3.2](#32-maps) |
+| 11 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
 
-The order follows the product roadmap, with two exceptions: secret scanning (#1–2) goes first, because a credential shipped in a public build until 2026-11-23 while its alert went unread, and the small FundraiseUp piece goes before the rest because of the year-end campaign. Search's first step (#379) is small and can ship early.
+The order follows the product roadmap, with two exceptions: secret scanning (#1–2) goes first, because a credential shipped in a public build until 2026-11-23 while its alert went unread, and the site banner (#3) goes before the rest because Giving Tuesday and the Rights announcement are dated. Search's first step (#379) is small and can ship early.
 
-**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#4), maps (#9), language geography (6.8) and shared styles. #3 hasn't started, and #5–8 haven't moved since the donate redesign. Either return to the order or re-order the queue.
+**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#4), maps (#10), language geography (6.8) and shared styles. FundraiseUp configuration (#5) hasn't started, and #6–8 haven't moved since the donate redesign. Either return to the order or re-order the queue.
 
 ### Next
 
@@ -98,25 +100,25 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 
 ### 1. Fundraising & donors
 
-#### 1.1 FundraiseUp configuration and campaign banner
+#### 1.1 FundraiseUp configuration
 
-*Now #1. On production by mid-November. **Not started as of 2026-11-23**: the date has passed, and the organization ID is still hardcoded in `modules/page--head.php`.*
+*Now #5, after the Rights announcement. The campaign banner it once included is now the site banner (1.4).*
 
-The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a campaign change needs a deploy. Move all FundraiseUp configuration into an ACF options page ("Fundraising"), and add a campaign banner that editors control.
+The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a campaign change needs a deploy. Move all FundraiseUp configuration into an ACF options page ("Fundraising").
 
 1. **Options page and fields.**
    - *Default campaign:* `fundraiseup_org_id`, `default_element_id`, `default_campaign_id`.
-   - *Active campaign:* `active_campaign_status` (disabled, active or scheduled), `active_campaign_label` (admin only), `active_campaign_id`, `active_campaign_element_id`, `active_campaign_start`, `active_campaign_end`, and an `active_campaign_banner` group.
+   - *Active campaign:* `active_campaign_status` (disabled, active or scheduled), `active_campaign_label` (admin only), `active_campaign_id`, `active_campaign_element_id`, `active_campaign_start` and `active_campaign_end`.
 2. **`wt_active_campaign()`** in `template-helpers.php`. It returns the active campaign when its status is `active`, or when it is `scheduled` and today falls within its dates, and the default campaign otherwise. Every template reads IDs through it, so none are hardcoded.
-3. **Campaign banner.** The `active_campaign_banner` group has `show_banner`, `heading`, `body`, `cta_label`, `variant` (standard or urgent) and `display_scope` (all, home, archive or singles). A new `modules/banners/banner--campaign.php` renders it. `header.php` places it before the existing alert banner (the `banner_alert_*` options), which stays for general announcements.
+3. **Site banner.** A donation-form banner (1.4) stores its own campaign code. Once this lands, a blank code could fall back to `wt_active_campaign()`.
 
 - **Before starting:** find every template and editorial link that opens a FundraiseUp element, so that none stays hardcoded.
 - **Instrument:** `campaign_cta_click` (`campaign_slug`, `cta_type`). Keep `donate_cta_click` with `cta_location` on every donate placement.
-- **Enables:** the year-end campaign, point-in-time drives and banner copy changes, all without a deploy, plus the frequency-default test in 1.2.
+- **Enables:** the year-end campaign and point-in-time drives without a deploy, plus the frequency-default test in 1.2.
 
 #### 1.2 Giving page redesign
 
-*Now #4.*
+*Now #7.*
 
 `/donate` runs `template-donate.php`, which has live stats, the donation links and CTA tracking. The redesign should make the page do the persuading:
 
@@ -129,7 +131,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 #### 1.3 Donor recognition
 
-*Now #5. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
+*Now #8. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
 
 Donors are People: add a **Donor** term to `people-type`, so a board member who donates stays one record ([content-model.md → People](docs/content-model.md#people)).
 
@@ -142,6 +144,102 @@ Donors are People: add a **Donor** term to `people-type`, so a board member who 
 - **Privacy:** People stays locked down (no REST, no search, no archive). Anonymous donors are counted, never rendered.
 - **Instrument:** `donor_story_view` (`surface`).
 - **Follow-on:** donor cards in galleries on campaign pages and the homepage.
+
+#### 1.4 Site banner
+
+*Approved 2026-11-28. Now #3. Step 0 merged (#783); on production by Monday 30 November for Giving Tuesday (1 December). Step 1 by 9 December for the Language Rights announcement (10 December).*
+
+**The job.** One strip above the header on every page, set by editors, that points this week's attention at one thing: a gift or a launch. It replaces the alert banner (`banner_alert_*` in Global Options), which has no schedule, no tracking and no dismiss, opens its link in a new tab, and is unused (Off; last copy "Help us make Wikitongues better!").
+
+##### Glossary
+
+| Term | Means |
+|---|---|
+| **Site banner** | The strip at the top of every page, above the header. Code: `site_banner`. Not a **page banner** (`banner--main`, the editorial `banner_layout`, 5.5), which is the hero inside one page |
+| **Banner** | One row in the site banner list: an ID, a message, a button and a schedule |
+| **Banner ID** | A slug the editor sets once (`giving-tuesday-2026`). Analytics and dismissals key on it, never on the message |
+| **Live** | Switched On, and now (Eastern) falls within its start and end |
+| **Target page** | Where the button leads. For a donation-form button, `/donate` |
+| **Archived** | A banner whose end has passed. Worked out from its end date, never stored; moving the end later restores it |
+
+##### Rules
+
+| # | Rule |
+|---|---|
+| 1 | At most one banner shows: the first live banner in list order. Editors set priority by dragging rows. |
+| 2 | A banner is live when its switch is On and now falls within its window. Start and end are optional: no start means from now, no end means until switched off. Off always wins. |
+| 3 | Times are entered and checked in Eastern (`America/New_York`), whatever the site timezone. Production runs on UTC (`gmt_offset` 0), and changing that would shift post dates. Every time field is labelled "Eastern". |
+| 4 | Liveness is decided on each page request. Production has no page cache (checked 2026-11-28: no cache headers, every request reaches PHP), so a banner appears on the first request after its start. If a page cache is ever added, this check moves client-side first. |
+| 5 | The button is a **link** (any URL) or a **donation form** (a FundraiseUp campaign key, `FUN…`, opened as the modal over the current page with `?form=`). Both open in the same tab. A donation-form banner can't be saved without a key, and the `X…` element codes in `donorsupport.co` links are refused: they look like campaign codes but `?form=` ignores them. |
+| 6 | A banner never shows on its target page. |
+| 7 | The message is plain text, one line, at most 100 characters; the button label at most 24. ACF enforces both. Output is escaped. |
+| 8 | Every click sends `site_banner_click` (`banner_id`, `cta_type`) and carries `data-cta-location="site-banner"`, so donation clicks also count in `donate_cta_click`. A visible banner sends `site_banner_view` once per page; dismissing sends `site_banner_dismiss`. |
+| 9 | A dismissed banner stays hidden for that banner ID in that browser (localStorage). A new ID shows again; edited copy under the same ID doesn't. |
+| 10 | Nothing live means no strip, and the masthead takes no space. |
+| 11 | An end before its start can't be saved. |
+| 12 | Banner IDs are unique in the list; a duplicate can't be saved. |
+| 13 | Archived banners stay in the list, in place. The admin page hides them behind "Show archived (n)", decided when the page loads, so a banner never vanishes while being edited. Nothing is moved or deleted for them. |
+| 14 | Banner rows are autoloaded, so reading them costs no queries beyond the one WordPress already makes. Saving the page sets autoload on every banner row (absolute state, safe to repeat). |
+
+##### Example cases
+
+| Case | Data | Result |
+|---|---|---|
+| Giving Tuesday | `giving-tuesday-2026`; On; 1 Dec 00:00 → 23:59 ET; donation form with the GT campaign code; message names the matching gift | Appears at 00:00 ET (05:00 UTC) on every page except `/donate`; gone at midnight with nobody touching it |
+| GT, no campaign code by Monday | Button type donation form, code blank | Can't be saved (rule 5). The editor uses a link to `/donate` instead |
+| Rights announcement | `language-rights-launch`; 10 Dec → 24 Dec 23:59 ET; link to `/language-rights` | Shows everywhere except `/language-rights` |
+| Overlap | `year-end-2026` (26–31 Dec) dragged above an announcement with no end | Year-end shows 26–31 Dec; the announcement comes back on 1 Jan (rule 1) |
+| Emergency off | GT switched Off at 14:00 on 1 Dec | Gone on the next request (rules 2, 4) |
+| Visitor dismissed GT | The Rights banner starts on 10 Dec | The Rights banner shows (rule 9) |
+| All Off, or an empty list | — | No strip (rule 10) |
+| Giving Tuesday, a week later | End 2 Dec has passed | Archived: hidden on the admin page behind "Show archived (1)"; its pill reads "Archived · ended 2 Dec". Moving the end to next year brings it back on the next load (rule 13) |
+
+##### Admin
+
+Its own options page, **Site banner**, in the admin menu, not inside Global Options:
+
+1. **Now showing:** a read-only line at the top, worked out when the page loads. "Live now: giving-tuesday-2026, until 1 Dec 11:59 pm Eastern" · "Next: language-rights-launch, from 10 Dec 12:00 am Eastern" · "Nothing is showing."
+2. **Banners:** a repeater whose collapsed rows show the ID and the switch. Each row has two parts. *Content:* ID, message, button label, button type, then URL or campaign code. *Schedule:* switch (On/Off), start, end.
+
+3. **Schedule status:** a pill right-aligned on each banner's Schedule heading: Off, Scheduled (with its start), Live now (with its end), Live but outranked by a banner above it (rule 1), Archived, or End is before start. It follows the form as edited, before saving, using rule 2.
+
+Step 0 shipped the repeater capped at one row; step 1 removes the cap. Field names don't change, so no data moves.
+
+##### Display
+
+Where the alert banner sits today: the first child of the sticky `.wt_masthead`, above the header, in the same blue and parchment. On desktop the message and button share one line; on mobile the button wraps below. *(Step 1)* A close button at the right.
+
+##### Steps
+
+| # | PR | Done when |
+|---|---|---|
+| 0 | Options page and fields (one row); `wt_site_banner()` returns the live banner, unit-tested against the example cases; the render module replaces `banner--alert.php`; rules 1–8, 10–11. The `banner_alert_*` fields and module are removed. Nothing migrates: the old option rows stay in the database, unused | On production by Mon 30 Nov. The GT row is saved, and a test row with a window in the next few minutes switches on and off by itself on staging. The click shows in DebugView |
+| 1 | Any number of rows, with unique IDs, archived banners filtered (rule 13), autoloaded rows (rule 14), Now showing, the view event (dismiss shipped early, 2026-11-28). Built 2026-11-28 | By 9 Dec, with the Rights banner scheduled |
+| 2 | *Nice to have, after the plan's Now queue ships.* Skeleton state for the admin page: one banner open with its empty fields, and a preview of the strip with plain placeholder blocks (not example text) where the message and button go, filled as the editor types. See *Admin* in [Ideas](#ideas) | An empty page shows the shape of a banner without instructions |
+
+##### Open questions
+
+1. **GT campaign in FundraiseUp:** who creates it, with the matching gift attached, and sends the campaign code before Monday? Without one, the banner links to `/donate` (example case 2).
+2. **Matching-gift wording:** the amount and the terms the copy can state ("Gifts matched up to $X today").
+3. **Rights banner start:** midnight on 10 Dec, or the hour of the announcement?
+
+##### Out of scope
+
+FundraiseUp configuration (1.1); countdowns and progress bars; audience or per-page targeting beyond rule 6; A/B tests; pop-ups; an urgent variant; translations.
+
+##### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-28 | The site banner is its own entity, apart from FundraiseUp configuration (1.1) | The Rights banner is an announcement, not a campaign, and Giving Tuesday can't wait for the config work |
+| 2026-11-28 | It replaces the alert banner instead of running beside it | One strip, one set of controls; the alert banner was unused |
+| 2026-11-28 | Its own admin page, with a schedule per banner | A clear set of controls that can grow (user's request) |
+| 2026-11-28 | Times are Eastern | The organization works on Eastern time; the site clock is UTC |
+| 2026-11-28 | A list from step 0, capped at one row | Step 1 lifts the cap without moving data |
+| 2026-11-28 | Copy ships without review beforehand; Kristen reviews it after launch | The dates are close and fixed |
+| 2026-11-28 | No row limit; ended banners are *archived* by a filter, not moved, and rows are autoloaded | A limit forces clean-up mid-campaign. A filter has no write path to re-run or undo. Unloaded rows cost about 12 queries per page view for one banner |
+| 2026-11-28 | Dismiss moves from step 1 to before Giving Tuesday; text before the message's first colon is its bold lead-in | The banner sits in the sticky masthead, so one you can't close costs space on every page |
+| 2026-11-28 | Admin pages show more and tell less: skeleton states, not instructions. A nice-to-have once the plan ships | An editor understands a page from its shape faster than from text about it |
 
 ### 2. Pages & storytelling
 
@@ -161,11 +259,7 @@ From the roadmap (step 6):
 - **CTA copy pass:** first person and action-oriented, with donation and newsletter CTAs moved higher.
 - **Mostly editorial.** Pages compose from the existing editorial layouts; code changes are limited to the header and menus, and any new layout the pages turn out to need.
 - **Instrument:** add the new pages to GTM's `content_type` lookup so they report as their own content type.
-- **On production as a draft.** **Language Rights** (`/language-rights`) is a draft on production, with its nine FAQs published and its banner and block images uploaded; going live is publishing it. While it is a draft, a logged-out visit is guessed by WordPress into one of the FAQs. Before publishing:
-    - Decide whether this is the pre-launch page or the launch page: the banner says "First edition forthcoming", but parts of the body read as if the report is already out.
-    - Identify the delegate in the banner photo, then name them in its alt text and caption.
-    - Confirm Robby Thigpen's permission covers reusing his photo of Hilario Poot Cahun's class beyond the blog post.
-    - Confirm the list of languages the team reads, quoted in "Help us get it right".
+- **On production as a draft.** **Language Rights** (`/language-rights`) is a draft on production, with its nine FAQs published. It becomes the launch page (2.2, launch page spec). Going live on 10 December: set its template to *Language Rights project*, paste the programs copy (why it matters, background and method) into its content, upload the white paper PDF, then publish. The editorial banner and blocks are no longer shown, so the banner-photo questions lapse. While it is a draft, a logged-out visit is guessed by WordPress into one of the FAQs.
 - **GTM `content_type` (open, done in GTM rather than in code).** `content_type` is a RegEx Table variable in GTM that maps `{{Page Path}}` to a content type and goes out on every `page_view`. Pages it doesn't match get no content type of their own, so their traffic can't be separated out in GA4.
   - **Native Language AI:** live since 2026-11-18 and not mapped yet. Match `/revitalization/resources/native-language-ai/`. The `/ai` short link redirects there before the page loads, so it needs no row of its own.
   - **Language Rights:** add `/language-rights` (and its FAQs) when it launches, and `/language-rights/report/` when the first region releases (2.2).
@@ -244,6 +338,38 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Decided for the build (2026-11-22):** the exporter is PHP WP-CLI in this repo, run locally; reports are posts with HTML content and one JSON meta value (no ACF); region and front-matter Docs are listed in an Airtable "Publishing Docs" table with each region's release date; embargo is WordPress post status; no PDF exists at any public URL until its region is released; region and Complete Edition PDFs, when designed, are ordinary `documents` posts.
 
+##### Launch page (spec, 2026-11-25)
+
+*Approved 2026-11-25.* `/language-rights/` becomes the launch page from the programs prototype (a hero with one action, why it matters, the white paper, donate, the schedule), built from wt-rights parts instead of editorial layouts. Four technical fixes come with it.
+
+**Entities.** *Milestone*: a numbered step in the public schedule: the announcement (01), seven regional releases (02–08), the Complete Edition (09). *Release*: the internal file number (`2027.1`…), unchanged: milestone numbers are display only.
+
+**Rules.**
+
+| # | Rule |
+|---|---|
+| 1 | One schedule component renders the milestones on the project page and the hub; nothing types dates by hand |
+| 2 | Milestone numbers are computed: announcement 01, a region's `order` + 1, the Complete Edition last. The region kicker reads `02 / 09` |
+| 3 | The announcement's date and white paper come from the release file's `front_matter.announcement` (`release_date`, `paper_url`); missing → the milestone is left out |
+| 4 | "Get release updates" signs up in the page, with no new tab; a success pushes `rights_updates_subscribed`. A Mailchimp tag (`WT_RIGHTS_MAILCHIMP_TAG`) marks the subscriber once set; without scripts it falls back to today's form |
+| 5 | Every report donate link goes to one URL (`WT_RIGHTS_DONATE_URL`, default `/donate/`), keeping `data-cta-location` |
+| 6 | The white paper is a fixed PDF in the media library, open (no gateway), not a live Google Doc export |
+
+**Example cases.**
+
+| Case | Result |
+|---|---|
+| 10 December, release with announcement only | Schedule: 01 announcement with "Read the white paper"; 02–08 upcoming; 09 Complete Edition |
+| South and Central Asia released | Its row reads 02, Released, links the region; the region kicker reads `02 / 09` |
+| No `announcement` in the release | Regions number 02–08 anyway; no 01 row |
+| Visitor signs up | `rights_updates_signup` on the click, `rights_updates_subscribed` on success; "Check your inbox to confirm" in the dialog |
+
+**Display.** Project page: hero (kicker, title, deck, Get release updates), jumpnav, why it matters, white paper, donate band, schedule. The page's own content holds the why and white paper copy, so programs edits it in WordPress.
+
+**Out of scope.** Copy changes; volunteering; segmenting existing subscribers.
+
+**Still to do together:** the Mailchimp tag ID and the donate URL, set as constants on each environment before 10 December.
+
 ##### Open questions
 
 1. **Kristen:** approve the editorial contract, the Held status and the Changes table in [docs/language-rights.md](docs/language-rights.md).
@@ -276,6 +402,9 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-11-23 | Match the latest prototype's look, reusing site styles; region overview, front matter and a per-region director's letter travel in the release file (optional, absolute state); maps come from wt-maps (a region set per release region) | Frederico's browser review; demo on staging with mock content |
 | 2026-11-23 | No automatic release on the planned date; a person releases each region, from the Releases screen or WP-CLI, and every change is logged | Launch day stays a deliberate act |
 | 2026-11-23 | A report a visitor can't read redirects (302) to its region instead of a 404 | Shared and indexed links keep working when a region is pulled back or a report leaves a release; the region shows no report text before release |
+| 2026-11-25 | Announcement day (10 December) is the first release step: a schedule-only release goes to production and the hub goes live with the schedule. Supersedes 2026-11-23's "production stays dark" for the schedule only; report text still waits for its region | The project page renders the schedule from release data, not hand-typed dates |
+| 2026-11-25 | The public schedule numbers milestones 01–09 with the announcement first; internal release numbers are unchanged | The new first milestone; release numbers are deploy IDs |
+| 2026-11-25 | The white paper is an open PDF; signup capture comes from "Get release updates" | Reach matters most on announcement day |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages
@@ -399,7 +528,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 #### 3.2 Maps
 
-*Now #7. Step 1, the locator map on language pages, shipped 2026-11-23 (see the [archive](docs/plan-archive.md) and [maps.md](docs/maps.md)). Steps 1b, 1c and 2a reached production on 2026-11-25 ([#761](https://github.com/wikitongues/wikitongues.org/pull/761)), with map interaction switched off in Settings → Maps until the claims fix below lands.*
+*Now #7. Step 1, the locator map on language pages, shipped 2026-11-23 (see the [archive](docs/plan-archive.md) and [maps.md](docs/maps.md)). Steps 1b, 1c and 2a reached production on 2026-11-25 ([#761](https://github.com/wikitongues/wikitongues.org/pull/761)), with map interaction switched off in Settings → Maps. The claims work (table, undisputed parts, review layers, contested-area display) reached production on 2026-11-26 ([#772](https://github.com/wikitongues/wikitongues.org/pull/772)); map interaction was switched on everywhere the same day. Next: claims on hover, below.*
 
 ##### Step 2: interactive maps
 
@@ -409,7 +538,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 - **Territory pages:** the territory's map (step 1b, shipped in [#741](https://github.com/wikitongues/wikitongues.org/pull/741)), with its neighbouring countries clickable. Languages have no coordinates, so links go from shapes, not language markers.
 - **Region pages:** each territory on the sub-region map links to its page (step 2a). Shading each territory by how many languages it has is a class PHP adds at render, with no rebuild; it gets its own spec. Some territories list hundreds of languages (India: 403): count raw IDs, as territory pages already do.
 - **A world view**, if one is wanted (homepage, region index): one more prebuilt map. Compare a Waterman butterfly with Equal Earth in the Brand style before choosing.
-- **Instrument:** `map_interaction` (`place`, `action`: `hover` or `click`), sent by the script.
+- **Instrument:** two GA4 events sent by the script; see step 2b.
 - **Order:** step 2a (the settings switch, neighbours tagged in the build, a full rebuild, the script and its CSS); then region shading; then instrumentation.
 - **Idea (2026-11-23): two sidebar maps** for a language with more than one territory: an origin map (where it's traditionally spoken) and a range map (everywhere it's spoken), as Wikipedia's language infoboxes do. The range map needs 6.8's "also spoken in" data; until then the two maps would differ only through the February `territories` copy.
 
@@ -420,7 +549,7 @@ Approved 2026-11-23 (spec: territories in the sidebar, sub-regions beside it, co
 - [ ] Eastern Europe: Russia fills the frame and the SVG is 20.1 KB gzipped, just over budget. Accepted for now.
 - [ ] Andorra's (33.4 KB) and South Ossetia's (30.8 KB) hillshades are over the 30 KB image budget, like Tajikistan's.
 - [x] Continent maps: spec below, approved and built 2026-11-24 ([maps.md](docs/maps.md#territory-and-region-pages)). Europe's SVG is over budget.
-- [ ] Territory framed in its region with the territory highlighted: tried 2026-11-23; works for mid-sized countries (Ghana, Brazil), loses small islands to a ring (Guam). Undecided.
+- [x] Territory framed in its region with the territory highlighted: tried 2026-11-23; works for mid-sized countries (Ghana, Brazil), loses small islands to a ring (Guam). Decided 2026-11-26: no change, territory pages keep their own framing.
 - [ ] Build tests: framing, globe and ring triggers, and a check in `doctor` for maps whose claimed areas sit far from their places (would have caught the Lawa Headwaters bug).
 - [ ] Guam, French Polynesia and Martinique list no languages: their languages' origin is the nation (6.8 phase C).
 - [x] **Australia & New Zealand moves under Oceania** (decided 2026-11-24; UN M49). Done on local, staging and production (2026-11-25; `doctor` clean on both). Sync to Staging undid it on staging once, because production didn't have it yet. The command used: `wp term update region $(wp term get region australia-new-zealand --by=slug --field=term_id) --parent=$(wp term get region oceania --by=slug --field=term_id)`. The taxonomy is edited in WordPress, not synced. URLs don't change. Its sub-region map (`set-c2f998001d7e`) is already built; until the edit, `doctor` lists it as left over.
@@ -468,7 +597,7 @@ Maps for the five continent pages.
 
 ##### Step 2a: hover labels and clicks (approved 2026-11-23)
 
-Spec and demo: [review page](https://claude.ai/artifact/BMndVjSeHX2L122bVdmjoF). Prototype on branch `claude/maps-interactivity-01b803`, from before option B.
+Prototype on branch `claude/maps-interactivity-01b803`, from before option B.
 
 **Glossary.** *Place:* a territory or subdivision a map highlights (`data-place` = its record ID). *Neighbour:* any other country in the frame. *Contested area:* a Natural Earth disputed area (`data-area`). *Link table:* per figure, record ID → label and URL (`data-wt-map` JSON), built at render.
 
@@ -507,99 +636,92 @@ Spec and demo: [review page](https://claude.ai/artifact/BMndVjSeHX2L122bVdmjoF).
 | 2026-11-24 | One map style, Light full; the other three, the fog and their files are retired | Organizational buy-in for Light full |
 | 2026-11-24 | Continent maps label and open regions, inside and outside the continent, and draw region borders only | A continent page is about its regions, not its countries |
 | 2026-11-24 | Step 2 builds on prebuilt maps, not MapLibre | Reuses step 1's maps and look; about 3 KB of script instead of a map library and hosted tiles |
-| 2026-11-25 | Claims table starts empty; Natural Earth's claims are its first authored layer, our reviews later layers | Every assertion keeps its source, and history can be replayed or rewound; a Natural Earth upgrade replaces one layer |
-| 2026-11-25 | Frederico edits and reviews the claims table, in the repo; he also owns the yearly review | Replaces Kristen as reviewer (2026-11-17); no Airtable table needed |
 | 2026-11-25 | On hover, inactive claimed areas hatch in blue; red stays for the page's places | Red on every hover was too loud (India's claims on Taiwan's map); one meaning per colour |
-| 2026-11-25 | Western Sahara drawn as one shape, the Berm zone dropped | Natural Earth's second shape is the Polisario-held zone, not a duplicate; it drew the Berm through the area |
 | 2026-11-25 | Hover outline: solid round the undisputed part, dashed round claimed areas | Shows every claim, Ukraine's included, without drawing any claim as a settled border |
-| 2026-11-25 | East Jerusalem left out of the claims table for now | Natural Earth has no shape for it; drawing one is a political call to make deliberately |
-| 2026-11-25 | Active contested areas hatched in brand red, 1.8 on 5px, for every claimant | Reads clearly over green relief and the blue edge at sidebar size; blue merged with the border and a white outline washed it out |
-| 2026-11-25 | Contested areas appear only when active, with relief under the hatch (lookdev F); hidden when inactive after step 2 | A hatch on a map not about the area reads as noise; hatching alone drops the area out of the place |
-| 2026-11-25 | Claims spec proposed: a reviewed claims table, formal and current claims only, territories drawn as their undisputed part | Natural Earth's points of view frame Taiwan on the Himalayas, and its de facto shapes make hover outlines take sides |
-| 2026-11-25 | Maps with an active contested area carry a one-line disclaimer; the credits page the full note | US and UK government maps carry one; it states the neutral stance where a dispute is drawn |
-| 2026-11-25 | No "administered by / claimed by" labels | Same reason as no claimant names; the audit found US maps use them, but they take a position |
 | 2026-11-25 | Production ships with map interaction off (Settings → Maps, also off on staging) | Hover outlines show contested areas by control until the claims table lands |
+| 2026-11-26 | Map interaction switched on everywhere (Settings → Maps), once the claims work reached production | Territories are drawn as their undisputed part, so hover outlines no longer take sides; claims on hover follows as an addition |
+| 2026-11-26 | Claims on hover: blue areas sit on plain land, not relief | Relief stays a sign of the page's own places |
+| 2026-11-26 | Small contested areas get no special treatment on hover | The dashed line marks them; a second look isn't worth maintaining |
+| 2026-11-26 | `data-claimants` carries every claimant; active is the `hatch-claimed` class | The script needs neighbours' claims; one meaning for "claimant" across the table and the SVG |
+| 2026-11-26 | Territory pages keep their own framing; no region-framed variant | The current maps work; region framing loses small islands to a ring |
 
-##### Claims: contested areas (approved 2026-11-25)
+##### Step 2b: map analytics
 
-**Decision needed:** approve the rule (only reviewed claims count, and a claim is formal and current) and the geometry (a territory is drawn as its undisputed part). Answered 2026-11-25: the table starts empty with Natural Earth as its first authored layer; Frederico edits and reviews; Ukraine's 2022 hatching accepted; hover labels don't name claimants. Together they fix the inconsistency that keeps map interaction switched off: Russia's hover outline takes in Crimea and the Donbas while Ukraine's leaves them out, and Natural Earth gives the ROC's dormant claim to the India–China border areas to Taiwan, which frames Taiwan's map on the Himalayas. **Recommended:** approve both.
+*Draft for approval (2026-11-26). The last piece of 3.2; once it ships, 3.2 closes and the remaining ideas move to a new epic.*
 
-**Glossary**
-- *Contested area:* land that two or more places claim, or that a breakaway place holds against a territory. One shape, one row.
-- *Claim:* a government's formal, current assertion of sovereignty, in an official act (law, official map, UN statement). A claim never renounced but not pressed is *dormant*; one given up or overtaken is *ended*. Neither counts.
-- *Claimant:* a place, by record ID, that holds a claim.
-- *Undisputed part:* a territory's shape minus every contested area.
-- *Layer:* one authored set of claim assertions with its source, author and date. The table is its layers applied in order; the first is Natural Earth's.
-- *Active contested area:* on a given map, one that a highlighted place claims or is. Every other contested area in the frame is *inactive*.
-- *Wholly contested place:* a place with no undisputed part (Taiwan, Kosovo, Western Sahara, Somaliland, Northern Cyprus, Abkhazia, South Ossetia, Transnistria).
-- *Control:* who administers an area. Not stored, never drawn.
+**Decision needed:** approve the two events and their parameters below; open questions 1–2 have recommendations.
 
-**Entities**
-
-| Thing | Stored | Seeded from |
-|---|---|---|
-| Claims table: an ordered list of layers. Layer 1, *Natural Earth 5.1.2*: one row per area (code, name, claimants as record IDs), generated from its point-of-view fields, authored by Natural Earth. Later layers: *Wikitongues review* entries, each one change (add or drop a claimant, set the status, add an area) with a reason, a source, who and when | `wt-maps/data/claims.json`, edited in the repo by Frederico | Starts empty; layer 1 is its own commit |
-| Effective claims: each area's claimants and status | Computed by the build from the layers, never stored | — |
-| Contested area shape | Natural Earth's disputed-areas layer and map units; admin-1 for the 2022 oblasts | Natural Earth |
-| Territory shape | `data/shapes.json` (unchanged); the build subtracts contested areas | Natural Earth |
+**Glossary.** *Show:* a place's label stays up on the map (hover, tap, or focus on its link next to the map). *Open:* the map sends the visitor to a page (click, or a second tap). *Kind:* what was shown: the page's own `place`, a `neighbour`, a `contested` area, or a `region` (continent maps).
 
 **Rules**
-1. Only the claims table says who claims an area, and every assertion in it names its source. Natural Earth's points of view are layer 1, authored by Natural Earth; our overrides sit on top and never edit layer 1. Upgrading Natural Earth replaces layer 1 alone; `doctor` lists any override that no longer changes anything. `doctor` fails on an area with no row.
-2. Only rows with status *claimed* draw as claimed. Dormant and ended rows stay in the table as the record; an ended area returns to its territory's shape.
-3. Every territory is drawn as its undisputed part: fill, outline, frame and hover area.
-4. A wholly contested place is drawn as itself; the other side's claim is a row, so the place is hatched as claimed on the claimant's map (Taiwan on China's).
-5. Symmetric: every claimant sees an area the same way, framed and hatched in its highlight colour.
-6. One row and one shape per area. Natural Earth's pairs (Western Sahara B19 and SAH, Northern Cyprus B20 and CYN, Somaliland B30 and SOL) are not all duplicates: Western Sahara's second shape is the Polisario-held zone east of the Berm. Keep the whole territory and drop the zone (lines of control are out of scope); check the other two pairs the same way.
-7. Keyed on record IDs, absolute state, a second build is a no-op. A change reaches the site only through a build PR whose contested-areas diff a second reviewer approves.
-8. `doctor` fails when a territory's shape overlaps a contested area or a claimant isn't in the shape table.
+- The map script pushes two events to `window.dataLayer`, as the download gateway does; GTM forwards them to GA4. No gtag code.
+- `map_place_show` fires when a label has stayed up for 1 second, once per place per page view. A pointer sweeping across the map sends nothing.
+- `map_place_open` fires on every open from the map, just before the browser leaves (new-tab clicks included). Contested areas never open, so never send it.
+- Parameters, the same on both: `place_name` (the label's name), `place_id` (the record ID; empty for contested areas and regions), `place_kind`, `input` (`mouse`, `touch` or `list`).
+- Page type is not sent by the script: the GA4 tags add GTM's `content_type` variable, so a language page and a territory page report apart.
+- Nothing personal is sent; record IDs and place names only.
 
 **Example cases**
 
-| Area | Claimants after review | What changes |
-|---|---|---|
-| Arunachal Pradesh, Aksai Chin and five more border areas | China, India | Taiwan's dormant claim dropped: Taiwan's map frames on Taiwan (23 languages) |
-| Crimea | Russia, Ukraine | Leaves Russia's shape; hatched the same on both maps |
-| Donetsk, Luhansk, Zaporizhzhia, Kherson | Russia, Ukraine | Russia added (2022). Natural Earth has only the 2014 areas, so whole-oblast shapes from admin-1 (step 4) |
-| Golan Heights | Israel, Syria | Leaves Israel's shape |
-| West Bank, Gaza | — (Palestine itself) | No change |
-| East Jerusalem | Israel, Palestine | Left out for now: not in Natural Earth |
-| Kuril Islands | Japan, Russia | Leaves Russia's shape |
-| Kashmir, Siachen, Junagadh | India, Pakistan | No change to claimants. Check names against shapes first: Natural Earth's "Jammu and Kashmir" is only the Indian-administered part, and the Pakistan-administered parts are separate areas |
-| Taiwan | China | No change on China's map; Taiwan drawn as itself |
-| Western Sahara | Morocco, Western Sahara | Two rows become one; the Berm zone shape is dropped, so no line runs through it |
-| Artsakh | ended (2023) | Returns to Azerbaijan's shape |
-| Abyei; Lawa and Courantyne headwaters | add South Sudan; add Suriname | Claimants Natural Earth misses |
-| Ilemi Triangle; North Borneo | Kenya, South Sudan; Malaysia, Philippines | Both claimed (decided 2026-11-25): Ilemi unchanged; Philippines added |
+| Page | Visitor does | Event | place_name | place_kind | input |
+|---|---|---|---|---|---|
+| Ukrainian | rests the pointer on Russia | `map_place_show` | Russia | neighbour | mouse |
+| Ukrainian | clicks Poland | `map_place_open` | Poland | neighbour | mouse |
+| Hawaiian | taps Hawaii, then taps again | show, then open (to the United States page) | Hawaii | place | touch |
+| Ukrainian | rests on Crimea | `map_place_show` (no `place_id`) | Crimea | contested | mouse |
+| Europe | clicks Western Europe | `map_place_open` | Western Europe | region | mouse |
+| French | tabs to the Monaco link next to the map | `map_place_show` | Monaco | place | list |
+| Ukrainian | sweeps across six countries in two seconds | nothing | | | |
+| Ukrainian | rests on Russia, leaves, comes back | one show only | | | |
 
-**Display.** Language pages keep the step 1 framing rule. With interaction on, a territory's hover outline is one continuous line: solid round its undisputed part, dashed round the areas it claims, nothing along the border between them; its claimed areas light up: an area already active on the map stays red; any other is hatched in the hover blue while hovered, so red only ever marks the page's places. (prototype: https://claude.ai/artifact/HRjZhdcJts8ZaFa2Vweo6P); a contested area keeps its step 2a label ("Crimea · Contested area"), with no claimants named. **Contested areas (chosen 2026-11-25, lookdev F):** an area appears only on maps where it is active; there it shows the place's coloured relief under a brand-red hatch (`$red`, #e52600; 1.8 lines on a 5px spacing), the same for primary and secondary places. The relief is cut to the place's de facto shape today, so the build must also cut the place's tinted relief to the areas it claims. Inactive areas are hidden, but only once step 2 draws territories as their undisputed part; until then they are drawn as plain land with a dashed edge and no hatch, since hiding them sooner shows the West Bank in Israel's relief.
+**Display.** None: nothing on the page changes.
 
-**Disclaimer.** A map with an active contested area carries one line under it: "Borders and contested areas are shown for reference and do not imply a position on sovereignty." The credits page carries the fuller note: sources (Natural Earth, our claims table), the claim rule, and how to report an error. Both US federal maps ("boundary representation is not necessarily authoritative") and UK Foreign Office maps carry a disclaimer of this kind.
+**Setup outside the code (GTM and GA4, by hand).** 4 data-layer variables, 2 custom-event triggers, 2 GA4 event tags (with `content_type`); register `place_name`, `place_kind` and `input` as custom dimensions. Check in GTM preview on staging before production.
 
-**Precedent (audit, 2026-11-25).** Neither USGS nor Ordnance Survey has its own policy: US federal maps follow the State Department Geographer's boundary dataset and guidance bulletins, and UK policy covers names (PCGN, with the Foreign Office). Both draw their own government's position (the US shows Western Sahara as Moroccan and Taiwan in China's colour), so neither is copied. Their methods confirm ours: claimed areas get a line type distinct from international boundaries, uncontested stretches stay ordinary borders, Kashmir and Aksai Chin are banded in both claimants' colours, and no country name sits inside a disputed area.
+**Open questions**
+1. Two events, or one `map_interaction` with an `action` parameter (the earlier plan line)? *Recommend two:* matches the gateway's naming, and either can be marked a key event on its own.
+2. Is 1 second the right hold before a show counts? *Recommend 1 second;* change it later without touching GA4.
 
-**Steps,** one PR each:
-1. **Built 2026-11-25 (#766), in review.** The table and the rule: an empty table plus layer 1 (Natural Earth), which changes no map; then a review layer dropping the ROC's claims, which changes only Taiwan's map; then one shape per area (rule 6), which changes 38 maps. The build reads the effective claims; `doctor` checks. Kashmir names checked against shapes: B05 is the Indian-administered part, and B08, labelled Gilgit-Baltistan, is all of the Pakistan-administered part, Azad Kashmir included (found in step 4; claimed by India and Pakistan, so already drawn).
-2. **Built 2026-11-25, in review.** Undisputed part: the build subtracts contested areas from every shape; full rebuild. Interaction can then go on, staging first.
-3. **Built 2026-11-25, in review.** Frederico's review layer for the areas Natural Earth already draws: Artsakh ended; South Sudan added to Abyei; Suriname to the Lawa and Courantyne headwaters; the Philippines to North Borneo; Ilemi kept as claimed. Russia's 2022 claims move to step 4, because they need shapes first; Azad Kashmir turned out to be already drawn, inside B08.
-4. **Built 2026-11-26, in review.** New shapes, with their claims: a review change can add an area from Natural Earth's admin-1 layer (`"shape": "admin1:<ISO 3166-2>"`). The four 2022 oblasts are added this way, claimed by Russia and Ukraine; Natural Earth's 2014 areas C02 and C03 become duplicates of Donetsk and Luhansk. Open: B08's label says Gilgit-Baltistan but the area also takes in Azad Kashmir (the Kashmir naming question).
-5. **Built 2026-11-26, in review.** Display: an active area shows the places' coloured relief under the brand-red hatch (the relief raster already covers all land, so no raster change); inactive areas are drawn as plain land; the disclaimer line sits under any map with an active area, Taiwan's own included. The credits-page note waits for a credits page (Step 1 follow-ups: Credits).
+**Out of scope.** Which claimed areas lit up, maps scrolled into view, clicks on the place links next to the map (ordinary links), GA4 reports and dashboards.
 
-**Answered (2026-11-25)**
-- Editing and review: Frederico, in the repo. No Airtable table or pull command.
-- Ukraine's own map with Russia's 2022 claims: four oblasts and Crimea hatched, as the neutral rule gives.
-- Hover labels don't name claimants.
-- Contested-area display: lookdev F, active only, relief under the hatch.
-- East Jerusalem: left out for now (not in Natural Earth).
-- Hover outline: solid round the undisputed part, dashed round claims. Outlining the full claim was rejected: it draws each government's own map as fact (Taiwan inside China, Kosovo inside Serbia, Crimea inside Russia).
-- Labels don't say who administers or claims an area. The US labels some areas that way ("administered by Russia, claimed by Japan" on the Kurils); rejected, as with claimant names.
-- Hatch: brand red, heavier. A white outline washed the area out; blue merged with the border line.
+##### Claims on hover (what is left of the claims spec)
 
-**Out of scope.** Lines of control, historical claims, maritime claims, Antarctica, per-viewer points of view.
+*Draft for approval (2026-11-26). The claims table and the contested-area display shipped to production on 2026-11-26 ([archive](docs/plan-archive.md), [maps.md](docs/maps.md)); interaction is on everywhere. This adds the hover part.*
+
+**Glossary.** *Claimant:* a place the claims table says claims an area (any place, on the map or not). *Active area:* one a place on the map claims or is (already red-hatched, or Taiwan's dashed `edge` on its own map). *Hovered place:* a place or neighbour under the pointer, or focused from the list next to the map.
+
+**Rules**
+- Hovering a place lights every contested area on the map whose claimants include it. Areas out of frame show nothing.
+- A lit area that is active keeps its red hatch. Any other is hatched in the hover blue over plain land. Red only ever marks the page's places.
+- The hover outline is one line: solid round the place's undisputed part, dashed round its lit areas, nothing along the borders between them or between two lit areas.
+- Hovering a contested area outlines that area only and lights nothing else. Its label stays "Crimea · Contested area". Labels never name claimants or who administers an area.
+- Touch: a tap does what hover does; a second tap opens the place's page (step 2a, unchanged).
+- Data: the build writes every claimant's record ID on each contested area as `data-claimants`, the claims table's meaning. Active areas are marked by the `hatch-claimed` class, which `Renderer` reads instead of the attribute. Ship the `Renderer` change first (it works on today's SVGs), then the full rebuild.
+
+**Example cases**
+
+| Map | Hover | Lights | Colour |
+|---|---|---|---|
+| Ukrainian | Russia | Crimea, Donetsk, Luhansk, Zaporizhzhia, Kherson | red (active) |
+| Ukrainian | Moldova | Transnistria | blue (thin: the dashed line carries it) |
+| Russian | Ukraine | the same five areas | red |
+| Russian | Georgia | Abkhazia, South Ossetia | blue |
+| Hebrew | Syria | Golan Heights | red |
+| Amis (Taiwan) | China | Taiwan itself | neither: relief stays, dashed line only |
+| China only | India | border areas / Kashmir, Junagadh | red / blue |
+| India + China | China, then India | each one's border areas | red |
+| Any | Crimea | nothing else | label "Crimea · Contested area" |
+
+**Display.** The dashed line is the hover blue on the parchment casing, round red and blue areas alike. The blue hatch is the red one's pattern in `$blue()`, on `--land`. Small areas get no special case.
+
+**Open questions.** None.
+
+**Out of scope.** Naming claims in labels or the list under the map, claims shown on continent (grouped) maps, a legend for the blue.
 
 ##### Step 1 follow-ups
 
-- [ ] A reviewed claims table that overrides Natural Earth's 2022-era claims (Russia's 2022 claims, the end of Nagorno-Karabakh). **Blocks turning interaction on** (2026-11-25): hover outlines follow Natural Earth's de facto shapes, so Russia's outline takes in Crimea and the Donbas while Ukraine's leaves them out, and Natural Earth gives the ROC's dormant claim to the India–China border areas to Taiwan, which reframes Taiwan's map. Proposed: only reviewed claims count, and each territory's shape is its undisputed part. Needs a spec, and a decision on where Kristen edits the table.
-- [ ] Credits on the site's credits page (there is none yet): Natural Earth, the Terrain Tiles sources, and the claims note (claims spec, Disclaimer: sources, the claim rule, how to report an error).
+- [ ] Kashmir naming: Natural Earth's B08 is labelled Gilgit-Baltistan but takes in Azad Kashmir too. Decide the label (claims table `name`).
+- [ ] Credits on the site's credits page (there is none yet): Natural Earth, the Terrain Tiles sources, and the claims note: sources (Natural Earth, our claims table), the claim rule, and how to report an error.
 - [ ] Review tooling: a territory-request issue template, and the contested-areas diff the build writes for each PR.
 - [ ] Put the yearly claims review on Frederico's calendar.
 - [ ] Two maps over budget: Tajikistan's hillshade (32.9 KB) and French's six-place set (20.9 KB gzipped SVG).
@@ -649,6 +771,7 @@ Spec and demo: [review page](https://claude.ai/artifact/BMndVjSeHX2L122bVdmjoF).
 | `Maori` / `Māori` | Maori (`mri`) | New Zealand (territory) in the list | Folding, rule 3 |
 | `Georgia` | Georgia (territory) | Also: Georgian (`kat`) | Two kinds, rule 6 |
 | `French` | French (`fra`, 39 videos) | French Polynesia in the list (prefix) | Exact name beats prefix |
+| `Russian` | Russian (`rus`) | Russian Federation (territory, prefix), Russian Sign Language (prefix), then Belarusian, Prussian and Saami (Skolt), via its alternate name “Russian Lapp” (substring) | Exact name beats prefix; a territory match doesn't flood the list with its languages (#379) |
 | `Tahitian` | Tahitian (`tah`): **gap** | Polynesia, Austronesian | The gap card, rule 5 |
 | `Austronesian` | Austronesian (family, 1,262 languages) | — | Family answer |
 | `Polynesia` | Polynesia (region) | — | Region answer |
@@ -675,7 +798,7 @@ Spec and demo: [review page](https://claude.ai/artifact/BMndVjSeHX2L122bVdmjoF).
 
 | # | PR | Done when |
 |---|---|---|
-| 1 | **Data:** the multi-kind index and a PHP resolver, unit-tested against the example cases | Every row above resolves as written |
+| 1 | **Data:** the multi-kind index and a PHP resolver, unit-tested against the example cases; replaces `searchfilter()`, which closes #379 | Every row above resolves as written |
 | 2 | **Page:** answer card, Also chips, grouped results, events; server-rendered | Example cases render on staging, events in DebugView |
 | 3 | **Gap and zero-result CTAs** | Open question 1 settled |
 | 4 | **Typeahead** suggests every kind from the same index | Header box shows kinds |
@@ -696,6 +819,7 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 
 - 2026-11-24: Draft. One index and resolver for the typeahead and the results page; the gap is the fundraising surface.
 - 2026-11-24: Spec approved. Open questions stay open; 1 must be settled before step 3.
+- 2026-11-26: Added `Russian` as an example case. Today's `?s=russian` doesn't show Russian on page 1: `searchfilter()` also matches every language originating in the Russian Federation and sorts by date. Fixed by step 1's resolver, not by patching `searchfilter()` (#379).
 
 ### 4. Email capture & engagement
 
@@ -1112,6 +1236,95 @@ What membership means for Wikitongues (its scope, benefits, feel and impact) is 
 - **Language passport:** a member's view of their own engagement: languages explored, territories visited, videos watched, downloads.
 - **Gamification:** stamps for core actions, and an onboarding flow. Write a separate spec first.
 
+### 9. Design system & brand
+
+*Draft 2026-11-28. Not queued; nothing gets built until the spec is approved.*
+
+**Decision needed:** approve the glossary, the rules and the order of steps, then open questions 1 and 2. Display waits for the territory board review.
+
+**The idea.** A few pieces of the site already work: the language and video cards, the video page and the gallery. They share one grammar: a 16:9 leaf-corner frame, a person named on it, a code beside it. Grow that seed into a small set of shared parts, then move pages onto them one at a time. Don't restyle the archive all at once. The direction is film and the editor's pen: frames on a contact sheet, marked by an editor who chose them. Science comes in as method, as in a field notebook, and the stance is exchange and knowledge passed down, never expedition. This workstream builds the parts and the brand reference. Each page's redesign stays in its own spec (2.3, 3.3, 9.2) and uses the parts.
+
+##### Glossary
+
+| Term | Means |
+|---|---|
+| **Frame** | The 16:9 leaf-corner unit. It holds a voice (video still), a place (locator map) or a state. Built once |
+| **Frame card** | A frame plus a name line (name, ISO code) and a state line. Used for languages, videos and territories |
+| **State** | Recorded, Being prepared, Not yet recorded. These are display labels for 2.3's *recorded*, *being prepared* and *gap*: same data, one label each |
+| **Collection** | A grid of frame cards with wt-gallery's grammar: columns, pagination, filters |
+| **Skeleton** | The shape a part keeps when its data is missing or still loading |
+| **Edge code** | The video ID (`Bisola_20210217_yor`) set along a frame, like the printing on a negative |
+| **Provenance** | Speaker, language, where and when it was recorded, who filmed it, and the terms (licence) |
+| **Mark** | An editor's red pen or highlight. It means a person chose something |
+| **Surface** | A template a visitor can land on: 40 page templates in the theme and 9 gallery templates |
+| **Brand reference** | The design system's README: how the work should feel. This plan says what to build next |
+
+##### Rules
+
+| # | Rule |
+|---|---|
+| 1 | **One order of work.** Design steps queue like any other item. No design PR ships unqueued, and no part ships without a page that uses it |
+| 2 | **Parts before pages.** A page uses the shared parts. A new part needs a line in its page's spec saying why the existing ones don't fit |
+| 3 | **Skeletons everywhere: show more, explain less.** A frame with no data keeps its shape and says one line at most, never a paragraph. Loading keeps the layout still |
+| 4 | **Real records only.** Every part is specified and reviewed against the example cases below, never placeholder text |
+| 5 | **Marks mean an editor chose.** Red pen and highlight appear only where a person decided something: featured, corrected, first of its kind. Never as decoration |
+| 6 | **Provenance on every frame that shows a person.** The speaker is named and the terms are stated plainly, including when reuse isn't allowed |
+| 7 | **Motifs come from the archive's own records:** edge codes from IDs, maps from the shape table. No texture or props: no sprocket holes, grain, sepia or compass roses |
+| 8 | **No colonial or extractive words.** The brand reference keeps the list (discover, uncharted, remote, vanishing, collect, specimen, exotic) and what to use instead |
+| 9 | **One token set.** The design system's `tokens.json` is the source; Stylus variables map to it. Drift gets fixed, never added to |
+| 10 | **Nothing ships unmeasured.** Each page takes a 4-week baseline before its redesign ships, and it keeps every GA4 event it had |
+
+##### Example cases
+
+| Case | Data | Result |
+|---|---|---|
+| Yoruba | 33 videos; Olaniyan's is featured | Frame: Olaniyan, captioned "Olaniyan speaks Yoruba". Name line "Yoruba · yor". State "Recorded · 33 oral histories" |
+| Kusunda | 1 video, still Processing | Frame: "Gyani's oral history is being prepared." State "Being prepared". Nothing tries to play |
+| Ghotuo | 0 videos; home Nigeria | Frame holds the locator map. State "Not yet recorded". No paragraph explaining the gap |
+| Any of the 16 languages with no map | No video, no place | Skeleton frame with the name; never a broken image or an empty grey box |
+| Bisola_20210217_yor | Protected copyright; recorded in Dilijan, Armenia | Edge code along the frame. Provenance says it can be watched, not republished |
+| Ayooluwa_20210217_yor-pcm | Two languages | One frame, two codes; the card links both languages |
+| Nigeria | 12 of 493 recorded | Frame holds the map, with a ledger bar. The count says how it was counted (2.3 rule 7) |
+| A gallery's second page | AJAX pagination | Skeleton frames at full size while it loads; nothing shifts |
+
+##### Display
+
+Not settled. The territory board tries seven treatments on these records: contact sheet, instant frame, edge code, field notebook, exchange, lineage card, and words and tropes. What survives review goes into the brand reference (step 0), then into this section.
+
+##### Steps
+
+| # | PR | Done when |
+|---|---|---|
+| 0 | **Brand reference:** the design system README gets the direction, the principles (rules 3, 5–8) and the word list. The site's "Discover new languages…" copy changes with it | Approved; no other "discover" copy left on the site |
+| 1 | **Surface ledger** in a new `docs/design.md`: every surface and its state (old, migrated, no change needed) | All 49 templates listed. The redesign is done when this table is |
+| 2 | **Tokens:** reconcile Stylus with `tokens.json` (the drift table from the analysis) | No visual change; lint clean |
+| 3 | **Frame card**, all three states plus the skeleton, as one PHP template and one Stylus partial; first used by `gallery-languages.php` | Example cases render on staging |
+| 4 | **Collection:** gallery grammar with skeleton pagination | The gallery case holds still |
+| 5 | **Video frame:** edge code and provenance, for 9.2 | Bisola and Ayooluwa render as written |
+
+Pages follow in their own specs, in this order: search (3.3), language and territory (2.3), then video pages (9.2, to be written).
+
+##### Open questions
+
+1. **Skeletons vs 2.3 rule 2** ("a section with no data doesn't render"). Proposal: both hold. A frame keeps its shape (rule 3); a whole section with nothing to show still doesn't render. Confirm.
+2. **Queue position.** The search answer card and the 2.3 hero are the frame card (2.3 rule 8). Proposal: steps 0–3 go into the queue just before 3.3 step 2. The 2026-11-23 audit already says the queue isn't being followed, so this needs an explicit re-order rather than a silent one.
+3. **Video pages:** a new spec, 9.2, written after step 5? 2.3 lists them out of scope.
+4. **Graphik International** for endonyms in non-Latin scripts: load it in step 2, or wait until 2.3 shows endonyms?
+5. **Marks in production:** a small set of drawn SVG marks, or a handwriting font? Recommendation: drawn SVG marks. A font makes every note look the same and reads as a gimmick.
+
+##### Out of scope
+
+A whole-archive restyle; logo and identity rework; print, social and email templates; admin screens; Figma library sync; new Airtable fields (who taught a speaker is an idea, below).
+
+##### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-27 | Design work is a workstream in this plan, not a second plan | One order of work; a separate design plan would compete with it |
+| 2026-11-27 | Video pages are in scope; the whole archive isn't, all at once | Focus. The surface ledger (step 1) keeps everything else in view |
+| 2026-11-27 | Direction: film and the editor's pen, science as method, exchange and passed-down knowledge. Not expedition | Expedition imagery is colonial by default; exchange keeps the curiosity without the taking |
+| 2026-11-28 | Skeleton states everywhere: show more, explain less | Rule 3 |
+
 ---
 
 ## GitHub issues
@@ -1142,6 +1355,7 @@ Unprioritized. An idea moves into a workstream when data or capacity says so. Co
   - archive filters, and an interactive taxonomy on language pages
   - a fellowship taxonomy archive
   - search results grouped by type
+  - lineage on a recording: ask the speaker who taught them the language, and show it in the video's provenance (needs an Airtable field; see 9)
 - **Storytelling:**
   - an About page refresh
   - an "Our impact" page with cohort stories
@@ -1169,6 +1383,8 @@ Unprioritized. An idea moves into a workstream when data or capacity says so. Co
   - an "About" dropdown in the header
   - browser notification opt-in
   - expiry for career posts
+- **Admin:**
+  - *Principle: show more, tell less.* An empty admin page shows the shape of what it will hold, as a skeleton state with plain visual placeholders, instead of instructions or example text. Apply it across the admin once the plan ships; the Site banner page is the first candidate (1.4 step 2)
 - **Fellows and toolkit:**
   - micro-blogging on fellow pages
   - newsletter, language and donate prompts in the Revitalization Toolkit
