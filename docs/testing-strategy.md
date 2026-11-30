@@ -32,7 +32,7 @@ Layers 1–2 are complete and run on every PR. Layers 3–5 are planned but unsc
 
 | Area | Test classes in `tests/unit/` |
 |---|---|
-| Theme helpers | `AcfHelpersTest` (`wt_meta_value()`), `EnvironmentTest` (`get_environment()`), `PrefixTheTest` (`wt_prefix_the()`), `WtIconTest` (`wt_icon()`), `EventDateProximityTest` (`format_event_date_with_proximity()`), `SearchFilterTest` (`searchfilter()` routing), `Form990Test` (the `/financials` query and `wt_form_990_file()`) |
+| Theme helpers | `AcfHelpersTest` (`wt_meta_value()`), `EnvironmentTest` (`get_environment()`), `PrefixTheTest` (`wt_prefix_the()`), `WtIconTest` (`wt_icon()`), `EventDateProximityTest` (`format_event_date_with_proximity()`), `SearchFilterTest` (`searchfilter()` sets the resolver's order), `SearchResolverTest` (plan 3.3 example cases), `SearchIndexTest` (the search index rows), `Form990Test` (the `/financials` query and `wt_form_990_file()`) |
 | `wt-gallery` | `GalleryQueryArgsTest` (`build_gallery_query_args()`), `GallerySelectedPostsTest` (`wt_gallery_selected_post_ids()`), `GalleryPaginationTest` (`generate_gallery_pagination()`), `GetDomainFromUrlTest` (`getDomainFromUrl()`) |
 | `download-gateway` | 16 classes in `download-gateway/`: the three controllers, the file resolvers and Dropbox adapter, the repositories, the person and visitor cookies, IP hashing, webhook delivery and retention |
 
@@ -68,7 +68,7 @@ As functions are refactored to be purer, WP_Mock can be removed from individual 
 **Priority targets:**
 - Custom REST endpoints (`rest-endpoints.php`)
 - `get_custom_gallery_query()` query logic
-- `searchfilter()` end-to-end with real WP_Query
+- `searchfilter()` end-to-end with real WP_Query (`post__in` paging)
 - CPT and taxonomy registration
 - `archive-territories.php` `?region=` param resolution (including continent slug with child term expansion)
 

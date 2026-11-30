@@ -104,40 +104,6 @@ function wt_territory_links( array $territories ): string {
 		)
 	);
 }
-
-/**
- * Meta-query clauses that find languages original to any territory whose
- * title contains the search term. Used by the site search.
- *
- * @param string $term Search text.
- * @return array<int, array<string, string>> Clauses for an OR meta_query; empty when no territory matches.
- */
-function wt_origin_meta_clauses( string $term ): array {
-	$term = trim( $term );
-	if ( '' === $term ) {
-		return array();
-	}
-	$ids     = get_posts(
-		array(
-			'post_type'      => 'territories',
-			'post_status'    => 'publish',
-			's'              => $term,
-			'search_columns' => array( 'post_title' ),
-			'fields'         => 'ids',
-			'numberposts'    => 10,
-		)
-	);
-	$clauses = array();
-	foreach ( (array) $ids as $id ) {
-		$clauses[] = array(
-			'key'     => 'nations_of_origin',
-			'value'   => '"' . (int) $id . '"',
-			'compare' => 'LIKE',
-		);
-	}
-	return $clauses;
-}
-
 /**
  * Gallery attributes that list the languages original to a territory.
  *
