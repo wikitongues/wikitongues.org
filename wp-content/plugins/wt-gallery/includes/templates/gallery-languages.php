@@ -1,20 +1,3 @@
-<?php
-// Token mode (custom_class contains "tokens"): the design system's
-// LanguageToken, code and name, as in the A–Z index; recorded languages
-// (any speakers_recorded) get its has-speakers bar. Search results use it.
-if ( false !== strpos( (string) ( $atts['custom_class'] ?? '' ), 'tokens' ) ) :
-	$speakers = maybe_unserialize( get_post_meta( get_the_ID(), 'speakers_recorded', true ) );
-	?>
-<li class="gallery-item gallery-item--token">
-	<a class="language-item<?php echo ( is_array( $speakers ) && $speakers ) ? ' has-speakers' : ''; ?>" href="<?php echo esc_url( get_permalink() ); ?>">
-		<span><?php echo esc_html( get_the_title() ); ?></span>
-		<p><?php echo esc_html( (string) get_post_meta( get_the_ID(), 'standard_name', true ) ); ?></p>
-	</a>
-</li>
-	<?php
-	return;
-endif;
-?>
 <li class="gallery-item gallery-item--card">
 	<?php
 	$url              = get_permalink();

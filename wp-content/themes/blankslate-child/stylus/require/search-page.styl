@@ -1,7 +1,6 @@
 // Search results page (plan.md 3.3): modules/search/search-page.php.
 // Theme tokens only: $type-*, $fontScale(), $space(), $radius-*, colours.
-// Galleries keep their own look (gallery.styl); languages in All results are
-// LanguageTokens (language-token.styl); the bar is share-bar.styl.
+// Galleries keep their own look (gallery.styl); the bar is share-bar.styl.
 
 .wt_search
 	max-width $content
@@ -255,15 +254,9 @@
 			width 100%
 			margin 0
 
-	&__panel .tokens .gallery-list
-		gap $space(.5)
-
 @media all and (max-width:$mobile)
 	.wt_search
 		padding $space(3) $space(2) $space(6)
 
 		h1
 			font-size $fontScale(8)
-
-		&__panel .tokens .gallery-list
-			grid-template-columns 1fr !important // The gallery sets columns inline.

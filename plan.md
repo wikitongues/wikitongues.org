@@ -526,7 +526,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
    - *Video:* thumbnail, who speaks, language chips, Watch link.
    - Maps on this page are **not interactive** (no hover labels or links).
 2. **Also** chips (rule 6), each linking to its page.
-3. **All results:** one **gallery** (wt-gallery) per kind, behind kind tabs with counts. Tabs switch in the browser with no page load; each gallery pages over its own AJAX. Languages render as **language tokens** (design system *LanguageToken*: code, name, recorded bar); videos, fellows and territories as their standard gallery cards; families and regions, which are terms, as plain links.
+3. **All results:** one **gallery** (wt-gallery) per kind, behind kind tabs with counts. Tabs switch in the browser with no page load; each gallery pages over its own AJAX. Every kind renders as its standard gallery card; families and regions, which are terms, as plain links.
 4. **Keep exploring:** a **gallery** of language cards (or territory cards for a region), by place, never family (2.3 rule 4), recorded first, at most 6:
    - *Language:* other languages from its home territory, else its sub-region; never Minangkabau for Tahitian. Until 6.8, homes are today's origins: Tahitian's is France, so it shows French, Occitan, Breton…; after 6.8, French Polynesia's languages.
    - *Territory:* its languages of origin. *Region:* its territories. *Family, fellow, video:* none.
@@ -540,7 +540,6 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 | Share bar | "N of M recorded" as a bar and a percentage; a theme partial | 2.3's family line and territory ledger |
 | Map interactivity switch | Every map wrapper takes `interactive` (true, false, or the Settings → Maps default); a code concern, no admin setting | Language, territory and region pages; Rights report maps |
 | Gap ask | The *Gap ask* group on the new **Fundraising** admin page (1.1): header, body, button label, campaign key (FundraiseUp `?form=`), note, with `{language}` filled in. Defaults are today's copy and the General Fund. | 2.3's give block (question 1); 1.1 adds the FundraiseUp fields to the same page |
-| Language token | `.language-item` from the A–Z index, as a gallery render mode for languages | The A–Z index |
 
 **Measure.** Events: `search_performed` (`search_query`, `search_results_count`, `search_answer_kind`, `search_match_level`), `search_result_click` (`search_query`, `search_section`: answer, speakers, also, list or suggestion; `search_result_kind`, `search_result_position`), and the site-wide `donate_cta_click` (`cta_location`: `search-gap`; the language in the link's `data-language-slug`, for a GTM click variable). Parameters carry the `search_` prefix (7.12). Success: search sessions reach the gateway, email capture or a donation more often than the site average; zero-result rate falls; answer-card click-through.
 
@@ -579,6 +578,7 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 - 2026-11-30: Step 2 built. Event parameters prefixed `search_`, following 7.12's direction, since `query` and `section` would claim generic GA4 dimensions. "Keep exploring" (Display 4) waits for a later step; the gap card shows the archive's recorded share without a CTA until question 1 is settled (step 3).
 - 2026-11-30: Gap ask is a donation (question 1 closed, user's call): General Fund, copy inside 2.3 rule 11, tracked as `donate_cta_click` (`search-gap`). Notify-me and "help record" are not used in search.
 - 2026-11-30: The results page's typeahead holds the query: an `initialValue` setting is added in `wikitongues/typeahead`.
+- 2026-11-30: Languages in All results are a gallery of language cards like the other tabs (review); tokens leave this page, their styles stay shared in `language-token.styl`.
 - 2026-11-30: Languages in All results render as language tokens; the page's styles use the theme's tokens (type, spacing, colour, radius), never raw values. Radius tokens are added to `global.styl` under the design system's names.
 - 2026-11-30: A **Fundraising** admin page, high in the menu, holds the gap ask; every fundraising concern moves there over time (1.1).
 - 2026-11-30: Review feedback taken into Display: linked descriptions, gap card copy in admin, non-interactive maps, galleries for results and Keep exploring with tabs that don't reload, language tokens, the typeahead box, a speakers gallery instead of pills. Four shared components named; steps 2a–2c.

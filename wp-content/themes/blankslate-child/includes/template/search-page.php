@@ -586,10 +586,9 @@ function wt_search_gallery( string $kind, array $ids, array $overrides = array()
 					'selected_posts' => implode( ',', array_map( 'intval', $ids ) ),
 					'orderby'        => 'post__in',
 					'order'          => 'asc',
-					'columns'        => 'language' === $kind ? 4 : 3,
+					'columns'        => 3,
 					'posts_per_page' => WT_SEARCH_PER_PAGE,
 					'show_total'     => 'false',
-					'custom_class'   => 'language' === $kind ? 'tokens' : '',
 				),
 				$overrides
 			)

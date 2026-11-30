@@ -161,7 +161,6 @@ $total  = (int) $result['total'];
 			array_column( $wt_explore['rows'], 'id' ),
 			array(
 				'title'          => esc_html( $wt_explore['title'] ),
-				'custom_class'   => '', // Cards, not tokens: Keep exploring is visual.
 				'columns'        => 3,
 				'posts_per_page' => WT_SEARCH_MAX_EXPLORE,
 				'pagination'     => 'false',
