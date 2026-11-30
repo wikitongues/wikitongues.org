@@ -39,14 +39,6 @@ class SearchPageTest extends TestCase {
 		$this->assertSame( '', wt_search_active_kind( $this->resolve( 'xyzzy' ), '' ) );
 	}
 
-	public function test_paginate_clamps_the_page() {
-		$rows = range( 1, 45 );
-		$this->assertSame( array( 41, 42, 43, 44, 45 ), wt_search_paginate( $rows, 3 )['rows'] );
-		$this->assertSame( 3, wt_search_paginate( $rows, 9 )['page'] );
-		$this->assertSame( 0, wt_search_paginate( $rows, 0 )['offset'] );
-		$this->assertSame( 1, wt_search_paginate( array(), 1 )['pages'] );
-	}
-
 	public function test_speaker_comes_from_the_title() {
 		$this->assertSame( 'Jenni', wt_search_speaker( 'Jenni speaking Finnish' ) );
 		$this->assertSame( 'Wendy and Jennifer', wt_search_speaker( 'Wendy and Jennifer speaking Mandarin Chinese' ) );
@@ -106,6 +98,78 @@ class SearchPageTest extends TestCase {
 		$names = array_column( wt_search_neighbours( $by_id, array( 13, 4, 3, 1, 1, 999 ), 1 ), 'n' );
 		$this->assertSame( array( 'Maori', 'Rarotongan', 'Tahitian' ), $names, 'Hawaiian is the answer; 999 is not in the index' );
 		$this->assertCount( 2, wt_search_neighbours( $by_id, array( 3, 4, 13 ), 0, 2 ) );
+	}
+
+	public function test_place_sentence_names_the_most_recorded() {
+		$share = array(
+			'total'    => 8,
+			'recorded' => 3,
+			'names'    => array( 'Georgian', 'Mingrelian', 'Svan' ),
+		);
+		$this->assertSame(
+			'8 languages in our archive are original to Georgia. 3 of them have an oral history: Georgian, Mingrelian, and Svan.',
+			wt_search_place_sentence( 'Georgia', $share )
+		);
+		$this->assertSame(
+			'1 language in our archive is original to Tuvalu. None has an oral history yet.',
+			wt_search_place_sentence(
+				'Tuvalu',
+				array(
+					'total'    => 1,
+					'recorded' => 0,
+					'names'    => array(),
+				)
+			)
+		);
+		$this->assertSame(
+			'',
+			wt_search_place_sentence(
+				'Nowhere',
+				array(
+					'total'    => 0,
+					'recorded' => 0,
+					'names'    => array(),
+				)
+			)
+		);
+	}
+
+	public function test_group_sentence() {
+		$this->assertSame(
+			'88 of the 1,262 Austronesian languages in our archive have an oral history, among them Minangkabau, Indonesian, and Javanese.',
+			wt_search_group_sentence(
+				'Austronesian languages',
+				array(
+					'total'    => 1262,
+					'recorded' => 88,
+					'names'    => array( 'Minangkabau', 'Indonesian', 'Javanese', 'Hawaiian' ),
+				)
+			)
+		);
+	}
+
+	public function test_post_types_and_terms() {
+		$this->assertSame( 'languages', wt_search_post_type( 'language' ) );
+		$this->assertSame( 'videos', wt_search_post_type( 'video' ) );
+		$this->assertSame( '', wt_search_post_type( 'family' ), 'terms have no gallery' );
+	}
+
+	public function test_gap_ask_placeholders_and_link() {
+		$filled = wt_fill_placeholders(
+			wt_gap_ask_defaults(),
+			array(
+				'language' => 'Tahitian',
+				'recorded' => '759',
+				'total'    => '8,088',
+			)
+		);
+		$this->assertSame( 'No one has recorded Tahitian yet.', $filled['header'] );
+		$this->assertSame( 'Only 759 of the 8,088 languages in our archive have an oral history. Gifts fund the work that records languages like Tahitian.', $filled['body'] );
+		$this->assertSame( '/?s=Tahitian&form=FUNFLYUUBYT', wt_fundraising_href( 'FUNFLYUUBYT', '/?s=Tahitian' ) );
+		$this->assertSame( '/give?form=FUNX', wt_fundraising_href( ' FUNX ', '/give' ) );
+		$this->assertSame( 'https://example.org/give', wt_fundraising_href( 'https://example.org/give', '/?s=x' ) );
+		$this->assertSame( '/donate', wt_fundraising_href( '/donate', '/?s=x' ) );
+		$this->assertSame( '', wt_fundraising_href( '', '/?s=x' ) );
 	}
 
 	public function test_kind_labels() {

@@ -1,0 +1,22 @@
+// Share bar (modules/share-bar.php): how many of a set of languages are
+// recorded. Shared by search answer cards and, later, 2.3's family line and
+// territory ledger.
+
+.wt_share-bar
+	max-width $measure
+
+	&__track
+		height $space(1.5)
+		border-radius $radius-sm
+		background $blue(10)
+		overflow hidden
+
+		span
+			display block
+			height 100%
+			background $blue()
+
+	&__label
+		margin $space(1) 0 0
+		font-size $type-small
+		color $grey-65

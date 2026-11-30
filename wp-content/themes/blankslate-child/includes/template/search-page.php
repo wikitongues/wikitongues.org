@@ -11,17 +11,14 @@
  * @package blankslate-child
  */
 
-/** Rows per page of the grouped list. */
-const WT_SEARCH_PER_PAGE = 20;
+/** Items per page in each All results gallery. */
+const WT_SEARCH_PER_PAGE = 24;
 
 /** Speakers listed on a language's answer card. */
 const WT_SEARCH_MAX_SPEAKERS = 12;
 
 /** Cards in the "Keep exploring" row. */
 const WT_SEARCH_MAX_EXPLORE = 6;
-
-/** The gap card's donate button opens this FundraiseUp campaign: the General Fund. */
-const WT_SEARCH_DONATE_FORM = 'FUNFLYUUBYT';
 
 /**
  * A kind's label, singular or plural.
@@ -62,26 +59,6 @@ function wt_search_active_kind( array $result, string $requested ): string {
 	}
 	$kinds = array_keys( $groups );
 	return $kinds ? (string) $kinds[0] : '';
-}
-
-/**
- * One page of a group.
- *
- * @param array $rows     The group's rows.
- * @param int   $page     Page asked for (1-based); clamped.
- * @param int   $per_page Rows per page.
- * @return array{rows: array, page: int, pages: int, offset: int}
- */
-function wt_search_paginate( array $rows, int $page, int $per_page = WT_SEARCH_PER_PAGE ): array {
-	$pages  = max( 1, (int) ceil( count( $rows ) / $per_page ) );
-	$page   = min( max( 1, $page ), $pages );
-	$offset = ( $page - 1 ) * $per_page;
-	return array(
-		'rows'   => array_slice( $rows, $offset, $per_page ),
-		'page'   => $page,
-		'pages'  => $pages,
-		'offset' => $offset,
-	);
 }
 
 /**
@@ -144,7 +121,7 @@ function wt_search_unique_speakers( array $videos ): array {
  *
  * @param array $rows         Index rows.
  * @param int[] $language_ids Language post IDs.
- * @return array{total: int, recorded: int, names: string[]}
+ * @return array{total: int, recorded: int, names: string[], rows: array}
  */
 function wt_search_recorded_share( array $rows, array $language_ids ): array {
 	$wanted = array_flip( array_map( 'intval', $language_ids ) );
@@ -153,6 +130,7 @@ function wt_search_recorded_share( array $rows, array $language_ids ): array {
 		'total'    => 0,
 		'recorded' => 0,
 		'names'    => array(),
+		'rows'     => array(),
 	);
 	foreach ( $rows as $row ) {
 		if ( 'language' !== $row['k'] || ! isset( $wanted[ (int) $row['id'] ] ) ) {
@@ -169,6 +147,7 @@ function wt_search_recorded_share( array $rows, array $language_ids ): array {
 		static fn( $a, $b ) => array( $b['r'], (string) $a['n'] ) <=> array( $a['r'], (string) $b['n'] )
 	);
 	$share['names'] = array_map( static fn( $row ) => (string) $row['n'], $named );
+	$share['rows']  = $named;
 	return $share;
 }
 
@@ -195,6 +174,80 @@ function wt_search_neighbours( array $rows_by_id, array $ids, int $exclude, int 
 		static fn( $a, $b ) => array( (int) ( $b['r'] ?? 0 ), (string) $a['n'] ) <=> array( (int) ( $a['r'] ?? 0 ), (string) $b['n'] )
 	);
 	return array_slice( $found, 0, $max );
+}
+
+/**
+ * A territory's sentence: "8 languages in our archive are original to
+ * Georgia. 3 of them have an oral history: Georgian, Mingrelian and Svan."
+ * Plain text; the language names are linked by wt_linked_text().
+ *
+ * @param string $place The territory, as it reads mid-sentence ("the United States").
+ * @param array  $share From wt_search_recorded_share().
+ * @return string '' when no language is original to it.
+ */
+function wt_search_place_sentence( string $place, array $share ): string {
+	$total = (int) $share['total'];
+	if ( 0 === $total ) {
+		return '';
+	}
+	$text     = sprintf(
+		'%s %s in our archive %s original to %s.',
+		wt_search_number( $total ),
+		1 === $total ? 'language' : 'languages',
+		1 === $total ? 'is' : 'are',
+		$place
+	);
+	$recorded = (int) $share['recorded'];
+	if ( 0 === $recorded ) {
+		return $text . ' None has an oral history yet.';
+	}
+	$names = array_slice( $share['names'], 0, 3 );
+	return $text . sprintf(
+		' %s %s an oral history: %s%s.',
+		wt_search_number( $recorded ) . ( $total > 1 ? ' of them' : '' ),
+		1 === $recorded ? 'has' : 'have',
+		wt_join_list( $names ),
+		count( $share['names'] ) > 3 ? ', and more' : ''
+	);
+}
+
+/**
+ * A family's or region's sentence: "88 of the 1,262 Austronesian languages
+ * in our archive have an oral history, among them Minangkabau, Indonesian
+ * and Javanese." Plain text.
+ *
+ * @param string $subject "Austronesian languages" or "languages from Polynesia".
+ * @param array  $share   From wt_search_recorded_share().
+ * @return string '' when the set is empty.
+ */
+function wt_search_group_sentence( string $subject, array $share ): string {
+	if ( 0 === (int) $share['total'] ) {
+		return '';
+	}
+	return sprintf(
+		'%s of the %s %s in our archive %s an oral history%s.',
+		wt_search_number( (int) $share['recorded'] ),
+		wt_search_number( (int) $share['total'] ),
+		$subject,
+		1 === (int) $share['recorded'] ? 'has' : 'have',
+		$share['names'] ? ', among them ' . wt_join_list( array_slice( $share['names'], 0, 3 ) ) : ''
+	);
+}
+
+/**
+ * The post type a kind's gallery lists, or '' for kinds that are terms.
+ *
+ * @param string $kind Index kind.
+ * @return string
+ */
+function wt_search_post_type( string $kind ): string {
+	$types = array(
+		'language'  => 'languages',
+		'territory' => 'territories',
+		'fellow'    => 'fellows',
+		'video'     => 'videos',
+	);
+	return $types[ $kind ] ?? '';
 }
 
 /**
@@ -443,17 +496,6 @@ function wt_search_explore( array $answer ): array {
 }
 
 /**
- * The gap card's donate link: the General Fund in FundraiseUp's modal, on
- * this page, which keeps the search. Never a designation (2.3 rule 11).
- *
- * @param string $query The query.
- * @return string
- */
-function wt_search_donate_url( string $query ): string {
-	return add_query_arg( 'form', rawurlencode( WT_SEARCH_DONATE_FORM ), wt_search_url( $query ) );
-}
-
-/**
  * A fellow's languages (the field holds one post or a list).
  *
  * @param int $fellow_id Fellow post ID.
@@ -475,6 +517,84 @@ function wt_search_fellow_photo( int $fellow_id ): string {
 	$image = (int) get_post_meta( $fellow_id, 'fellow_banner_banner_image', true ); // ACF group sub-field.
 	$url   = $image ? wp_get_attachment_image_url( $image, 'medium_large' ) : get_the_post_thumbnail_url( $fellow_id, 'medium_large' );
 	return is_string( $url ) ? $url : '';
+}
+
+/**
+ * Label → URL for the languages a sentence names, for wt_linked_text().
+ *
+ * @param array $rows Index language rows.
+ * @return array<string, string>
+ */
+function wt_search_links( array $rows ): array {
+	$links = array();
+	foreach ( $rows as $row ) {
+		$links[ (string) $row['n'] ] = wt_search_entity_url( $row );
+	}
+	return $links;
+}
+
+/**
+ * A language's featured video (2.3 rule 3): its newest Public one, as an
+ * index row; null when none is Public yet.
+ *
+ * @param array $videos Index video rows of the language.
+ * @return array|null
+ */
+function wt_search_featured_video( array $videos ): ?array {
+	if ( ! $videos ) {
+		return null;
+	}
+	$by_id = array();
+	foreach ( $videos as $video ) {
+		$by_id[ (int) $video['id'] ] = $video;
+	}
+	$newest = get_posts(
+		array(
+			'post_type'      => 'videos',
+			'post__in'       => array_keys( $by_id ),
+			'posts_per_page' => 1,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_key'       => 'public_status', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'     => 'Public', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		)
+	);
+	$id     = $newest ? (int) $newest[0] : 0;
+	return $by_id[ $id ] ?? null;
+}
+
+/**
+ * A gallery (wt-gallery) of index rows of one kind, in the given order.
+ *
+ * @param string $kind      Index kind with a post type.
+ * @param int[]  $ids       Post IDs, in order.
+ * @param array  $overrides Gallery parameters to change.
+ * @return string HTML; '' when there is nothing to show or no gallery plugin.
+ */
+function wt_search_gallery( string $kind, array $ids, array $overrides = array() ): string {
+	$post_type = wt_search_post_type( $kind );
+	if ( '' === $post_type || ! $ids || ! function_exists( 'create_gallery_instance' ) ) {
+		return '';
+	}
+	return (string) create_gallery_instance(
+		wt_gallery_params(
+			array_merge(
+				array(
+					'post_type'      => $post_type,
+					'selected_posts' => implode( ',', array_map( 'intval', $ids ) ),
+					'orderby'        => 'post__in',
+					'order'          => 'asc',
+					'columns'        => 'language' === $kind ? 4 : 3,
+					'posts_per_page' => WT_SEARCH_PER_PAGE,
+					'show_total'     => 'false',
+					'custom_class'   => 'language' === $kind ? 'tokens' : '',
+				),
+				$overrides
+			)
+		)
+	);
 }
 
 /**

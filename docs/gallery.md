@@ -86,6 +86,7 @@ Defaults differ by entry point. Template calls get `wt_gallery_params()`'s defau
 
 | Post type | Value | Renders |
 |---|---|---|
+| `languages` | containing `tokens` | A LanguageToken (code and name, the A–Z index item, `language-token.styl`) instead of a card; recorded languages get the `has-speakers` bar. Search results' Languages tab |
 | `fellows` | empty, or containing `full` | The standard fellow card |
 | | `display` | A card with the fellow's banner copy (single language pages) |
 | | `custom fundraiser` | A fundraiser list item (giving-campaign page) |

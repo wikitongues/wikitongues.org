@@ -1,4 +1,7 @@
-// Search results page (plan.md 3.3, step 2): modules/search/search-page.php.
+// Search results page (plan.md 3.3): modules/search/search-page.php.
+// Theme tokens only: $type-*, $fontScale(), $space(), $radius-*, colours.
+// Galleries keep their own look (gallery.styl); languages in All results are
+// LanguageTokens (language-token.styl); the bar is share-bar.styl.
 
 .wt_search
 	max-width $content
@@ -16,61 +19,39 @@
 		focus-ring()
 
 	code
-		font-family ui-monospace, Menlo, Consolas, monospace
+		font-family monospace
 		font-size $type-small
-		color $grey-65
+		color $code-grey
 
 	h1
 		text--header($black)
-		font-size 60px
+		font-size $header
 		line-height 1
 		margin 0
 
 	h2
 		text--header($black)
-		font-size 30px
+		font-size $fontScale(6)
 		line-height 1.2
 		margin 0
 
 	p
 		margin 0
 
-	&__form
-		display flex
-		gap $space(1)
-		flex-wrap wrap
+	// The archive typeahead (design system: Search), at the page's width.
+	&__box
+		.react-typeahead-container
+			float none
+			display block
+			margin-left 0
 
-		input
-			flex 1 1 320px
-			min-width 0
-			height 52px
-			box-sizing border-box
-			padding 0 $space(2)
-			border 0
-			border-bottom 2px solid $blue()
-			border-radius 8px 8px 0 0
-			background $blue(10)
-			color $blue()
-			font-size 20px
-			focus-ring()
+		typeahead-band(100%)
 
-		button
-			height 52px
-			padding 0 $space(3)
-			border 0
-			border-radius 8px
-			background $blue()
-			color $parchment
-			text--strong($parchment)
-			cursor pointer
-			focus-ring()
+		.typeahead-form
+			max-width none
 
-	&__label
-		position absolute
-		width 1px
-		height 1px
-		overflow hidden
-		clip rect(0 0 0 0)
+			input
+				box-sizing border-box
 
 	&__count
 		font-size $type-small
@@ -79,7 +60,7 @@
 	&__eyebrow
 		eyebrow($blue())
 
-	// The answer card: text beside media, the map below.
+	// The answer card: text beside media.
 	&__answer
 		display grid
 		grid-template-columns repeat(auto-fit, minmax(320px, 1fr))
@@ -87,44 +68,44 @@
 		padding-bottom $space(4)
 		border-bottom 1px solid $border-color
 
-	&__answer-text
-		display flex
-		flex-direction column
-		gap $space(2)
-
+	&__answer-text,
 	&__answer-media
 		display flex
 		flex-direction column
 		gap $space(2)
 
-		&:empty
-			display none
+	&__answer-media:empty
+		display none
 
 	&__names
 		display flex
 		gap $space(2)
 		flex-wrap wrap
 		align-items baseline
-		font-size 20px
+		font-size $fontScale(4)
 
 	&__blurb
 		max-width $measure
+
+		a
+			color $blue()
 
 	&__chips
 		display flex
 		gap $space(1)
 		flex-wrap wrap
 
-		a
-			padding 6px 12px
-			border 1px solid $border-color
-			border-radius 8px
-			color $blue()
-			font-size $type-small
-			text-decoration none
+	&__chips a,
+	&__also a
+		padding $space(.75) $space(1.5)
+		border 1px solid $border-color
+		border-radius $radius-md
+		color $blue()
+		font-size $type-small
+		text-decoration none
 
-			&:hover
-				background $blue(10)
+		&:hover
+			background $blue(10)
 
 	&__open
 		align-self flex-start
@@ -135,7 +116,7 @@
 		position relative
 		display block
 		aspect-ratio 16 / 9
-		border-radius 8px 0 8px 0
+		border-radius $radius-md 0 $radius-md 0
 		overflow hidden
 		background $black
 		text-decoration none
@@ -152,30 +133,10 @@
 			bottom $space(2)
 			text--caption()
 
-	&__speakers
-		ul
-			list-style none
-			margin $space(1) 0 0
-			padding 0
-			display flex
-			flex-wrap wrap
-			gap $space(1)
-
-		a
-			padding 4px 10px
-			border-radius 8px
-			background $blue(10)
-			color $blue()
-			font-size $type-small
-			text-decoration none
-
-			&:hover
-				background $blue(22)
-
 	&__gap
 		background $blue(10)
 		color $blue()
-		border-radius 4px
+		border-radius $radius-sm
 		padding $space(4)
 		display flex
 		flex-direction column
@@ -184,28 +145,23 @@
 		h2
 			color $blue()
 
+	&__donate
+		display inline-block
+		padding $space(1.5) $space(3)
+		border-radius $radius-md
+		background $red
+		text--strong($parchment)
+		text-decoration none
+
+		&:hover
+			filter brightness(.92)
+
+	&__note
+		font-size $type-small
+
 	&__photo
 		width 100%
-		border-radius 8px 0 8px 0
-
-	&__share
-		max-width $measure
-
-		p
-			font-size $type-small
-			color $grey-65
-			margin-top $space(1)
-
-	&__share-bar
-		height 12px
-		border-radius 4px
-		background $blue(10)
-		overflow hidden
-
-		span
-			display block
-			height 100%
-			background $blue()
+		border-radius $radius-md 0 $radius-md 0
 
 	&__map
 		max-width 560px
@@ -219,16 +175,6 @@
 		font-size $type-small
 		color $grey-65
 
-		a
-			padding 6px 12px
-			border 1px solid $border-color
-			border-radius 8px
-			color $blue()
-			text-decoration none
-
-			&:hover
-				background $blue(10)
-
 	&__also-kind
 		color $grey-65
 
@@ -239,14 +185,13 @@
 		gap $space(2)
 
 		h1
-			font-size 45px
+			font-size $fontScale(9)
 
 	&__button
 		display inline-block
-		padding 12px 24px
-		border-radius 8px
+		padding $space(1.5) $space(3)
+		border-radius $radius-md
 		background $blue()
-		color $parchment
 		text--strong($parchment)
 		text-decoration none
 
@@ -263,9 +208,8 @@
 		border-bottom 1px solid $border-color
 
 		a
-			padding 8px 14px
-			border-radius 8px
-			color $blue()
+			padding $space(1) $space(2)
+			border-radius $radius-md
 			text--strong($blue())
 			text-decoration none
 
@@ -275,11 +219,11 @@
 			&:hover
 				background $blue(10)
 
-			&[aria-current="page"]
+			&[aria-selected="true"]
 				background $blue()
 				color $parchment
 
-	&__list
+	&__terms
 		list-style none
 		margin 0
 		padding 0
@@ -290,104 +234,36 @@
 		a
 			display flex
 			gap $space(2)
-			align-items center
+			align-items baseline
 			flex-wrap wrap
-			padding 12px 8px
+			padding $space(1.5) $space(1)
 			color $black
 			text-decoration none
 
 			&:hover
 				background $blue(10)
-
-	&__name
-		flex 1 1 200px
-		min-width 0
-
-		code
-			margin-left $space(1)
-
-	&__meta
-		display block
-		font-size $type-small
-		color $grey-65
-
-	&__badge
-		font-size 12px
-		font-weight 700
-		padding 4px 8px
-		border-radius 4px
-		border 1px solid $blue()
-		color $blue()
-
-		&--recorded
-			background $blue()
-			color $parchment
-
-	&__pages
-		display flex
-		gap $space(2)
-		align-items center
-		font-size $type-small
-
-		a
-			text--strong($blue())
-			text-decoration none
-
-	&__donate
-		display inline-block
-		padding 12px 24px
-		border-radius 8px
-		background $red
-		color $parchment
-		text--strong($parchment)
-		text-decoration none
-		focus-ring()
-
-		&:hover
-			filter brightness(.92)
-
-	&__donate-note
-		font-size $type-small
-
-	&__explore
-		display flex
-		flex-direction column
-		gap $space(2)
-
-		ul
-			list-style none
-			margin 0
-			padding 0
-			display grid
-			grid-template-columns repeat(auto-fill, minmax(200px, 1fr))
-			gap $space(2)
-
-		a
-			height 100%
-			box-sizing border-box
-			display flex
-			flex-direction column
-			gap 4px
-			padding $space(2)
-			border 1px solid $border-color
-			border-radius 4px
-			color $black
-			text-decoration none
-
-			&:hover
-				background $blue(10)
-
-		strong
-			text--header($black)
-			font-size 20px
 
 		span
 			font-size $type-small
 			color $grey-65
+
+	// Galleries (speakers, All results panels, Keep exploring) sit in the
+	// page's column rather than the gallery's own page margins.
+	&__gallery,
+	&__panel
+		.custom-gallery
+			width 100%
+			margin 0
+
+	&__panel .tokens .gallery-list
+		gap $space(.5)
 
 @media all and (max-width:$mobile)
 	.wt_search
 		padding $space(3) $space(2) $space(6)
 
 		h1
-			font-size 40px
+			font-size $fontScale(8)
+
+		&__panel .tokens .gallery-list
+			grid-template-columns 1fr !important // The gallery sets columns inline.

@@ -12,35 +12,7 @@
 	border-bottom 2px solid $border-color
 
 	#typeahead_archive
-		.typeahead-form
-			width 50vw
-
-			&.loaded
-				display inline-block
-
-			input
-				width inherit
-				border none
-				padding 2.5rem
-				font-size 2rem
-				border 2px solid $blue()
-
-			.typeahead-list
-				position relative
-				background $parchment
-				max-height 60vh
-				border-radius 0
-				border-top 2px solid $blue()
-				padding-top 4px
-				margin-bottom -64px
-
-				.typeahead-item
-					border-radius 8px
-					padding 12px
-					font-size 1.2em
-
-					&[data-resource=true]::before
-						top 12px
+		typeahead-band(50vw)
 
 	a
 		text--body($blue())

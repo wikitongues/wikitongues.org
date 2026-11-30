@@ -46,8 +46,9 @@ add_action( 'wp_enqueue_scripts', 'react_typeahead_enqueue_scripts' );
 function react_typeahead_shortcode( $atts ) {
 	$atts = shortcode_atts(
 		array(
-			'id'           => 'react_typeahead_root_' . uniqid(),
-			'custom_class' => '',
+			'id'            => 'react_typeahead_root_' . uniqid(),
+			'custom_class'  => '',
+			'initial_value' => '', // The box starts with this text (the search results page's query).
 		),
 		$atts,
 		'react_typeahead'
@@ -69,6 +70,7 @@ function react_typeahead_shortcode( $atts ) {
 		'uniqueId'           => $unique_id,
 		'indexUrl'           => $index_url,
 		'placeholderSamples' => is_array( $samples ) ? array_values( $samples ) : array(),
+		'initialValue'       => (string) $atts['initial_value'],
 	);
 
 	$settings_var_name = 'wpTypeaheadSettings_' . preg_replace( '/[^a-zA-Z0-9_]/', '_', $unique_id );

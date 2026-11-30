@@ -115,7 +115,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 - **Before starting:** find every template and editorial link that opens a FundraiseUp element, so that none stays hardcoded.
 - **Instrument:** `campaign_cta_click` (`campaign_slug`, `cta_type`). Keep `donate_cta_click` with `cta_location` on every donate placement.
 - **Enables:** the year-end campaign and point-in-time drives without a deploy, plus the frequency-default test in 1.2.
-- **The Fundraising page is the home of every fundraising concern.** 3.3 step 2c creates it (high in the admin menu, under the Dashboard) with the *Gap ask* group; this item adds the FundraiseUp fields. Later moves: the site banner's campaign settings, the giving page's defaults, and hardcoded donate links (`donorsupport.co` in the language sidebar and on fellow pages).
+- **The Fundraising page is the home of every fundraising concern** ([fundraising.md](docs/fundraising.md)). 3.3 step 2c creates it (high in the admin menu, under the Dashboard) with the *Gap ask* group; this item adds the FundraiseUp fields. Later moves: the site banner's campaign settings, the giving page's defaults, and hardcoded donate links (`donorsupport.co` in the language sidebar and on fellow pages).
 
 #### 1.2 Giving page redesign
 
@@ -459,7 +459,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 #### 3.3 Enhanced search
 
-*Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in review (#803); steps 2 and the gap donate button in review (#804).*
+*Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in review (#803); step 2 with the review revision in #804, on the map switch (#806) and linked descriptions (#807); the typeahead's `initialValue` in wikitongues/typeahead#11.*
 
 **Decision needed:** none before step 2c.
 
@@ -550,9 +550,9 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 |---|---|---|
 | 1 | **Data:** the multi-kind index (videos included) and a PHP resolver, unit-tested against the example cases; replaces `searchfilter()`, so today's results page lists languages and videos in the resolver's order. Closes #379 | Every row above resolves as written |
 | 2 | **Page:** answer card, Also chips, grouped results, events; server-rendered (#804) | Example cases render on staging, events in DebugView |
-| 2a | **Map interactivity switch** (wt-maps wrappers and Rights maps), on its own PR from `main` | Search maps render without links; other pages unchanged |
-| 2b | **Linked description**: the language blurb and place sentences emit links; language pages pick it up | Tahitian's blurb links France, French Polynesia, Austronesian, Latin |
-| 2c | **Page revision** on #804: typeahead box, galleries with tabs, language tokens, share bar, speakers gallery, gap card from admin | Feedback of 2026-11-30 closed |
+| 2a | **Map interactivity switch** (wt-maps wrappers and Rights maps), on its own PR from `main` (#806) | Search maps render without links; other pages unchanged |
+| 2b | **Linked description**: the language blurb and place sentences emit links; language pages pick it up (#807) | Tahitian's blurb links France, French Polynesia, Austronesian, Latin |
+| 2c | **Page revision** on #804: typeahead box, galleries with tabs, language tokens, share bar, speakers gallery, gap card from the Fundraising page (built) | Feedback of 2026-11-30 closed |
 | 3 | **Gap and zero-result CTAs:** the gap's donate button (built in #804); zero results' "tell us" | Gap clicks reach `donate_cta_click` in DebugView |
 | 4 | **Typeahead** suggests every kind from the same index | Header box shows kinds |
 
