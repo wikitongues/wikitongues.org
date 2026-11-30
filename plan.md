@@ -458,7 +458,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 #### 3.3 Enhanced search
 
-*Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in progress.*
+*Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in review (#803); step 2 built on it.*
 
 **Decision needed:** the gap CTA (open question 1), before step 3.
 
@@ -509,7 +509,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 | `jenni` | none | Videos: Jenni speaking Finnish, then the Jennifers (prefix) | Prefix only |
 | `jenni_20130303_fin` | Jenni speaking Finnish | — | Exact video slug |
 | `Jennifer speaking English` | none | Both videos of that title | A tie is no answer, rule 5 |
-| `Kagiso Malefo` | Kagiso Malefo (fellow, Tshila, 2025) | — | Fellow answer |
+| `Kagiso Malefo` | Kagiso Malefo (fellow, Tsoa, 2025) | — | Fellow answer |
 | `Euskara` | Basque (`eus`) | Txeli speaking Euskara (video) | Autonym match |
 | `austro` | none | Mor, then Austro-Asiatic and Austronesian | Prefix only: no answer card |
 | `xyzzy` | none | No close names either: "tell us" | Rule 8 |
@@ -523,12 +523,12 @@ The homepage is static. Surface recent oral histories, the active campaign (from
    - *Fellow:* headshot, language, cohort, territory, link to the story.
    - *Video:* the thumbnail, who speaks, the language chips and a Watch link.
    - A recorded language's card lists its **speakers**, each linking to their video.
-2. **Also** chips (rule 6).
+2. **Also** chips (rule 6), each linking to its page.
 3. **Grouped results** with kind tabs and counts; language rows show name, ISO, family, territory and a recorded mark.
 4. **Keep exploring:** one row of neighbours (same family or territory), recorded first.
 5. **Zero results** (rule 8).
 
-**Measure.** Events: `search_performed` (`query`, `results_count`, `answer_kind`, `match_level`), `search_result_click` (`result_position`, `result_type`, `section`), `search_gap_cta`. Success: search sessions reach the gateway, email capture or a donation more often than the site average; zero-result rate falls; answer-card click-through.
+**Measure.** Events: `search_performed` (`search_query`, `search_results_count`, `search_answer_kind`, `search_match_level`), `search_result_click` (`search_query`, `search_section`: answer, speakers, also, list or suggestion; `search_result_kind`, `search_result_position`), `search_gap_cta`. Parameters carry the `search_` prefix (7.12). Success: search sessions reach the gateway, email capture or a donation more often than the site average; zero-result rate falls; answer-card click-through.
 
 ##### Steps
 
@@ -559,6 +559,7 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 - 2026-11-30: Videos are a kind: people search for a recording by who speaks (`jenni finnish`). Added the all-words level, the tie rule, and speakers on the language card. Private videos never match.
 - 2026-11-30: Example cases corrected to what the rules give on real data (step 1 probe). `Georgia` lists Georgian rather than showing it as "Also", because rule 6 takes exact matches only; widening "Also" is open question 6.
 - 2026-11-30: "Also" takes near matches, one chip per kind (question 6 closed). Only a display-name prefix counts, and videos are never chips: on real data the looser version offered Mor for `Austronesian` and a Kurdish video for `haw`.
+- 2026-11-30: Step 2 built. Event parameters prefixed `search_`, following 7.12's direction, since `query` and `section` would claim generic GA4 dimensions. "Keep exploring" (Display 4) waits for a later step; the gap card shows the archive's recorded share without a CTA until question 1 is settled (step 3).
 
 ### 4. Email capture & engagement
 
@@ -984,6 +985,7 @@ Set baselines for the language, territory, region and search pages, and monitor 
 | Site banner | `site_banner_view`, `_click`, `_dismiss` | `banner_id`, `cta_type` |
 | Maps | `map_place_show`, `map_place_open` | `place_name`, `place_id`, `place_kind`, `input` |
 | Language Rights | `rights_paper_click`, `rights_updates_signup`, `rights_updates_subscribed`, page context | `rights_page`, `rights_region`, `rights_country`, `report_version`, `release_status`, `cta_location` |
+| Search (3.3) | `search_performed`, `search_result_click` | `search_query`, `search_results_count`, `search_answer_kind`, `search_match_level`, `search_section`, `search_result_kind`, `search_result_position` |
 | Site-wide | `donate_cta_click` | `cta_location` |
 
 **Rules to decide**

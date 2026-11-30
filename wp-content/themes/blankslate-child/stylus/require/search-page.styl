@@ -1,0 +1,341 @@
+// Search results page (plan.md 3.3, step 2): modules/search/search-page.php.
+
+.wt_search
+	max-width $content
+	margin 0 auto
+	padding $space(4) $space(3) $space(8)
+	box-sizing border-box
+	display flex
+	flex-direction column
+	gap $space(4)
+	text--body($black)
+	font-size $type-body
+	line-height 1.5
+
+	a
+		focus-ring()
+
+	code
+		font-family ui-monospace, Menlo, Consolas, monospace
+		font-size $type-small
+		color $grey-65
+
+	h1
+		text--header($black)
+		font-size 60px
+		line-height 1
+		margin 0
+
+	h2
+		text--header($black)
+		font-size 30px
+		line-height 1.2
+		margin 0
+
+	p
+		margin 0
+
+	&__form
+		display flex
+		gap $space(1)
+		flex-wrap wrap
+
+		input
+			flex 1 1 320px
+			min-width 0
+			height 52px
+			box-sizing border-box
+			padding 0 $space(2)
+			border 0
+			border-bottom 2px solid $blue()
+			border-radius 8px 8px 0 0
+			background $blue(10)
+			color $blue()
+			font-size 20px
+			focus-ring()
+
+		button
+			height 52px
+			padding 0 $space(3)
+			border 0
+			border-radius 8px
+			background $blue()
+			color $parchment
+			text--strong($parchment)
+			cursor pointer
+			focus-ring()
+
+	&__label
+		position absolute
+		width 1px
+		height 1px
+		overflow hidden
+		clip rect(0 0 0 0)
+
+	&__count
+		font-size $type-small
+		color $grey-65
+
+	&__eyebrow
+		eyebrow($blue())
+
+	// The answer card: text beside media, the map below.
+	&__answer
+		display grid
+		grid-template-columns repeat(auto-fit, minmax(320px, 1fr))
+		gap $space(4)
+		padding-bottom $space(4)
+		border-bottom 1px solid $border-color
+
+	&__answer-text
+		display flex
+		flex-direction column
+		gap $space(2)
+
+	&__answer-media
+		display flex
+		flex-direction column
+		gap $space(2)
+
+		&:empty
+			display none
+
+	&__names
+		display flex
+		gap $space(2)
+		flex-wrap wrap
+		align-items baseline
+		font-size 20px
+
+	&__blurb
+		max-width $measure
+
+	&__chips
+		display flex
+		gap $space(1)
+		flex-wrap wrap
+
+		a
+			padding 6px 12px
+			border 1px solid $border-color
+			border-radius 8px
+			color $blue()
+			font-size $type-small
+			text-decoration none
+
+			&:hover
+				background $blue(10)
+
+	&__open
+		align-self flex-start
+		text--strong($blue())
+		text-decoration none
+
+	&__video
+		position relative
+		display block
+		aspect-ratio 16 / 9
+		border-radius 8px 0 8px 0
+		overflow hidden
+		background $black
+		text-decoration none
+
+		img
+			width 100%
+			height 100%
+			object-fit cover
+			display block
+
+		span
+			position absolute
+			left $space(2)
+			bottom $space(2)
+			text--caption()
+
+	&__speakers
+		ul
+			list-style none
+			margin $space(1) 0 0
+			padding 0
+			display flex
+			flex-wrap wrap
+			gap $space(1)
+
+		a
+			padding 4px 10px
+			border-radius 8px
+			background $blue(10)
+			color $blue()
+			font-size $type-small
+			text-decoration none
+
+			&:hover
+				background $blue(22)
+
+	&__gap
+		background $blue(10)
+		color $blue()
+		border-radius 4px
+		padding $space(4)
+		display flex
+		flex-direction column
+		gap $space(2)
+
+		h2
+			color $blue()
+
+	&__photo
+		width 100%
+		border-radius 8px 0 8px 0
+
+	&__share
+		max-width $measure
+
+		p
+			font-size $type-small
+			color $grey-65
+			margin-top $space(1)
+
+	&__share-bar
+		height 12px
+		border-radius 4px
+		background $blue(10)
+		overflow hidden
+
+		span
+			display block
+			height 100%
+			background $blue()
+
+	&__map
+		max-width 560px
+
+	&__also
+		display flex
+		gap $space(1)
+		align-items center
+		flex-wrap wrap
+		margin-top $space(-2)
+		font-size $type-small
+		color $grey-65
+
+		a
+			padding 6px 12px
+			border 1px solid $border-color
+			border-radius 8px
+			color $blue()
+			text-decoration none
+
+			&:hover
+				background $blue(10)
+
+	&__also-kind
+		color $grey-65
+
+	&__zero
+		max-width $measure
+		display flex
+		flex-direction column
+		gap $space(2)
+
+		h1
+			font-size 45px
+
+	&__button
+		display inline-block
+		padding 12px 24px
+		border-radius 8px
+		background $blue()
+		color $parchment
+		text--strong($parchment)
+		text-decoration none
+
+	&__results
+		display flex
+		flex-direction column
+		gap $space(2)
+
+	&__tabs
+		display flex
+		gap $space(1)
+		flex-wrap wrap
+		padding-bottom $space(1)
+		border-bottom 1px solid $border-color
+
+		a
+			padding 8px 14px
+			border-radius 8px
+			color $blue()
+			text--strong($blue())
+			text-decoration none
+
+			span
+				font-weight 400
+
+			&:hover
+				background $blue(10)
+
+			&[aria-current="page"]
+				background $blue()
+				color $parchment
+
+	&__list
+		list-style none
+		margin 0
+		padding 0
+
+		li
+			border-bottom 1px solid $border-color
+
+		a
+			display flex
+			gap $space(2)
+			align-items center
+			flex-wrap wrap
+			padding 12px 8px
+			color $black
+			text-decoration none
+
+			&:hover
+				background $blue(10)
+
+	&__name
+		flex 1 1 200px
+		min-width 0
+
+		code
+			margin-left $space(1)
+
+	&__meta
+		display block
+		font-size $type-small
+		color $grey-65
+
+	&__badge
+		font-size 12px
+		font-weight 700
+		padding 4px 8px
+		border-radius 4px
+		border 1px solid $blue()
+		color $blue()
+
+		&--recorded
+			background $blue()
+			color $parchment
+
+	&__pages
+		display flex
+		gap $space(2)
+		align-items center
+		font-size $type-small
+
+		a
+			text--strong($blue())
+			text-decoration none
+
+@media all and (max-width:$mobile)
+	.wt_search
+		padding $space(3) $space(2) $space(6)
+
+		h1
+			font-size 40px

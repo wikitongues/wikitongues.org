@@ -68,6 +68,7 @@ if ( ! defined( 'DAY_IN_SECONDS' ) ) {
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/integrations/acf-helpers.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/integrations/resource-card-abilities.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/search-filter.php';
+require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/search-page.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/short-links.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/language-origins.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/place-maps.php';
