@@ -73,6 +73,7 @@ class SearchFixture {
 				self::lang( 14, 'eus', 'Basque', 'Basque, Euskara, Euskera, Vascuense, Vasco', '', 'basq1248', 5 ),
 				self::lang( 15, 'fin', 'Finnish', 'Finnish, Suomi', 'suomi', 'finn1318', 5 ),
 				self::lang( 16, 'fkv', 'Kven Finnish', 'Kven, Finnish' ),
+				self::lang( 17, 'mhz', 'Mor', 'Mor, Austronesian Mor' ),
 			),
 			'territory' => array(
 				self::post( 100, 'Georgia' ),
@@ -107,6 +108,7 @@ class SearchFixture {
 				self::video( 505, 'hidden_fin', 'Aino speaking Finnish', 'Private', array( 15 ) ),
 				self::video( 506, 'txeli_eus', 'Txeli speaking Euskara', 'Processing', array( 14 ) ),
 				self::video( 507, 'andrey_rus', 'Andrey speaking Russian', 'Public', array( 8 ) ),
+				self::video( 508, 'hawraz_ckb', 'Hawraz speaking Central Kurdish' ),
 			),
 		);
 	}

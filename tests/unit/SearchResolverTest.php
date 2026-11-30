@@ -31,6 +31,16 @@ class SearchResolverTest extends TestCase {
 		return array_column( $r['groups'][ $kind ] ?? array(), 'n' );
 	}
 
+	private function also( array $r ): array {
+		return array_map( static fn( $m ) => $m['k'] . ':' . $m['n'], $r['also'] );
+	}
+
+	public function test_also_never_offers_a_video_or_an_alternate_name_prefix() {
+		$this->assertSame( array(), $this->also( $this->resolve( 'haw' ) ), 'Hawraz speaking Central Kurdish is listed, not a chip' );
+		$this->assertSame( array(), $this->also( $this->resolve( 'Austronesian' ) ), 'Mor only matches through "Austronesian Mor"' );
+		$this->assertContains( 'Mor', $this->names( $this->resolve( 'Austronesian' ), 'language' ) );
+	}
+
 	public function test_iso_code() {
 		$r = $this->resolve( 'haw' );
 		$this->assertSame( 'language:Hawaiian', $this->answer( $r ) );
@@ -61,7 +71,7 @@ class SearchResolverTest extends TestCase {
 	public function test_georgia_answers_the_territory_and_lists_georgian() {
 		$r = $this->resolve( 'Georgia' );
 		$this->assertSame( 'territory:Georgia', $this->answer( $r ) );
-		$this->assertSame( array(), $r['also'], 'Georgian only starts with the query: listed, not Also' );
+		$this->assertSame( array( 'language:Georgian' ), $this->also( $r ), 'a near match of another kind is an Also chip' );
 		$this->assertSame( 'Georgian', $this->names( $r, 'language' )[0] );
 		$this->assertContains( 'Old Georgian', $this->names( $r, 'language' ) );
 	}
@@ -70,6 +80,7 @@ class SearchResolverTest extends TestCase {
 		$r = $this->resolve( 'French' );
 		$this->assertSame( 'language:French', $this->answer( $r ) );
 		$this->assertSame( array( 'French Polynesia' ), $this->names( $r, 'territory' ) );
+		$this->assertSame( array( 'territory:French Polynesia' ), $this->also( $r ) );
 	}
 
 	public function test_russian_is_first_and_a_territory_does_not_flood_the_list() {
@@ -80,6 +91,7 @@ class SearchResolverTest extends TestCase {
 			$this->names( $r, 'language' )
 		);
 		$this->assertSame( array( 'Russian Federation' ), $this->names( $r, 'territory' ) );
+		$this->assertSame( array( 'territory:Russian Federation' ), $this->also( $r ) );
 		$this->assertSame( array( 'Andrey speaking Russian' ), $this->names( $r, 'video' ) );
 		$this->assertSame( SearchFixture::RUSSIAN, WT_Search_Resolver::post_ids( $r, array( 'language', 'video' ) )[0] );
 	}

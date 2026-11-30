@@ -484,7 +484,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 | 3 | Queries and names are compared folded: case, diacritics and apostrophe variants (`’ ' ʻ`) are ignored, so `Maori`, `Māori` and `maori` match alike. A query shorter than 3 characters matches only from the start of a name. |
 | 4 | Ties break by kind (language → territory → family → region → fellow → video), then recorded before gap, then name. |
 | 5 | **The answer** is the strongest match, but only when it is exact (rule 2, first three levels) and no other entity of the same kind ties with it (two videos are both titled "Jennifer speaking English": no answer, both lead the list). A prefix or substring match gets no answer card, only the grouped list. One exception: an all-words match is the answer when it is a single video and nothing matches exactly (`jenni finnish`). |
-| 6 | Every other exact match of a different kind shows as **"Also"** chips under the answer (`Georgia` the country, `Georgian` the language). |
+| 6 | Under the answer, **"Also"** chips: at most one per other kind, its strongest match, when that match is exact or its name starts with the query (`Georgia` the country → Georgian the language; `Russian` → Russian Federation). Videos are never chips: a language answer lists its speakers. |
 | 7 | Results group by kind with counts, videos last. A language never pulls in its videos or a territory its languages as matches (#379); a language answer shows its speakers instead. |
 | 8 | A search never dead-ends: zero matches shows the closest names (edit distance ≤ 2) and a way to tell us about a missing language. |
 | 9 | Private and non-public types (people, subdivisions, documents, resources) never match, nor do videos whose `public_status` is Private. |
@@ -494,14 +494,14 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 | Query | Answer | Also, then the list's leading matches | Why |
 |---|---|---|---|
-| `haw` | Hawaiian (language) | Hani (alternate name), Hawai’i Pidgin (prefix)… | Exact ISO |
+| `haw` | Hawaiian (language) | Hani (alternate name), Hawai’i Pidgin (prefix)…; "Hawraz speaking Central Kurdish" is listed, not a chip | Exact ISO |
 | `hawa1245` | Hawaiian | — | Exact glottocode |
 | `Maori` / `Māori` | Maori (`mri`) | Rarotongan (alternate name), then 3 videos | Folding, rule 3 |
-| `Georgia` | Georgia (territory) | Georgian (`kat`, prefix), Judeo-Georgian, Old Georgian, then 2 videos | Georgian only starts with the query, so it is listed, not an "Also" (rule 6) |
-| `French` | French (`fra`, 39 videos) | French Polynesia in the list (prefix) | Exact name beats prefix |
-| `Russian` | Russian (`rus`) | Russian Federation (territory, prefix), Russian Sign Language and Skolt Sámi, via its alternate name “Russian Lapp” (prefix), then Belarusan and Prussian (substring), then 21 videos naming Russian | Exact name beats prefix; a territory match doesn't flood the list with its languages (#379) |
+| `Georgia` | Georgia (territory) | **Also:** Georgian. Then Georgian (`kat`), Judeo-Georgian, Old Georgian, then 2 videos | A near match of another kind is a chip (rule 6) |
+| `French` | French (`fra`, 39 videos) | **Also:** French Guiana, French Creole (family). The other French territories in the list | Exact name beats prefix; one chip per kind |
+| `Russian` | Russian (`rus`) | **Also:** Russian Federation. Then Russian Sign Language and Skolt Sámi, via its alternate name “Russian Lapp” (prefix), then Belarusan and Prussian (substring), then 21 videos naming Russian | Exact name beats prefix; a territory match doesn't flood the list with its languages (#379) |
 | `Tahitian` | Tahitian (`tah`): **gap** | — (Polynesia and Austronesian are "keep exploring" links, not matches) | The gap card, rule 5 |
-| `Austronesian` | Austronesian (family, 1,262 languages) | Mor (prefix of an alternate name) | Family answer |
+| `Austronesian` | Austronesian (family, 1,262 languages) | Mor in the list (prefix of an alternate name), not a chip | Family answer |
 | `Polynesia` | Polynesia (region) | French Polynesia (substring) | Region answer |
 | `Finnish` | Finnish (`fin`), with its speakers: Jenni, Päivi, Max, Eveliina, Kristen | Kven Finnish and Tornedalen Finnish (alternate names), Finnish Sign Language (prefix), then the 6 videos naming Finnish | Language first; videos last, rule 4 |
 | `Jenni speaking Finnish` | That video | — | Exact video title |
@@ -546,7 +546,6 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 3. Include writing systems as a kind? Recommend later; few people search by script.
 4. Subdivisions (Hawaii, Guam's languages) aren't public yet (6.8). Until then, a subdivision name matches nothing of its own.
 5. Queue: this is Now #9, and the 2026-11-23 audit says the order isn't being followed. Keep it there, or move it up?
-6. **"Also" for near matches:** should a prefix match of another kind show as an "Also" chip (`Georgia` → Georgian, `Russian` → Russian Federation)? Recommend yes, one chip per kind, decided before step 2.
 
 ##### Out of scope
 
@@ -559,6 +558,7 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 - 2026-11-26: Added `Russian` as an example case. Today's `?s=russian` doesn't show Russian on page 1: `searchfilter()` also matches every language originating in the Russian Federation and sorts by date. Fixed by step 1's resolver, not by patching `searchfilter()` (#379).
 - 2026-11-30: Videos are a kind: people search for a recording by who speaks (`jenni finnish`). Added the all-words level, the tie rule, and speakers on the language card. Private videos never match.
 - 2026-11-30: Example cases corrected to what the rules give on real data (step 1 probe). `Georgia` lists Georgian rather than showing it as "Also", because rule 6 takes exact matches only; widening "Also" is open question 6.
+- 2026-11-30: "Also" takes near matches, one chip per kind (question 6 closed). Only a display-name prefix counts, and videos are never chips: on real data the looser version offered Mor for `Austronesian` and a Kurdish video for `haw`.
 
 ### 4. Email capture & engagement
 

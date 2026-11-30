@@ -23,6 +23,7 @@ class WT_Search_Resolver {
 	/** Levels at or above this are exact (rule 5). */
 	const EXACT = 4;
 
+
 	/** Shortest query that matches inside a name; shorter ones match only at the start. */
 	const MIN_SUBSTRING = 3;
 
@@ -155,8 +156,13 @@ class WT_Search_Resolver {
 		if ( null !== $answer ) {
 			$result['answer'] = $answer;
 			$result['level']  = self::LEVELS[ $answer['level'] ];
+			$kinds            = array(
+				$answer['k'] => true,
+				'video'      => true, // Never a chip: a language card lists its speakers.
+			);
 			foreach ( $matches as $m ) {
-				if ( $m['level'] >= self::EXACT && $m['k'] !== $answer['k'] ) {
+				if ( ! isset( $kinds[ $m['k'] ] ) && self::is_near( $m, $q ) ) {
+					$kinds[ $m['k'] ] = true; // One chip per kind: its strongest match.
 					$result['also'][] = $m;
 				}
 			}
@@ -170,6 +176,19 @@ class WT_Search_Resolver {
 		}
 		$result['total'] = count( $matches );
 		return $result;
+	}
+
+	/**
+	 * Whether a match can be an "Also" chip (rule 6): exact, or its display
+	 * name starts with the query. A prefix of an alternate name is too loose
+	 * (`Austronesian` would offer Mor).
+	 *
+	 * @param array  $m Match.
+	 * @param string $q Folded query.
+	 * @return bool
+	 */
+	private static function is_near( array $m, $q ) {
+		return $m['level'] >= self::EXACT || ( 3 === $m['level'] && 0 === strpos( (string) $m['f'], $q ) );
 	}
 
 	/**
