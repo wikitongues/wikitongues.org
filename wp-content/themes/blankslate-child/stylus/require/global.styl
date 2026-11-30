@@ -36,6 +36,8 @@
 	$wash = #f3eee0
 	$rule = #dcd5c3 // warm divider; $border-color is the blue one
 	$red-text = #b54a35
+	$index-edge = #fef8dd // the language token's near-invisible outline
+	$code-grey = #808080 // ISO codes in tokens and lists
 
 // Typography Base
 // ------------------
@@ -86,6 +88,11 @@
 	$space(n)
 		// Spacing on an 8px grid: $space(3) is 24px
 		n * 8px
+
+	// Radii, named as in the design system
+	$radius-sm = 4px // buttons, cards, chips
+	$radius-md = 8px // pills, CTA tiles, inputs, pagination
+	$radius-lg = 16px // events, prose images
 
 	@media all and (max-width:$mobile)
 		html
@@ -301,3 +308,37 @@
 
 	.mobile-accordion-content.active
 		max-height 500px
+
+// The archive search band's typeahead (design system: Search): a large field
+// with a 2px blue border and its results list below. Used on /archive
+// (banner--searchbar.styl) and the search results page (search-page.styl).
+typeahead-band(form-width)
+	.typeahead-form
+		width form-width
+
+		&.loaded
+			display inline-block
+
+		input
+			width inherit
+			border none
+			padding 2.5rem
+			font-size 2rem
+			border 2px solid $blue()
+
+		.typeahead-list
+			position relative
+			background $parchment
+			max-height 60vh
+			border-radius 0
+			border-top 2px solid $blue()
+			padding-top 4px
+			margin-bottom -64px
+
+			.typeahead-item
+				border-radius $radius-md
+				padding 12px
+				font-size 1.2em
+
+				&[data-resource=true]::before
+					top 12px

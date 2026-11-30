@@ -1,0 +1,39 @@
+// LanguageToken (design system): one language as code + name, as in the A–Z
+// index on /archive and the search results' Languages tab. A recorded
+// language (has-speakers) is bolder, its code blue, with a bar at the left.
+
+.language-item
+	text--body($blue())
+	padding $space(1) $space(2)
+	border-radius $radius-sm
+	text-decoration none
+	display flex
+	position relative
+	border 1px solid $index-edge
+
+	*
+		float left
+
+	&.has-speakers
+		font-weight 900
+
+		span
+			color $blue()
+
+			&::before
+				position absolute
+				content ''
+				width 4px
+				height 21px
+				left 4px
+				border-radius 0 $radius-sm $radius-sm 0
+				background $blue(28)
+
+	&:hover
+		background $blue(10)
+		border-color $blue(12)
+
+	span
+		margin-right 1rem
+		font-family monospace
+		color $code-grey

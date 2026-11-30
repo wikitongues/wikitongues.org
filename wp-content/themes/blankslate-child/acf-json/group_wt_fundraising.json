@@ -1,0 +1,162 @@
+{
+    "key": "group_wt_fundraising",
+    "title": "Fundraising",
+    "fields": [
+        {
+            "key": "field_wt_gap_ask_tab",
+            "label": "Gap ask",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_wt_gap_ask_intro",
+            "label": "",
+            "name": "",
+            "aria-label": "",
+            "type": "message",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "Shown on search results when a language has no recording yet. Gifts fund all of Wikitongues’ work: describe the work, never a gift for one language (no “sponsor”, “adopt” or “fund {language}”, no promise of a recording; plan 2.3 rule 11).\n\nIn the header and body, {language} becomes the language’s name, {recorded} the number of languages with an oral history and {total} the number of languages in the archive.",
+            "new_lines": "wpautop",
+            "esc_html": 0
+        },
+        {
+            "key": "field_wt_gap_ask_header",
+            "label": "Header",
+            "name": "gap_ask_header",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "No one has recorded {language} yet.",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_wt_gap_ask_body",
+            "label": "Body",
+            "name": "gap_ask_body",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Only {recorded} of the {total} languages in our archive have an oral history. Gifts fund the work that records languages like {language}.",
+            "maxlength": "",
+            "rows": 3,
+            "placeholder": "",
+            "new_lines": ""
+        },
+        {
+            "key": "field_wt_gap_ask_button",
+            "label": "Button label",
+            "name": "gap_ask_button",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Donate",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_wt_gap_ask_link",
+            "label": "Button link",
+            "name": "gap_ask_link",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "A FundraiseUp campaign key (FUN…), which opens the form over the page, or a full URL.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "FUNFLYUUBYT",
+            "maxlength": "",
+            "placeholder": "FUNFLYUUBYT",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_wt_gap_ask_note",
+            "label": "Note under the button",
+            "name": "gap_ask_note",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Gifts support all of Wikitongues’ work.",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "fundraising"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "seamless",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Plan 1.1 and 3.3. The gap ask is rendered by modules/search/search-answer.php.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "modified": 1796064636
+}

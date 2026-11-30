@@ -1,0 +1,262 @@
+// Search results page (plan.md 3.3): modules/search/search-page.php.
+// Theme tokens only: $type-*, $fontScale(), $space(), $radius-*, colours.
+// Galleries keep their own look (gallery.styl); the bar is share-bar.styl.
+
+.wt_search
+	max-width $content
+	margin 0 auto
+	padding $space(4) $space(3) $space(8)
+	box-sizing border-box
+	display flex
+	flex-direction column
+	gap $space(4)
+	text--body($black)
+	font-size $type-body
+	line-height 1.5
+
+	a
+		focus-ring()
+
+	code
+		font-family monospace
+		font-size $type-small
+		color $code-grey
+
+	h1
+		text--header($black)
+		font-size $header
+		line-height 1
+		margin 0
+
+	h2
+		text--header($black)
+		font-size $fontScale(6)
+		line-height 1.2
+		margin 0
+
+	p
+		margin 0
+
+	// The archive typeahead (design system: Search), at the page's width.
+	&__box
+		.react-typeahead-container
+			float none
+			display block
+			margin-left 0
+
+		typeahead-band(100%)
+
+		.typeahead-form
+			max-width none
+
+			input
+				box-sizing border-box
+
+	&__count
+		font-size $type-small
+		color $grey-65
+
+	&__eyebrow
+		eyebrow($blue())
+
+	// The answer card: text beside media.
+	&__answer
+		display grid
+		grid-template-columns repeat(auto-fit, minmax(320px, 1fr))
+		gap $space(4)
+		padding-bottom $space(4)
+		border-bottom 1px solid $border-color
+
+	&__answer-text,
+	&__answer-media
+		display flex
+		flex-direction column
+		gap $space(2)
+
+	&__answer-media:empty
+		display none
+
+	&__names
+		display flex
+		gap $space(2)
+		flex-wrap wrap
+		align-items baseline
+		font-size $fontScale(4)
+
+	&__blurb
+		max-width $measure
+
+		a
+			color $blue()
+
+	&__chips
+		display flex
+		gap $space(1)
+		flex-wrap wrap
+
+	&__chips a,
+	&__also a
+		padding $space(.75) $space(1.5)
+		border 1px solid $border-color
+		border-radius $radius-md
+		color $blue()
+		font-size $type-small
+		text-decoration none
+
+		&:hover
+			background $blue(10)
+
+	&__open
+		align-self flex-start
+		text--strong($blue())
+		text-decoration none
+
+	&__video
+		position relative
+		display block
+		aspect-ratio 16 / 9
+		border-radius $radius-md 0 $radius-md 0
+		overflow hidden
+		background $black
+		text-decoration none
+
+		img
+			width 100%
+			height 100%
+			object-fit cover
+			display block
+
+		span
+			position absolute
+			left $space(2)
+			bottom $space(2)
+			text--caption()
+
+	&__gap
+		background $blue(10)
+		color $blue()
+		border-radius $radius-sm
+		padding $space(4)
+		display flex
+		flex-direction column
+		gap $space(2)
+
+		h2
+			color $blue()
+
+	&__donate
+		display inline-block
+		padding $space(1.5) $space(3)
+		border-radius $radius-md
+		background $red
+		text--strong($parchment)
+		text-decoration none
+
+		&:hover
+			filter brightness(.92)
+
+	&__note
+		font-size $type-small
+
+	&__photo
+		width 100%
+		border-radius $radius-md 0 $radius-md 0
+
+	&__map
+		max-width 560px
+
+	&__also
+		display flex
+		gap $space(1)
+		align-items center
+		flex-wrap wrap
+		margin-top $space(-2)
+		font-size $type-small
+		color $grey-65
+
+	&__also-kind
+		color $grey-65
+
+	&__zero
+		max-width $measure
+		display flex
+		flex-direction column
+		gap $space(2)
+
+		h1
+			font-size $fontScale(9)
+
+	&__button
+		display inline-block
+		padding $space(1.5) $space(3)
+		border-radius $radius-md
+		background $blue()
+		text--strong($parchment)
+		text-decoration none
+
+	&__results
+		display flex
+		flex-direction column
+		gap $space(2)
+
+	&__tabs
+		display flex
+		gap $space(1)
+		flex-wrap wrap
+		padding-bottom $space(1)
+		border-bottom 1px solid $border-color
+
+		a
+			padding $space(1) $space(2)
+			border-radius $radius-md
+			text--strong($blue())
+			text-decoration none
+
+			span
+				font-weight 400
+
+			&:hover
+				background $blue(10)
+
+			&[aria-selected="true"]
+				background $blue()
+				color $parchment
+
+	&__terms
+		list-style none
+		margin 0
+		padding 0
+
+		li
+			border-bottom 1px solid $border-color
+
+		a
+			display flex
+			gap $space(2)
+			align-items baseline
+			flex-wrap wrap
+			padding $space(1.5) $space(1)
+			color $black
+			text-decoration none
+
+			&:hover
+				background $blue(10)
+
+		span
+			font-size $type-small
+			color $grey-65
+
+	// Galleries (speakers, All results panels, Keep exploring) sit in the
+	// page's column rather than the gallery's own page margins.
+	&__gallery,
+	&__panel
+		.custom-gallery
+			width 100%
+			margin 0
+
+@media all and (max-width:$mobile)
+	.wt_search
+		padding $space(3) $space(2) $space(6)
+
+		h1
+			font-size $fontScale(8)

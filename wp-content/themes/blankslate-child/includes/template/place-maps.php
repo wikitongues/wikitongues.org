@@ -231,10 +231,11 @@ add_filter( 'wt_maps_extra_sets', 'wt_place_map_sets' );
 /**
  * A territory page's map: the territory alone, primary. '' when unbuilt.
  *
- * @param int $territory_id Territory post ID.
+ * @param int       $territory_id Territory post ID.
+ * @param bool|null $interactive  Hover labels and links; null for the Settings → Maps default.
  * @return string
  */
-function wt_territory_map( int $territory_id ): string {
+function wt_territory_map( int $territory_id, ?bool $interactive = null ): string {
 	if ( ! function_exists( 'wt_map_places' ) ) {
 		return '';
 	}
@@ -242,15 +243,17 @@ function wt_territory_map( int $territory_id ): string {
 	if ( array() === $places ) {
 		return '';
 	}
-	return wt_map_places(
-		array(
-			'places'  => $places,
-			'primary' => $places,
-			'title'   => 'Map of ' . wt_prefix_the( get_the_title( $territory_id ) ),
-			'class'   => 'wt-place-map',
-			'inset'   => 1.2, // The locator globe 20% larger than on language pages.
-		)
+	$args = array(
+		'places'  => $places,
+		'primary' => $places,
+		'title'   => 'Map of ' . wt_prefix_the( get_the_title( $territory_id ) ),
+		'class'   => 'wt-place-map',
+		'inset'   => 1.2, // The locator globe 20% larger than on language pages.
 	);
+	if ( null !== $interactive ) {
+		$args['interactive'] = $interactive;
+	}
+	return wt_map_places( $args );
 }
 
 /**
@@ -258,10 +261,11 @@ function wt_territory_map( int $territory_id ): string {
  * region page's map), above the "Other territories in…" list. '' when the
  * territory is filed under a continent, or the set is unbuilt.
  *
- * @param int $territory_id Territory post ID.
+ * @param int       $territory_id Territory post ID.
+ * @param bool|null $interactive  Hover labels and links; null for the Settings → Maps default.
  * @return string
  */
-function wt_territory_region_map( int $territory_id ): string {
+function wt_territory_region_map( int $territory_id, ?bool $interactive = null ): string {
 	if ( ! function_exists( 'wt_map_places' ) ) {
 		return '';
 	}
@@ -270,7 +274,7 @@ function wt_territory_region_map( int $territory_id ): string {
 	if ( ! $term instanceof WP_Term || ! wt_region_has_map( $term ) ) {
 		return '';
 	}
-	return wt_region_map( $term );
+	return wt_region_map( $term, null, $interactive );
 }
 
 /**
@@ -281,9 +285,10 @@ function wt_territory_region_map( int $territory_id ): string {
  * @param WP_Term        $region        A `region` term.
  * @param list<int>|null $territory_ids A sub-region's published territories,
  *                                      when the page has already queried them.
+ * @param bool|null      $interactive   Hover labels and links; null for the Settings → Maps default.
  * @return string
  */
-function wt_region_map( WP_Term $region, ?array $territory_ids = null ): string {
+function wt_region_map( WP_Term $region, ?array $territory_ids = null, ?bool $interactive = null ): string {
 	if ( ! function_exists( 'wt_map_places' ) ) {
 		return '';
 	}
@@ -309,6 +314,9 @@ function wt_region_map( WP_Term $region, ?array $territory_ids = null ): string 
 	);
 	if ( array() !== $groups ) {
 		$args['groups'] = $groups; // A continent: clicks open its sub-regions, not territories.
+	}
+	if ( null !== $interactive ) {
+		$args['interactive'] = $interactive;
 	}
 	return wt_map_places( $args );
 }

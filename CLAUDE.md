@@ -131,6 +131,7 @@ bash tool-sync-db-from-prod.sh   # pulls DB + uploads from production
 - `docs/content-model.md` — every post type and taxonomy: where it's authored, templates, redirects, known data issues
 - `docs/content-styles.md` — the `.wt_prose` module: bare tags only inside it, prose vs layout, type/rhythm/link decisions
 - `docs/gallery.md` — wt-gallery parameters, templates, pagination, editorial gallery rows
+- `docs/fundraising.md` — the Fundraising admin page: the gap ask today, every fundraising setting over time
 - `docs/maps.md` — wt-maps: the Natural Earth shape table keyed on record IDs, the curated focus list, `wp wt-maps doctor`
 - `docs/maps-claims-guide.md` — how a person manages the claims table (who claims each contested area), and how Claude works on it: draft, rebuild, PR; never merge or decide a political call
 - `docs/site-banner.md` — the site banner: the options page, how one banner is chosen (Eastern-time windows), display and events

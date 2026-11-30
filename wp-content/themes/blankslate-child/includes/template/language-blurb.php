@@ -13,6 +13,8 @@
  *   language post into a plain array of strings.
  * - wt_language_blurb() turns that array into prose. It never calls WordPress,
  *   so it is unit-tested with plain arrays.
+ * - wt_language_blurb_html() is the same prose with the places, families and
+ *   scripts it names linked (wt_linked_text(), from the facts' `links`).
  *
  * Every phrase is optional. A builder returns '' when its fact is missing and
  * the sentence closes around the gap, so there is no branching on which
@@ -97,7 +99,7 @@ function wt_blurb_excluded_scripts(): array {
  * Gather the facts the blurb is built from.
  *
  * @param int $post_id Language post ID.
- * @return array{name: string, origins: string[], status: string, families: string[], scripts: string[], territories: string[], alt_names: string[], endonyms: string[]}
+ * @return array{name: string, origins: string[], status: string, families: string[], scripts: string[], territories: string[], alt_names: string[], endonyms: string[], links: array<string, string>}
  */
 function wt_language_facts( int $post_id ): array {
 	$name = wt_blurb_field( 'standard_name', $post_id );
@@ -117,7 +119,39 @@ function wt_language_facts( int $post_id ): array {
 		'territories' => array_map( 'get_the_title', $territories ),
 		'alt_names'   => wt_blurb_split( wt_blurb_field( 'alternate_names', $post_id ) ),
 		'endonyms'    => wt_blurb_split( wt_blurb_field( 'autonym', $post_id ) ),
+		'links'       => wt_language_links( $post_id, $territories ),
 	);
+}
+
+/**
+ * The pages a language's blurb can link: its places (origins and other
+ * territories), families and scripts, by the name the blurb prints.
+ * Families and scripts link to the filtered language archive.
+ *
+ * @param int   $post_id     Language post ID.
+ * @param array $territories The language's `territories` posts.
+ * @return array<string, string> Label → URL.
+ */
+function wt_language_links( int $post_id, array $territories ): array {
+	$links   = array();
+	$places  = function_exists( 'wt_language_origins' ) ? wt_language_origins( $post_id ) : array();
+	$places  = array_merge( $places, $territories );
+	$archive = (string) get_post_type_archive_link( 'languages' );
+	foreach ( $places as $place ) {
+		if ( $place instanceof WP_Post ) {
+			$links[ $place->post_title ] = (string) get_permalink( $place );
+		}
+	}
+	foreach ( array(
+		'linguistic-genealogy' => 'genealogy',
+		'writing-system'       => 'writing_system',
+	) as $taxonomy => $param ) {
+		$terms = get_the_terms( $post_id, $taxonomy );
+		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			$links[ $term->name ] = add_query_arg( $param, $term->slug, $archive );
+		}
+	}
+	return $links;
 }
 
 /**
@@ -149,6 +183,17 @@ function wt_blurb_term_names( int $post_id, string $taxonomy ): array {
 		},
 		$terms
 	);
+}
+
+/**
+ * The blurb as HTML, with the records it names linked.
+ *
+ * @param array<string, mixed> $facts See wt_language_facts().
+ * @return string HTML; '' when there is no blurb.
+ */
+function wt_language_blurb_html( array $facts ): string {
+	$text = wt_language_blurb( $facts );
+	return '' === $text ? '' : wt_linked_text( $text, (array) ( $facts['links'] ?? array() ), array( (string) ( $facts['name'] ?? '' ) ) );
 }
 
 /**

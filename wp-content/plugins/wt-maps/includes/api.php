@@ -193,22 +193,45 @@ function wt_map_places( array $args ): string {
 /**
  * The map for the language sidebar, unless turned off in Settings → Maps.
  *
- * @param int $language Language post ID.
+ * @param int       $language    Language post ID.
+ * @param bool|null $interactive Hover labels and links; null for the Settings → Maps default.
  * @return string
  */
-function wt_maps_sidebar_map( int $language ): string {
+function wt_maps_sidebar_map( int $language, ?bool $interactive = null ): string {
 	return wt_maps_settings()['sidebar']
 		? wt_map(
-			array(
-				'language' => $language,
-				'caption'  => true,
+			wt_maps_with_interactive(
+				array(
+					'language' => $language,
+					'caption'  => true,
+				),
+				$interactive
 			)
 		)
 		: '';
 }
 
 /**
- * [wt_map language="123" territories="1,2" primary="1" class="" caption="1"]
+ * Map arguments with `interactive` set, unless it is null (the Settings →
+ * Maps default). Every map wrapper takes the switch, so a template can turn
+ * a map's links off without an admin setting.
+ *
+ * @template T of array
+ * @param T         $args        Map arguments.
+ * @param bool|null $interactive Hover labels and links, or null.
+ * @return T
+ */
+function wt_maps_with_interactive( array $args, ?bool $interactive ): array {
+	if ( null !== $interactive ) {
+		$args['interactive'] = $interactive;
+	}
+	return $args;
+}
+
+/**
+ * [wt_map language="123" territories="1,2" primary="1" class="" caption="1" interactive="0"]
+ *
+ * `interactive` is "1" or "0"; left out, the Settings → Maps default.
  *
  * @param array<string, string>|string $atts Shortcode attributes.
  * @return string
@@ -221,6 +244,7 @@ function wt_map_shortcode( $atts ): string {
 			'primary'     => '',
 			'class'       => '',
 			'caption'     => '',
+			'interactive' => '',
 		),
 		is_array( $atts ) ? $atts : array(),
 		'wt_map'
@@ -233,6 +257,9 @@ function wt_map_shortcode( $atts ): string {
 	);
 	if ( '' !== $atts['language'] ) {
 		$args['language'] = $atts['language'];
+	}
+	if ( '' !== $atts['interactive'] ) {
+		$args['interactive'] = ! in_array( strtolower( $atts['interactive'] ), array( '0', 'false', 'no' ), true );
 	}
 	foreach ( array( 'territories', 'primary' ) as $name ) {
 		if ( '' !== $atts[ $name ] ) {
