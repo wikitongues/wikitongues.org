@@ -96,6 +96,18 @@ class SearchPageTest extends TestCase {
 		$this->assertSame( 0, $none['search_results_count'] );
 	}
 
+	public function test_neighbours_put_recorded_first_and_leave_out_the_answer() {
+		$by_id = array();
+		foreach ( $this->rows as $row ) {
+			if ( 'language' === $row['k'] ) {
+				$by_id[ (int) $row['id'] ] = $row;
+			}
+		}
+		$names = array_column( wt_search_neighbours( $by_id, array( 13, 4, 3, 1, 1, 999 ), 1 ), 'n' );
+		$this->assertSame( array( 'Maori', 'Rarotongan', 'Tahitian' ), $names, 'Hawaiian is the answer; 999 is not in the index' );
+		$this->assertCount( 2, wt_search_neighbours( $by_id, array( 3, 4, 13 ), 0, 2 ) );
+	}
+
 	public function test_kind_labels() {
 		$this->assertSame( 'Language family', wt_search_kind_label( 'family' ) );
 		$this->assertSame( 'Territories', wt_search_kind_label( 'territory', 2 ) );

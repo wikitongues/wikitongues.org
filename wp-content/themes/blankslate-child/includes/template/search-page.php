@@ -17,6 +17,12 @@ const WT_SEARCH_PER_PAGE = 20;
 /** Speakers listed on a language's answer card. */
 const WT_SEARCH_MAX_SPEAKERS = 12;
 
+/** Cards in the "Keep exploring" row. */
+const WT_SEARCH_MAX_EXPLORE = 6;
+
+/** The gap card's donate button opens this FundraiseUp campaign: the General Fund. */
+const WT_SEARCH_DONATE_FORM = 'FUNFLYUUBYT';
+
 /**
  * A kind's label, singular or plural.
  *
@@ -164,6 +170,31 @@ function wt_search_recorded_share( array $rows, array $language_ids ): array {
 	);
 	$share['names'] = array_map( static fn( $row ) => (string) $row['n'], $named );
 	return $share;
+}
+
+/**
+ * Neighbours for "Keep exploring": index rows of the given IDs and kind,
+ * recorded first (most recordings first), then by name; the answer itself
+ * left out.
+ *
+ * @param array<int, array> $rows_by_id Index rows of one kind, keyed by ID.
+ * @param int[]             $ids        Candidate IDs.
+ * @param int               $exclude    The answer's ID.
+ * @param int               $max        Most to return.
+ * @return array
+ */
+function wt_search_neighbours( array $rows_by_id, array $ids, int $exclude, int $max = WT_SEARCH_MAX_EXPLORE ): array {
+	$found = array();
+	foreach ( array_unique( array_map( 'intval', $ids ) ) as $id ) {
+		if ( $id !== $exclude && isset( $rows_by_id[ $id ] ) ) {
+			$found[] = $rows_by_id[ $id ];
+		}
+	}
+	usort(
+		$found,
+		static fn( $a, $b ) => array( (int) ( $b['r'] ?? 0 ), (string) $a['n'] ) <=> array( (int) ( $a['r'] ?? 0 ), (string) $b['n'] )
+	);
+	return array_slice( $found, 0, $max );
 }
 
 /**
@@ -338,6 +369,88 @@ function wt_search_family_language_ids( int $term_id ): array {
 	$term_ids = array_merge( array( $term_id ), is_array( $children ) ? $children : array() );
 	$ids      = get_objects_in_term( $term_ids, 'linguistic-genealogy' );
 	return is_array( $ids ) ? array_values( array_unique( array_map( 'intval', $ids ) ) ) : array();
+}
+
+/**
+ * A territory's sub-regions: its `region` terms that have a parent.
+ *
+ * @param int $territory_id Territory post ID.
+ * @return WP_Term[]
+ */
+function wt_search_sub_regions( int $territory_id ): array {
+	$terms = get_the_terms( $territory_id, 'region' );
+	return is_array( $terms ) ? array_values( array_filter( $terms, static fn( $t ) => $t->parent > 0 ) ) : array();
+}
+
+/**
+ * The "Keep exploring" row for an answer (plan 3.3 Display 4): neighbours
+ * by place, never by family (2.3 rule 4).
+ *
+ * - Language: languages from its home territories, else from their
+ *   sub-regions.
+ * - Territory: its languages of origin.
+ * - Region: its territories.
+ * - Family, fellow, video: none.
+ *
+ * @param array $answer Index row.
+ * @return array{title: string, rows: array}
+ */
+function wt_search_explore( array $answer ): array {
+	$id    = (int) $answer['id'];
+	$name  = (string) $answer['n'];
+	$empty = array(
+		'title' => '',
+		'rows'  => array(),
+	);
+	if ( 'language' === $answer['k'] ) {
+		$homes = function_exists( 'wt_language_origins' ) ? array_map( 'intval', wp_list_pluck( wt_language_origins( $id ), 'ID' ) ) : array();
+		$rows  = wt_search_neighbours( wt_search_rows_of( 'language' ), wt_search_origin_language_ids( $homes ), $id );
+		$where = $homes ? wt_prefix_the( get_the_title( $homes[0] ) ) : '';
+		if ( ! $rows && $homes && function_exists( 'wt_region_territory_ids' ) ) {
+			$territories = array();
+			$regions     = array();
+			foreach ( $homes as $home ) {
+				foreach ( wt_search_sub_regions( $home ) as $region ) {
+					$territories = array_merge( $territories, wt_region_territory_ids( $region ) );
+					$regions[]   = $region->name;
+				}
+			}
+			$rows  = wt_search_neighbours( wt_search_rows_of( 'language' ), wt_search_origin_language_ids( $territories ), $id );
+			$where = $regions ? wt_prefix_the( $regions[0] ) : $where;
+		}
+		return $rows ? array(
+			'title' => 'Other languages from ' . $where,
+			'rows'  => $rows,
+		) : $empty;
+	}
+	if ( 'territory' === $answer['k'] ) {
+		$rows = wt_search_neighbours( wt_search_rows_of( 'language' ), wt_search_origin_language_ids( array( $id ) ), 0 );
+		return $rows ? array(
+			'title' => 'Languages from ' . wt_prefix_the( $name ),
+			'rows'  => $rows,
+		) : $empty;
+	}
+	if ( 'region' === $answer['k'] ) {
+		$term = get_term( $id, 'region' );
+		$ids  = ( $term instanceof WP_Term && function_exists( 'wt_region_territory_ids' ) ) ? wt_region_territory_ids( $term ) : array();
+		$rows = wt_search_neighbours( wt_search_rows_of( 'territory' ), $ids, 0 );
+		return $rows ? array(
+			'title' => 'Places in ' . wt_prefix_the( $name ),
+			'rows'  => $rows,
+		) : $empty;
+	}
+	return $empty;
+}
+
+/**
+ * The gap card's donate link: the General Fund in FundraiseUp's modal, on
+ * this page, which keeps the search. Never a designation (2.3 rule 11).
+ *
+ * @param string $query The query.
+ * @return string
+ */
+function wt_search_donate_url( string $query ): string {
+	return add_query_arg( 'form', rawurlencode( WT_SEARCH_DONATE_FORM ), wt_search_url( $query ) );
 }
 
 /**

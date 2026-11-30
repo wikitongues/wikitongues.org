@@ -132,4 +132,35 @@ $result_ln = 0 === $total
 		</section>
 	<?php endif; ?>
 
+	<?php $wt_explore = is_array( $answer ) ? wt_search_explore( $answer ) : array( 'rows' => array() ); ?>
+	<?php if ( $wt_explore['rows'] ) : ?>
+		<section class="wt_search__explore" aria-labelledby="wt-search-explore-title">
+			<h2 id="wt-search-explore-title"><?php echo esc_html( $wt_explore['title'] ); ?></h2>
+			<ul>
+				<?php foreach ( $wt_explore['rows'] as $wt_row ) : ?>
+					<li>
+						<a href="<?php echo esc_url( wt_search_entity_url( $wt_row ) ); ?>" data-search-section="explore" data-search-kind="<?php echo esc_attr( $wt_row['k'] ); ?>">
+							<strong><?php echo esc_html( $wt_row['n'] ); ?></strong>
+							<span>
+								<?php
+								if ( 'language' === $wt_row['k'] ) {
+									$wt_videos = (int) ( $wt_row['r'] ?? 0 );
+									echo esc_html( $wt_videos > 0 ? sprintf( '%s %s', wt_search_number( $wt_videos ), 1 === $wt_videos ? 'oral history' : 'oral histories' ) : 'Not yet recorded' );
+								} else {
+									$wt_place_share = wt_search_recorded_share( $rows, wt_search_origin_language_ids( array( (int) $wt_row['id'] ) ) );
+									echo esc_html(
+										0 === $wt_place_share['total']
+											? 'No languages of origin listed'
+											: sprintf( '%s of %s recorded', wt_search_number( $wt_place_share['recorded'] ), wt_search_number( $wt_place_share['total'] ) )
+									);
+								}
+								?>
+							</span>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</section>
+	<?php endif; ?>
+
 </main>

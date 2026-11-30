@@ -7,6 +7,7 @@
  *
  * @var array $answer Index row.
  * @var array $rows   Index rows.
+ * @var array $result From wt_search_result().
  */
 
 $wt_id    = (int) $answer['id'];
@@ -87,13 +88,16 @@ $wt_open  = '<a class="wt_search__open" href="' . esc_url( $wt_url ) . '" data-s
 					<?php
 					echo esc_html(
 						sprintf(
-							'Only %s of the %s languages in our archive have an oral history.',
+							'Only %s of the %s languages in our archive have an oral history. Gifts fund the work that records languages like %s.',
 							wt_search_number( $wt_share['recorded'] ),
-							wt_search_number( $wt_share['total'] )
+							wt_search_number( $wt_share['total'] ),
+							$wt_name
 						)
 					);
 					?>
 				</p>
+				<p><a class="wt_search__donate" href="<?php echo esc_url( wt_search_donate_url( (string) $result['query'] ) ); ?>" data-cta-location="search-gap" data-language-slug="<?php echo esc_attr( (string) get_post_field( 'post_name', $wt_id ) ); ?>">Donate</a></p>
+				<p class="wt_search__donate-note">Gifts support all of Wikitongues’ work.</p>
 			</div>
 		<?php endif; ?>
 		<?php if ( '' !== $wt_map ) : ?>
