@@ -460,7 +460,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 *Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in review (#803); step 2 built on it.*
 
-**Decision needed:** the gap CTA (open question 1), before step 3.
+**Decision needed:** approve "Keep exploring" by place (Display 4), before it is built.
 
 **The idea.** Today `?s=` returns a flat list of languages and videos with an ISO code for a title. Instead, work out *what* the visitor searched for, answer that first with rich context, then show everything around it. 759 of 8,088 languages (9%) have an oral history, so most language searches land on a gap. The gap is the most honest fundraising pitch the site has: "No one has recorded Tahitian yet."
 
@@ -517,7 +517,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 ##### Display
 
 1. **Answer card**, by kind:
-   - *Language:* name and autonym, the summary (`wt_language_blurb()`), the locator map (wt-maps), family and territory chips, and the first video. **Gap:** no video; instead "No one has recorded *Tahitian* yet", the gap CTA, and the nearest recorded relatives.
+   - *Language:* name and autonym, the summary (`wt_language_blurb()`), the locator map (wt-maps), family and territory chips, and the first video. **Gap:** no video; instead "No one has recorded *Tahitian* yet", the archive's recorded share, and a **donate** button to the General Fund, with copy inside 2.3 rule 11 (describes the work, never a designation; the language goes to GA4 only).
    - *Territory:* the territory summary sentence, map, languages of origin with their recorded share, fellows.
    - *Region / family:* language count, recorded share ("N of 1,262 Austronesian languages are recorded"), top territories, a handful of languages, recorded first.
    - *Fellow:* headshot, language, cohort, territory, link to the story.
@@ -525,10 +525,13 @@ The homepage is static. Surface recent oral histories, the active campaign (from
    - A recorded language's card lists its **speakers**, each linking to their video.
 2. **Also** chips (rule 6), each linking to its page.
 3. **Grouped results** with kind tabs and counts; language rows show name, ISO, family, territory and a recorded mark.
-4. **Keep exploring:** one row of neighbours (same family or territory), recorded first.
+4. **Keep exploring**, by place, never family (2.3 rule 4), recorded first, at most 6:
+   - *Language:* other languages from its home territory, else its sub-region. Tahitian → Samoan, Tongan, Rarotongan…, not Minangkabau.
+   - *Territory:* its languages of origin, recorded first (Georgia → Georgian, Mingrelian, Svan…).
+   - *Region:* its territories. *Family, fellow, video:* none.
 5. **Zero results** (rule 8).
 
-**Measure.** Events: `search_performed` (`search_query`, `search_results_count`, `search_answer_kind`, `search_match_level`), `search_result_click` (`search_query`, `search_section`: answer, speakers, also, list or suggestion; `search_result_kind`, `search_result_position`), `search_gap_cta`. Parameters carry the `search_` prefix (7.12). Success: search sessions reach the gateway, email capture or a donation more often than the site average; zero-result rate falls; answer-card click-through.
+**Measure.** Events: `search_performed` (`search_query`, `search_results_count`, `search_answer_kind`, `search_match_level`), `search_result_click` (`search_query`, `search_section`: answer, speakers, also, list or suggestion; `search_result_kind`, `search_result_position`), and the site-wide `donate_cta_click` (`cta_location`: `search_gap`, with `language_slug`). Parameters carry the `search_` prefix (7.12). Success: search sessions reach the gateway, email capture or a donation more often than the site average; zero-result rate falls; answer-card click-through.
 
 ##### Steps
 
@@ -536,12 +539,12 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 |---|---|---|
 | 1 | **Data:** the multi-kind index (videos included) and a PHP resolver, unit-tested against the example cases; replaces `searchfilter()`, so today's results page lists languages and videos in the resolver's order. Closes #379 | Every row above resolves as written |
 | 2 | **Page:** answer card, Also chips, grouped results, events; server-rendered | Example cases render on staging, events in DebugView |
-| 3 | **Gap and zero-result CTAs** | Open question 1 settled |
+| 3 | **Gap and zero-result CTAs:** the gap's donate button; zero results' "tell us" | Gap clicks reach `donate_cta_click` in DebugView |
 | 4 | **Typeahead** suggests every kind from the same index | Header box shows kinds |
 
 ##### Open questions
 
-1. **Gap CTA:** "help record it" (contribute), "notify me when it's recorded" (email capture), or donate? Recommend notify-me as primary, because email capture is the leading indicator, with donate secondary; contribute once `/contribute` exists (2.1).
+1. **Gap ask vs 2.3:** search's gap card asks for a donation; 2.3 rule 10 makes the language page's ask "Help record *X*", and rule 8 makes the two the same component. When 2.3 is built, keep one ask or show both? Recommend both on the language page (record first, donate second), donate only in search.
 2. Should an exact ISO or glottocode jump straight to the language page? Recommend no: the answer card is one click, adds context, and keeps the search measurable.
 3. Include writing systems as a kind? Recommend later; few people search by script.
 4. Subdivisions (Hawaii, Guam's languages) aren't public yet (6.8). Until then, a subdivision name matches nothing of its own.
@@ -560,6 +563,8 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 - 2026-11-30: Example cases corrected to what the rules give on real data (step 1 probe). `Georgia` lists Georgian rather than showing it as "Also", because rule 6 takes exact matches only; widening "Also" is open question 6.
 - 2026-11-30: "Also" takes near matches, one chip per kind (question 6 closed). Only a display-name prefix counts, and videos are never chips: on real data the looser version offered Mor for `Austronesian` and a Kurdish video for `haw`.
 - 2026-11-30: Step 2 built. Event parameters prefixed `search_`, following 7.12's direction, since `query` and `section` would claim generic GA4 dimensions. "Keep exploring" (Display 4) waits for a later step; the gap card shows the archive's recorded share without a CTA until question 1 is settled (step 3).
+- 2026-11-30: Gap ask is a donation (question 1 closed, user's call): General Fund, copy inside 2.3 rule 11, tracked as `donate_cta_click`. Notify-me and "help record" are not used in search.
+- 2026-11-30: Proposed: "Keep exploring" by place, not "same family or territory", to match 2.3 rule 4; the gap card's "nearest recorded relatives" dropped for the same reason.
 
 ### 4. Email capture & engagement
 
