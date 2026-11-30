@@ -461,7 +461,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 *Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in review (#803); steps 2 and the gap donate button in review (#804).*
 
-**Decision needed:** open question 6, before step 2c.
+**Decision needed:** none before step 2c.
 
 **The idea.** Today `?s=` returns a flat list of languages and videos with an ISO code for a title. Instead, work out *what* the visitor searched for, answer that first with rich context, then show everything around it. 759 of 8,088 languages (9%) have an oral history, so most language searches land on a gap. The gap is the most honest fundraising pitch the site has: "No one has recorded Tahitian yet."
 
@@ -563,7 +563,6 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 3. Include writing systems as a kind? Recommend later; few people search by script.
 4. Subdivisions (Hawaii, Guam's languages) aren't public yet (6.8). Until then, a subdivision name matches nothing of its own.
 5. Queue: this is Now #9, and the 2026-11-23 audit says the order isn't being followed. Keep it there, or move it up?
-6. **"Use language tokens"** (review, 2026-11-30): meaning to be confirmed before step 2c.
 
 ##### Out of scope
 
@@ -580,6 +579,7 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 - 2026-11-30: Step 2 built. Event parameters prefixed `search_`, following 7.12's direction, since `query` and `section` would claim generic GA4 dimensions. "Keep exploring" (Display 4) waits for a later step; the gap card shows the archive's recorded share without a CTA until question 1 is settled (step 3).
 - 2026-11-30: Gap ask is a donation (question 1 closed, user's call): General Fund, copy inside 2.3 rule 11, tracked as `donate_cta_click` (`search-gap`). Notify-me and "help record" are not used in search.
 - 2026-11-30: The results page's typeahead holds the query: an `initialValue` setting is added in `wikitongues/typeahead`.
+- 2026-11-30: Languages in All results render as language tokens; the page's styles use the theme's tokens (type, spacing, colour, radius), never raw values. Radius tokens are added to `global.styl` under the design system's names.
 - 2026-11-30: A **Fundraising** admin page, high in the menu, holds the gap ask; every fundraising concern moves there over time (1.1).
 - 2026-11-30: Review feedback taken into Display: linked descriptions, gap card copy in admin, non-interactive maps, galleries for results and Keep exploring with tabs that don't reload, language tokens, the typeahead box, a speakers gallery instead of pills. Four shared components named; steps 2a–2c.
 - 2026-11-30: Approved and built: "Keep exploring" by place, not "same family or territory", to match 2.3 rule 4; the gap card's "nearest recorded relatives" dropped for the same reason.
