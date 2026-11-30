@@ -115,6 +115,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 - **Before starting:** find every template and editorial link that opens a FundraiseUp element, so that none stays hardcoded.
 - **Instrument:** `campaign_cta_click` (`campaign_slug`, `cta_type`). Keep `donate_cta_click` with `cta_location` on every donate placement.
 - **Enables:** the year-end campaign and point-in-time drives without a deploy, plus the frequency-default test in 1.2.
+- **The Fundraising page is the home of every fundraising concern.** 3.3 step 2c creates it (high in the admin menu, under the Dashboard) with the *Gap ask* group; this item adds the FundraiseUp fields. Later moves: the site banner's campaign settings, the giving page's defaults, and hardcoded donate links (`donorsupport.co` in the language sidebar and on fellow pages).
 
 #### 1.2 Giving page redesign
 
@@ -460,7 +461,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 *Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in review (#803); steps 2 and the gap donate button in review (#804).*
 
-**Decision needed:** open questions 6–8, before step 2c.
+**Decision needed:** open question 6, before step 2c.
 
 **The idea.** Today `?s=` returns a flat list of languages and videos with an ISO code for a title. Instead, work out *what* the visitor searched for, answer that first with rich context, then show everything around it. 759 of 8,088 languages (9%) have an oral history, so most language searches land on a gap. The gap is the most honest fundraising pitch the site has: "No one has recorded Tahitian yet."
 
@@ -538,7 +539,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 | Linked description | Prose built from parts that are text or references (label + URL), printed as HTML links or as plain text (meta tags). The language blurb moves onto it. | Language pages (2.3), territory summaries |
 | Share bar | "N of M recorded" as a bar and a percentage; a theme partial | 2.3's family line and territory ledger |
 | Map interactivity switch | Every map wrapper takes `interactive` (true, false, or the Settings → Maps default); a code concern, no admin setting | Language, territory and region pages; Rights report maps |
-| Gap card copy | Admin fields: header, body, button label, button link (FundraiseUp `?form=` key or URL), note. Defaults are today's copy. | 2.3's give block (question 1) |
+| Gap ask | The *Gap ask* group on the new **Fundraising** admin page (1.1): header, body, button label, campaign key (FundraiseUp `?form=`), note, with `{language}` filled in. Defaults are today's copy and the General Fund. | 2.3's give block (question 1); 1.1 adds the FundraiseUp fields to the same page |
 | Language token | `.language-item` from the A–Z index, as a gallery render mode for languages | The A–Z index |
 
 **Measure.** Events: `search_performed` (`search_query`, `search_results_count`, `search_answer_kind`, `search_match_level`), `search_result_click` (`search_query`, `search_section`: answer, speakers, also, list or suggestion; `search_result_kind`, `search_result_position`), and the site-wide `donate_cta_click` (`cta_location`: `search-gap`; the language in the link's `data-language-slug`, for a GTM click variable). Parameters carry the `search_` prefix (7.12). Success: search sessions reach the gateway, email capture or a donation more often than the site average; zero-result rate falls; answer-card click-through.
@@ -562,9 +563,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 3. Include writing systems as a kind? Recommend later; few people search by script.
 4. Subdivisions (Hawaii, Guam's languages) aren't public yet (6.8). Until then, a subdivision name matches nothing of its own.
 5. Queue: this is Now #9, and the 2026-11-23 audit says the order isn't being followed. Keep it there, or move it up?
-6. **Typeahead holding the query:** the React app (`wikitongues/typeahead`) can't be given a starting value today. Add an `initialValue` setting there, or leave the box empty on the results page? Recommend adding it: one small change in that repository.
-7. **Where the gap card's copy lives:** a search-only options page, or one "Gap ask" group that 2.3's give block reuses? Recommend the shared group.
-8. **Language tokens beyond the list:** also for the Also chip of a language and the languages named in Keep exploring, or the list only? Recommend the list only; Keep exploring stays visual cards.
+6. **"Use language tokens"** (review, 2026-11-30): meaning to be confirmed before step 2c.
 
 ##### Out of scope
 
@@ -580,6 +579,8 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 - 2026-11-30: "Also" takes near matches, one chip per kind (question 6 closed). Only a display-name prefix counts, and videos are never chips: on real data the looser version offered Mor for `Austronesian` and a Kurdish video for `haw`.
 - 2026-11-30: Step 2 built. Event parameters prefixed `search_`, following 7.12's direction, since `query` and `section` would claim generic GA4 dimensions. "Keep exploring" (Display 4) waits for a later step; the gap card shows the archive's recorded share without a CTA until question 1 is settled (step 3).
 - 2026-11-30: Gap ask is a donation (question 1 closed, user's call): General Fund, copy inside 2.3 rule 11, tracked as `donate_cta_click` (`search-gap`). Notify-me and "help record" are not used in search.
+- 2026-11-30: The results page's typeahead holds the query: an `initialValue` setting is added in `wikitongues/typeahead`.
+- 2026-11-30: A **Fundraising** admin page, high in the menu, holds the gap ask; every fundraising concern moves there over time (1.1).
 - 2026-11-30: Review feedback taken into Display: linked descriptions, gap card copy in admin, non-interactive maps, galleries for results and Keep exploring with tabs that don't reload, language tokens, the typeahead box, a speakers gallery instead of pills. Four shared components named; steps 2a–2c.
 - 2026-11-30: Approved and built: "Keep exploring" by place, not "same family or territory", to match 2.3 rule 4; the gap card's "nearest recorded relatives" dropped for the same reason.
 
