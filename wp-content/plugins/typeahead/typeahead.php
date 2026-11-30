@@ -71,6 +71,7 @@ function react_typeahead_shortcode( $atts ) {
 		'indexUrl'           => $index_url,
 		'placeholderSamples' => is_array( $samples ) ? array_values( $samples ) : array(),
 		'initialValue'       => (string) $atts['initial_value'],
+		'homeUrl'            => home_url( '/' ), // Links and search go here; the app no longer guesses.
 	);
 
 	$settings_var_name = 'wpTypeaheadSettings_' . preg_replace( '/[^a-zA-Z0-9_]/', '_', $unique_id );
