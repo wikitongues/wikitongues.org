@@ -10,6 +10,10 @@ class FakeQuery {
 		$this->calls[ $key ] = $value;
 	}
 
+	public function get( $key ) {
+		return $this->calls[ $key ] ?? $this->query_vars[ $key ] ?? '';
+	}
+
 	public function is_main_query() {
 		return $this->main_query;
 	}

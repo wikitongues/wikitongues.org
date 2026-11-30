@@ -9,6 +9,7 @@
  */
 
 add_filter( 'pre_get_posts', 'searchfilter' );
+add_filter( 'posts_search', 'wt_search_skip_text_search', 10, 2 );
 
 /**
  * Points the main search query at the resolver's results, in its order.
@@ -29,8 +30,20 @@ function searchfilter( $query ) {
 	$ids    = WT_Search_Resolver::post_ids( $result, array( 'language', 'video' ) );
 
 	$query->set( 'post_type', array( 'languages', 'videos' ) );
-	$query->set( 's', '' );
+	$query->set( 'wt_resolved', true ); // The resolver chose the posts; see wt_search_skip_text_search().
 	$query->set( 'post__in', $ids ? $ids : array( 0 ) );
 	$query->set( 'orderby', 'post__in' );
 	return $query;
+}
+
+/**
+ * Drops WordPress's own text search from a query searchfilter() resolved, so
+ * `s` stays set for the page, its title and get_search_query().
+ *
+ * @param string          $search The search SQL.
+ * @param WP_Query|object $query  The query.
+ * @return string
+ */
+function wt_search_skip_text_search( $search, $query ) {
+	return method_exists( $query, 'get' ) && $query->get( 'wt_resolved' ) ? '' : $search;
 }
