@@ -225,6 +225,14 @@ class SiteBannerTest extends TestCase {
 		$this->assertNull( $this->pick( array( $this->year_end_appeal( array( 'enabled' => false ) ) ), $this->eastern( '2026-12-12 09:00:00' ) ) );
 	}
 
+	public function test_an_appeal_body_splits_into_paragraphs_on_blank_lines() {
+		$this->assertSame(
+			array( 'Nine in ten languages have no recording.', "A gift this month\nrecords one." ),
+			wt_site_banner_paragraphs( "  Nine in ten languages have no recording.\r\n\r\n \n\nA gift this month\nrecords one.\n\n" )
+		);
+		$this->assertSame( array(), wt_site_banner_paragraphs( " \n\n " ) );
+	}
+
 	// Unreadable dates fail closed.
 
 	public function test_unreadable_start_hides_the_banner() {
