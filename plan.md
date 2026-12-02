@@ -89,6 +89,7 @@ Nothing is built from these until a spec is approved.
 
 | Item | Spec |
 |---|---|
+| Video provenance: a public archival record per video (speaker, where and when recorded, terms, publisher, citation), and an archival policy page at `/archive/policy/`. Draft; needs approval. The policy needs no code and can go first; the record is the data that 9's video frame and the video pages need. Step 0, removal requests, shouldn't wait for the queue | [5.7](#57-video-provenance-the-archival-record) |
 | Download gateway follow-ups: the anonymization webhook (9b), retention gaps, the mobile email step, consent and cookies, smaller fixes | [4.1](#41-download-gateway-follow-ups) |
 | Keep writing-system and genealogy terms in sync from Airtable | [6.1](#61-writing-system-and-genealogy-terms-from-airtable) |
 | Operations: server cron, vulnerability monitoring, a third-party plugin audit | [7.1](#71-operations) |
@@ -106,6 +107,7 @@ Nothing is built from these until a spec is approved.
 | Item | Waiting on |
 |---|---|
 | Membership, and the language passport and gamification built on it | The board's decision on what membership means ([8](#8-membership-blocked-on-the-board)) |
+| Academic access to the archive: exports, deposit, and any dataset licensing | A board position on community data rights and a review of the consent forms ([5.7 question 6](#57-video-provenance-the-archival-record)) |
 
 ---
 
@@ -759,6 +761,164 @@ An ACF Clone field collapses them: a location-less "Global: Banner" group that c
 
 *Later.* `leadership_title` holds the role at Wikitongues for staff and board, but the outside affiliation for advisors, and there's only one per person. Someone who is both an advisor and a former board member therefore shows the same text in both places. Split role from affiliation.
 
+#### 5.7 Video provenance: the archival record
+
+*Draft 2026-11-30. Top of Next once approved. Data only: the display belongs to 9 step 5 and 9.2.*
+
+**Decision needed:** open question 1 doesn't wait for the rest. Then question 9 (the policy first?) and 7–8, then questions 2–5 and the field list.
+
+**The idea.** Airtable already describes each oral history in Dublin Core terms: Creator, Coverage, Rights, Type, Identifier, Publisher. WordPress receives a title, a free-text licence and some links. Publish a short, accurate archival record for every Public video: who speaks, where and when it was recorded, the terms, who published it, and how to cite it. This is the data behind 9's provenance rule (rule 6), and the first step toward academic use. It is **not** all of the 189 Airtable fields. Most of them are workflow, personal or file data, and trust comes from accuracy, not from volume. Academic access and dataset licensing are separate decisions for the organization (Blocked on a decision).
+
+##### Glossary
+
+| Term | Means |
+|---|---|
+| **Archival record** | The public fields in the table below, one set per video. Not "metadata": in WordPress, `metadata` is already the width/height group |
+| **Speaker** | Airtable `Creator [Speakers]`. Dublin Core says Creator; the site says speaker |
+| **Recorded in** | `Coverage [Video Nation]` and `[Video Territory]`: where the recording was made. Never the language's origin (6.8) |
+| **Recorded on** | `Date Created`. It is not `Date Received`, and not the date inside the Identifier (question 2) |
+| **Terms** | The video's record in the Airtable Rights table (9 records: CC0, CC BY-SA 4.0, CC BY-NC 4.0, Protected Copyright…). The site calls these "terms" so they don't collide with the Language Rights report (2.2) or `rights_region` |
+| **Publisher** | Who released the recording: Wikitongues or a partner, such as First Languages Australia |
+| **Identifier** | `Bisola_20210217_yor`: the record's stable ID, and the edge code in 9 |
+| **Citation** | One line built from the record: speaker, identifier, language, publisher, year, URL |
+| **Archival policy** | The public page that says how the archive works: what it holds, consent and terms, description, preservation, removal, data use and citation. One page, versioned |
+
+##### Fields
+
+The record publishes these fields and nothing else. Fill rates are for the 1,597 Public records in the Archive sandbox (data to 2026-11-17); confirm them against production before building.
+
+| Field | Airtable | Public records filled | v1? |
+|---|---|---|---|
+| Identifier | `Identifier` | 1,597 | Yes (already the post title) |
+| Speaker | `Creator [Speakers]` (record IDs) | 1,568 | Yes |
+| Recorded in: country | `Coverage [Video Nation]` (record IDs → territories) | 1,524 | Yes |
+| Recorded in: place | `Coverage [Video Territory]` (record IDs) | 371 | Yes, when present |
+| Recorded on | `Date Created` | 165 | Yes, when present (question 2) |
+| Duration | `Duration` | 1,586 | Yes |
+| Type | `Type` (`MovingImage` / `Sound`) | 1,597 | Yes (shared with 5.2) |
+| Terms | `Rights` (record ID → title, visitor description, licence URL) | 1,597 | Yes. Replaces `video_license` / `license_link` |
+| Publisher | `Publisher` (record IDs) | 1,597 | Yes |
+| Recorded by | `Creator [Videographer]`, `[Facilitator]` | 0 and 19 | No (question 3) |
+| Transcript | `Video transcript` | not measured | No (question 4) |
+
+##### Rules
+
+| # | Rule |
+|---|---|
+| 1 | **Allowlist, not denylist.** Only the fields above are public. A new Airtable field stays private until this spec adds it |
+| 2 | **Never public:** contact details, gender, locality, photos, submission-form answers, quality scores, intake notes, removal flags, automation fields, internal notes, file details (codec, bit rate…) |
+| 3 | **Only fields that belong to the video.** Language facts (ISO code, Glottocode, family, origin) are read through `featured_languages` when the page renders, never copied onto the video |
+| 4 | **A removal request wins.** A record carrying `Removal request` isn't published or exported until a person resolves the flag (question 1) |
+| 5 | **The terms decide what can be published.** `Restricted` (archive only) and `Pending` are never Public; when a record has those terms and is marked Public, the integrity check flags it and the archival record is withheld |
+| 6 | **Unknown stays unknown.** An empty field is left out, never guessed: no date taken from the Identifier, no place taken from the language |
+| 7 | **Linked records travel as arrays of record IDs** with labels, are stored by ID and written as absolute state (CLAUDE.md idempotency). No new Airtable lookup columns: resolve links in Make subscenarios ([airtable-sync.md](docs/airtable-sync.md)) |
+| 8 | **Old and new shapes both work.** `video_license` / `license_link` keep working until Make sends the terms record ID. Retire them only after that |
+| 9 | **Partners' terms are their own.** Publisher is shown on every record, and nothing here implies Wikitongues can license a partner's recording |
+
+##### Example cases
+
+| Case | Data | Record |
+|---|---|---|
+| Bisola_20210217_yor | Public; Protected Copyright; recorded in Armenia; no Date Created; no place | Speaker Bisola · Yoruba · Recorded in Armenia · 28 s · In copyright: you can watch it, not republish it · Wikitongues. No "recorded on" line. 9's "Dilijan" isn't in the record, so it doesn't show (rule 6) |
+| Ayooluwa_20210217_yor-pcm | Two languages; Protected Copyright | One record, both languages linked. Terms as for Bisola |
+| Paul_20160608_wgbc | Public; CC BY-NC 4.0 | Terms CC BY-NC 4.0. The terms record links to the **3.0 US** legal code, so the integrity check flags it before it ships. The swapped YouTube ID is 6.2's problem |
+| Gyani_20191227_kgg (Kusunda) | Processing | No archival record yet; the page shows "being prepared" (2.3) |
+| A Public record with Restricted terms (5 in the sandbox) | Archive-only licence, marked Public | Record withheld; flagged to staff (rule 5) |
+| A Public record with `Removal request` ticked (12 in the sandbox) | Flag ticked; still Public in Airtable and WordPress | Record withheld until a person resolves it (rule 4, question 1) |
+| A First Languages Australia recording (66 in the sandbox) | Partner publisher | Publisher: First Languages Australia; the citation names them |
+
+##### Display
+
+Pointer only. The provenance block and citation go to 9 step 5 (video frame) and 9.2 (video pages). The same fields feed a schema.org `VideoObject` (JSON-LD) on each video page. Instrument `citation_copy`.
+
+##### Content: the archival policy
+
+The archival record shows *what* is known about a recording. The policy explains *how* the archive works, so a speaker, a researcher or a partner can trust the record without asking. Academic trust rests on a stated method and on admitting its limits, not on how many fields a page shows. Today the site has no policy. There is an empty draft page, *Archival Methodology* (editorial template, last touched April 2025), an FAQ saying "All videos are accepted", and an `archive@` address. No written policy was found in Drive. The pieces exist in practice: the Rights table, release forms, partner deeds of gift, the Library of Congress workflow and Wikimedia Commons uploads.
+
+**Sections.** Each one describes what the archive does today, from the source listed.
+
+| # | Section | Says | Source |
+|---|---|---|---|
+| 1 | What the archive holds | Oral histories in any language, recorded by speakers, relatives, communities and partners. What's accepted and what isn't | Submission FAQ, 2.4 guide |
+| 2 | Consent and terms | The speaker chooses the terms. The nine terms in plain words, with the standard behind each (Creative Commons, rightsstatements.org). What "Archive only" means | Rights table, release forms |
+| 3 | How a recording is described | The archival record's fields, the Identifier pattern (`Name_YYYYMMDD_iso`), ISO 639-3 and Glottocode, and Dublin Core underneath | 5.7 fields |
+| 4 | Where copies are kept | The public copies (YouTube, Wikimedia Commons, 752 records) and the deposits (Library of Congress: 1,224 records marked "Archived"), and what each copy is for | `LOC Status`, `Coverage [Wikimedia Commons]` |
+| 5 | Partners | Recordings published by partners keep the partners' terms; how a partner deposits recordings | `Publisher`, deeds of gift |
+| 6 | Removal and corrections | How a speaker withdraws or corrects a recording, who decides, how long it takes, and what happens to copies elsewhere (YouTube, Commons, deposits) | Step 0's process, once settled |
+| 7 | Data use, including AI | Recordings aren't sold or licensed as a dataset. Use follows each recording's terms. The board's position replaces this line when it's taken | Question 6; Native Language AI data FAQ |
+| 8 | How to cite | The citation format, with a worked example, and the contact for research questions | 5.7 citation |
+| 9 | What we don't know yet | The record's honest gaps: recording dates are known for few recordings, and "recorded by" isn't tracked. What's being done about them | Fill rates above |
+
+**Content rules.**
+
+| # | Rule |
+|---|---|
+| C1 | **Only what's true today.** Each sentence describes current practice. Plans go in a dated "What's changing" line, or stay out |
+| C2 | **Plain first, standard second.** A sentence a speaker understands, then the standard a researcher looks for (CC BY-NC 4.0, InC 1.0, Dublin Core) |
+| C3 | **Numbers carry a date.** "1,224 recordings deposited with the Library of Congress, as of …". Never round up, and never "thousands" |
+| C4 | **Versioned.** The page shows a version and adoption date, and a short change log at the foot. Citations refer to a version |
+| C5 | **The brand word list applies** (9 rule 8). Say "the archive holds", not "collects"; say "recordings", not "specimens"; no "vanishing" |
+| C6 | **The removal section matches the real process.** It isn't published until step 0 has settled that process |
+| C7 | **The organization owns the words**, and the site owns where they appear. Whoever signs off the consent wording in 2.4 (question 2) signs off sections 2 and 6 |
+
+**Example cases.**
+
+| Visitor | Arrives from | Finds |
+|---|---|---|
+| A viewer of Bisola_20210217_yor | The terms line "In copyright" on the record | Section 2: watching is fine; republishing needs permission, and how to ask |
+| A speaker who wants a recording taken down | Footer, or a search for "remove my video" | Section 6: how to ask, who decides, how long it takes, what happens to copies |
+| A linguist citing a Yoruba recording | The record's "Cite" link | Section 8: the format, the record's Identifier, the policy version |
+| First Languages Australia | Partner outreach | Section 5: their terms stay theirs; how deposits work |
+| A company asking to license recordings for AI training | `archive@` or the page | Section 7: not licensed as a dataset; each recording's own terms apply |
+
+**Placement.** The page lives at `/archive/policy/`, under the Language Archive page, reusing the draft *Archival Methodology* page on the editorial template and inside the prose module ([content-styles.md](docs/content-styles.md)). No new layout. It's linked from:
+- every archival record (the terms and citation lines)
+- the archive home
+- the footer
+- `/contribute/record`'s consent section (2.4)
+- the submission FAQ
+
+Add a GTM `content_type` row for it (2.1).
+
+##### Steps
+
+| # | Where | Done when |
+|---|---|---|
+| P1 | Staff, Google Doc | Sections 1–5 and 7–9 drafted from the sources, and signed off (C7). Can start now; no code |
+| P2 | WordPress admin | The page is published at `/archive/policy/` as version 1.0, with archive-home, footer and FAQ links and the GTM row. Section 6 follows step 0 |
+| 0 | Airtable, by staff | Every `Removal request` and every Restricted- or Pending-but-Public record is resolved in production (question 1) |
+| 1 | Airtable sandbox, then production | The 9 terms records have visitor-facing wording and correct licence URLs; `Date Created` has a written definition |
+| 2 | WordPress | Fields, field map and tests; the sync accepts both shapes (rule 8). No visible change |
+| 3 | Make | The Videos scenario sends the fields as record-ID arrays |
+| 4 | WordPress | A backfill keyed on record ID, dry-run by default, run local → staging → production after a production refresh. Not a bulk touch in Airtable, which drops records ([airtable-sync.md](docs/airtable-sync.md)) |
+| 5 | WordPress | 6.2 checks terms on every Public video, licence URL against licence title, Restricted or Pending marked Public, and removal flags |
+
+P1–P2 don't depend on steps 1–5 and can ship first. The record's links to the policy come with 9.2.
+
+##### Open questions
+
+1. **Removal requests (urgent).** In the sandbox, 12 Public records have `Removal request` ticked, and all 12 are Public on the local site. What does the flag mean, and who resolves it? Recommendation: check production this week, outside this spec's place in the queue. The video IDs go to the private ops notes, not this file.
+2. **Which date is the recording date?** `Date Created` is empty on 90% of Public records. Where it's filled, it differs from the Identifier's date on 168 of 175. Recommendation: show "recorded on" only from `Date Created`, and write down what the Identifier's date means.
+3. **Recorded by.** Videographer is empty on every record and Facilitator is filled on 19. Recommendation: leave it out of v1, and decide with 5.4 (creators).
+4. **Transcripts.** Valuable for research, but their consent and quality are unknown. Recommendation: not in v1.
+5. **Who writes the terms wording?** The Rights descriptions are written to the contributor ("Your video may be used…"). Visitors need their own wording.
+6. **Academic access and licensing** (blocked, for the board). Of the Public records, 58% carry terms that don't allow commercial licensing by Wikitongues: BY-NC 519, Protected 399, and 8 that are Restricted, Pending or Undetermined. 112 were published by partners. Consent covered publication, not a dataset. Recommendation: no licensing until the board takes a position on community data rights (CARE principles) and the consent forms are reviewed. Exports, an OAI-PMH feed and deposit with an archive come in a later spec.
+7. **Who writes and owns the policy?** No written policy was found. Recommendation: the archive lead drafts it from the sources in the Content table, and the executive director signs it off. Does a written policy or release-form history exist offline?
+8. **Is "Archived" a Library of Congress deposit?** `LOC Status` reads "Archived" on 1,224 records, and "Processing Error", "Invalid Video" or "Invalid Thumbnail" on 306. Confirm what each value means before section 4 states a number. The Restricted terms also mention "partner archival institutions": which ones?
+9. **Does the policy go first?** Recommendation: yes. P1–P2 need no code, they give academics and partners something to read now, and writing section 6 forces step 0's decisions.
+
+##### Out of scope
+
+A terms-of-use or privacy policy for the website itself; translations of the policy; file details and quality scores; transcripts and translations; dataset export, API, OAI-PMH or DOIs; licensing; creator profiles (5.4); display design (9.2); new Airtable fields.
+
+##### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-30 | Publish a short allowlist of provenance fields, not all of Airtable | Most of the 189 fields are workflow, personal or file data. Academic trust comes from accurate provenance and a stated policy |
+| 2026-11-30 | Dataset licensing is a board decision, not website work | Most Public records' terms don't allow it, partners own their terms, and consent covered publication |
+| 2026-11-30 | Add a versioned archival policy page at `/archive/policy/`, which can ship before the record | Academic trust comes from a stated method and admitted limits; the record links to it for terms, removal and citation |
+
 ### 6. Data quality & Airtable
 
 Reference: [airtable-sync.md](docs/airtable-sync.md) and [content-model.md → Known data issues](docs/content-model.md#known-data-issues).
@@ -1168,7 +1328,7 @@ Not settled. The territory board tries seven treatments on these records: contac
 | 2 | **Tokens:** reconcile Stylus with `tokens.json` (the drift table from the analysis) | No visual change; lint clean |
 | 3 | **Frame card**, all three states plus the skeleton, as one PHP template and one Stylus partial; first used by `gallery-languages.php` | Example cases render on staging |
 | 4 | **Collection:** gallery grammar with skeleton pagination | The gallery case holds still |
-| 5 | **Video frame:** edge code and provenance, for 9.2 | Bisola and Ayooluwa render as written |
+| 5 | **Video frame:** edge code and provenance (data from 5.7), for 9.2 | Bisola and Ayooluwa render as written |
 
 Pages follow in their own specs, in this order: search (3.3), language and territory (2.3), then video pages (9.2, to be written).
 
@@ -1241,8 +1401,8 @@ Unprioritized. An idea moves into a workstream when data or capacity says so. Co
   - links between fellows and their languages
 - **Video pages:**
   - transcripts and translations
-  - video authors
-  - licensing and ethics notes
+  - video authors and licensing notes: now in 5.7
+  - ethics notes
   - metadata toggles for multi-language videos and on mobile
   - embeds for videos that aren't on YouTube
 - **Site-wide:**
