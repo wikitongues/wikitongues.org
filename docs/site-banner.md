@@ -11,7 +11,7 @@ The strip above the header on every page, set by editors on **Site banner**, und
 | Live from the start up to, not including, the end | `wt_site_banner_is_live()` |
 | A start or end that is set but unreadable keeps the banner hidden (fails closed) | `wt_site_banner_is_live()` |
 | Never on the page its button leads to. A donation form's page is `/donate/`. Paths compare without the query string, case or a subdirectory home | `wt_site_banner_target_path()`, `wt_site_banner_site_path()` |
-| A row with no message, or a donation form with no campaign code, never shows | `wt_site_banner_pick()` |
+| A row with no message, a donation form with no campaign code, or an appeal with no body never shows | `wt_site_banner_is_complete()` |
 | Decided on each request. Production has no page cache (checked 2026-11-28). If one is ever added, this check has to move client-side | `wt_site_banner()` |
 
 All of it lives in `includes/template/site-banner.php`, with tests in `tests/unit/SiteBannerTest.php`.
@@ -22,8 +22,10 @@ Options page `site-banner` (`ui_options_page_wt_site_banner.json`), group `group
 
 | Field | Notes |
 |---|---|
+| `template` | `strip` (the default) or `appeal` (plan 1.5). A row saved before templates existed is a strip. The template changes only how a banner renders: picking, scheduling, dismissal and events are the same for both (`wt_site_banner_template()`) |
 | `banner_id` | A slug, set once, unique in the list. Analytics and dismissals key on it |
-| `message` | Plain text, up to 100 characters |
+| `message` | Plain text, up to 100 characters. An appeal shows it as its headline |
+| `body` | Appeal only, required: plain paragraphs separated by blank lines, no length limit (editors keep it short) |
 | `cta_label` | Up to 24 characters |
 | `cta_type` | `link` or `form` |
 | `cta_url` | For a link. Same tab |
