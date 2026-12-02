@@ -371,6 +371,20 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Still to do together:** the Mailchimp tag ID and the donate URL, set as constants on each environment before 10 December.
 
+##### Marketing page first (spec, 2026-12-01, for approval)
+
+**Decision:** publish `/language-rights/` now, with **no release imported**. The release schedule for report content is unchanged: 10 December imports the schedule-only release (schedule, hub, white paper), regions follow their dates.
+
+| Date | Production shows |
+|---|---|
+| Now | Project page: hero ("Wikitongues · First edition"), Get release updates, Kristen's copy, donate band. No schedule, no white paper link. Hub, region and country URLs stay 404 |
+| 10 December | Schedule-only release imported: schedule 01–09 on the page, hub public with the schedule, white paper linked |
+| Each region's date | That region's release, as planned |
+
+**Steps now (production):** wt-rights active with no release; `WT_RIGHTS_MAILCHIMP_TAG` and `WT_RIGHTS_DONATE_URL` set; page template *Language Rights project*; content = localhost page 21196's content; publish; add `/language-rights` to GTM `content_type`. Check first on staging with its release removed.
+
+**Open:** the hero has no deck until the release brings `front_matter.summary`; acceptable for eight days?
+
 ##### Open questions
 
 1. **Kristen:** approve the editorial contract, the Held status and the Changes table in [docs/language-rights.md](docs/language-rights.md).
