@@ -101,6 +101,7 @@ Nothing is built from these until a spec is approved.
 | Maps: evaluate further ideas (region shading, a world map, two maps per language) | [3.2](#32-maps-further-ideas) |
 | GTM: give Native Language AI (live since 2026-11-18) its own `content_type` | [2.1](#21-pages-and-navigation) |
 | Audit data-layer event and parameter names, starting with the maps' `input` | [7.12](#712-analytics-event-naming-audit) |
+| Site banner templates: a long `appeal` template beside the one-line strip, same rules (spec approved 2026-12-02) | [1.5](#15-site-banner-templates) |
 
 ### Blocked on a decision
 
@@ -159,6 +160,87 @@ Donors are People: add a **Donor** term to `people-type`, so a board member who 
 - **Privacy:** People stays locked down (no REST, no search, no archive). Anonymous donors are counted, never rendered.
 - **Instrument:** `donor_story_view` (`surface`).
 - **Follow-on:** donor cards in galleries on campaign pages and the homepage.
+
+#### 1.5 Site banner templates
+
+*Spec, approved 2026-12-02. Extends the site banner ([docs/site-banner.md](docs/site-banner.md)); feature request: room for a long appeal, like Wikimedia's fundraising banners.*
+
+**Decision needed:** add a **template** to each site banner, `strip` or `appeal`, rather than a second record type. Every banner follows the same rules and scheduling whatever its template; the template only changes how it renders.
+
+##### Glossary
+
+| Term | Meaning |
+|---|---|
+| Site banner | One row on the Site banner admin page. Still the only record type |
+| Template | How a banner renders: `strip` or `appeal` |
+| Strip | Today's one-line bar inside the sticky masthead |
+| Appeal | A long banner above the header that scrolls away with the page |
+| Visit | One browser tab's session: a dismissal lasts this long ([#808](https://github.com/wikitongues/wikitongues.org/pull/808)) |
+
+##### Entities
+
+| Field | Strip | Appeal |
+|---|---|---|
+| `template` (new) | `strip`, the default | `appeal` |
+| `banner_id`, `enabled`, `start`, `end`, `cta_*` | As today | Same fields, same checks |
+| `message` | The line, ≤100 characters | The headline, ≤100 characters |
+| `body` (new) | Hidden | Plain paragraphs (no links or formatting), required; no length limit, editors keep it short |
+
+##### Rules
+
+| # | Rule |
+|---|---|
+| 1 | One banner shows at a time, picked as today: the first row that is On and live, in list order. The template plays no part in the pick |
+| 2 | Every existing rule applies to both templates: Eastern windows, fail closed, Off wins, hidden on the button's target page, a form needs a campaign key |
+| 3 | A row with no `template` is a strip. Rows saved before this change need no migration |
+| 4 | An appeal needs a body: the admin refuses to save one without it, and a stored one without it never shows (fails closed, like a missing message) |
+| 5 | Dismissing works the same for both: × hides the banner for the visit, keyed on `banner_id` |
+| 6 | The same three events fire for both templates (`site_banner_view`, `_click`, `_dismiss`) |
+| 7 | Admin: `template` is the first field in a row; the body shows only for an appeal. The "now showing" line, status pills and archive are unchanged |
+
+##### Example cases
+
+| Case | Result |
+|---|---|
+| The Giving Tuesday row, saved before this change | Shows as a strip, unchanged |
+| An appeal, On and live, with a 3-paragraph body | Above the header, scrolls away; the masthead stays sticky without it |
+| A live appeal listed above a live strip | The appeal shows, the strip doesn't (one banner) |
+| An appeal with a form button, viewed on `/donate/` | Hidden (target-page rule) |
+| An appeal with an empty body | Can't be saved; if stored anyway, never shows |
+| A visitor dismisses the appeal, then opens another page | Hidden; on a new visit tomorrow it shows again |
+| An appeal whose end has passed | Archived in the admin, like any banner |
+
+##### Display
+
+| | Strip | Appeal |
+|---|---|---|
+| Position | Inside the sticky masthead | Above the masthead, in the page flow: scrolls away |
+| Content | Bold lead-in before the colon, message, button | Message as headline, body paragraphs, button |
+| Phones | Message wraps beside the button | Headline and button; the body behind "Read more" |
+| Dismiss | × | × |
+
+##### Open questions
+
+1. **Analytics.** Add a `banner_template` parameter to the three events? It needs a GTM variable and a GA4 dimension. Decide before PR 2.
+
+##### Out of scope
+
+Amount buttons or an embedded donation form, images, two banners at once, per-page targeting, A/B tests.
+
+##### Steps
+
+| PR | Ships |
+|---|---|
+| 1 (data) | `template` and `body` fields, the default for old rows, admin validation, rule 4 in the pick, tests |
+| 2 (display) | The appeal markup and styles, the phone behaviour, docs |
+
+##### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-02 | One record type with a `template` field, not a new type | Both templates share every rule and the scheduling |
+| 2026-12-02 | Spec approved, with the recommended answers: plain paragraphs; on phones the body sits behind "Read more"; every visit for both templates | The button stays the one action; a long appeal would fill a phone screen; same rules for every banner |
+| 2026-12-02 | No length limit on an appeal's body | Editors manage length in the content; the phone view hides the body behind "Read more" anyway |
 
 ### 2. Pages & storytelling
 
