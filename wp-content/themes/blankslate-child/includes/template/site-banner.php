@@ -1,7 +1,8 @@
 <?php
 /**
- * Site banner (plan 1.4): the strip above the header on every page, set on
- * the Site banner options page. One banner shows at a time: the first row
+ * Site banner (plan 1.4; templates, plan 1.5): the banner above the header on
+ * every page, set on the Site banner options page. A banner is a one-line
+ * strip or a long appeal; both follow the same rules. One shows at a time: the first row
  * that is switched On and whose window (Eastern time) contains now, and never
  * on the page its button leads to.
  *
@@ -118,7 +119,31 @@ function wt_site_banner_target_path( array $row, string $home_url ): string {
 }
 
 /**
- * Pick the banner to show, or null.
+ * A banner's template: `appeal`, or `strip` for anything else, including
+ * rows saved before templates existed (plan 1.5, rule 3).
+ *
+ * @param array<string, mixed> $row One `site_banners` row.
+ */
+function wt_site_banner_template( array $row ): string {
+	return 'appeal' === ( $row['template'] ?? '' ) ? 'appeal' : 'strip';
+}
+
+/**
+ * Whether a row has everything its template needs to show: a message and a
+ * working button, and for an appeal a body (plan 1.5, rule 4).
+ *
+ * @param array<string, mixed> $row One `site_banners` row.
+ */
+function wt_site_banner_is_complete( array $row ): bool {
+	if ( '' === trim( (string) ( $row['message'] ?? '' ) ) || '' === wt_site_banner_href( $row ) ) {
+		return false;
+	}
+	return 'appeal' !== wt_site_banner_template( $row ) || '' !== trim( (string) ( $row['body'] ?? '' ) );
+}
+
+/**
+ * Pick the banner to show, or null. The template plays no part: every
+ * banner follows the same rules.
  *
  * @param array<int, mixed> $rows         `site_banners` rows, in list order.
  * @param DateTimeImmutable $now          The current time.
@@ -132,7 +157,7 @@ function wt_site_banner_pick( array $rows, DateTimeImmutable $now, string $curre
 		if ( ! is_array( $row ) || ! wt_site_banner_is_live( $row, $now ) ) {
 			continue;
 		}
-		if ( '' === trim( (string) ( $row['message'] ?? '' ) ) || '' === wt_site_banner_href( $row ) ) {
+		if ( ! wt_site_banner_is_complete( $row ) ) {
 			continue;
 		}
 		// Rule 1: the first live banner wins, even when rule 6 then hides it.
@@ -216,13 +241,33 @@ function wt_site_banner_message_parts( string $message ): array {
 }
 
 /**
+ * An appeal's body as paragraphs: split on blank lines, each trimmed, empty
+ * ones dropped. A single line break stays inside its paragraph.
+ *
+ * @param string $body The body as typed.
+ * @return list<string>
+ */
+function wt_site_banner_paragraphs( string $body ): array {
+	$parts = preg_split( '/\R\s*\R/', str_replace( "\r\n", "\n", trim( $body ) ) );
+	return array_values(
+		array_filter(
+			array_map( 'trim', is_array( $parts ) ? $parts : array() ),
+			static function ( string $p ): bool {
+				return '' !== $p;
+			}
+		)
+	);
+}
+
+/**
  * The inline script that hides a dismissed banner before the page paints:
- * if this banner's ID is in localStorage, <html> gets wt-site-banner-dismissed.
+ * if this banner's ID is in sessionStorage (dismissed earlier in this visit),
+ * <html> gets wt-site-banner-dismissed.
  *
  * @param string $banner_id The banner shown on this page.
  */
 function wt_site_banner_dismiss_check( string $banner_id ): string {
-	return '(function(){try{var l=JSON.parse(localStorage.getItem("wt_site_banner_dismissed")||"[]");'
+	return '(function(){try{var l=JSON.parse(sessionStorage.getItem("wt_site_banner_dismissed")||"[]");'
 		. 'if(Array.isArray(l)&&l.indexOf(' . wp_json_encode( $banner_id ) . ')!==-1){document.documentElement.classList.add("wt-site-banner-dismissed");}}catch(e){}})();';
 }
 

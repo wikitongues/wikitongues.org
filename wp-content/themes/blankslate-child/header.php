@@ -8,10 +8,18 @@
 
 			<?php wp_body_open(); ?>
 
+			<?php
+			// An appeal sits above the masthead and scrolls away; a strip sits
+			// inside it and stays pinned (plan 1.5).
+			$site_banner        = wt_site_banner();
+			$site_banner_appeal = $site_banner && 'appeal' === wt_site_banner_template( $site_banner );
+			if ( $site_banner_appeal ) {
+				include 'modules/banners/banner--site.php';
+			}
+			?>
 			<div class="wt_masthead">
 			<?php
-			$site_banner = wt_site_banner();
-			if ( $site_banner ) {
+			if ( $site_banner && ! $site_banner_appeal ) {
 				include 'modules/banners/banner--site.php';
 			}
 			?>

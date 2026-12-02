@@ -10,6 +10,8 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 
 | Initiative | Shipped | PRs | Described in |
 |---|---|---|---|
+| Site banner templates: a long `appeal` beside the one-line strip; dismissal lasts one visit (plan 1.5) | 2026-12-02 | [#808], [#810]–[#812] | [site-banner.md](site-banner.md) |
+| Maps, step 2: territory, region and continent maps; hover labels and clicks; claims on hover; map analytics (plan 3.2 closed) | 2026-11-23 – 28 | [#741], [#742], [#746]–[#750], [#752], [#763], [#775], [#776], [#778]–[#780] | [maps.md](maps.md) |
 | Site banner: a scheduled strip above the header, set by editors | 2026-11-28 | [#782]–[#786], [#788]–[#792] | [site-banner.md](site-banner.md) |
 | Maps: contested areas from a reviewed claims table | 2026-11-25 – 26 | [#764]–[#767], [#769]–[#771] | [maps.md](maps.md), [maps-claims-guide.md](maps-claims-guide.md) |
 | Typeahead: a search index built from WordPress | 2026-11-23 | [#725], [#726], [#729], [#730], [#733], [#735]; typeahead [#9][ta9], [#10][ta10] | [content-model.md](content-model.md#search) |
@@ -38,6 +40,80 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 | Bedrock evaluated and declined | 2026-02-28 | — | This log |
 | Tests and static analysis (PHPCS, PHPUnit, PHPStan) | 2026-02-19 | [#428], [#432], [#435], [#438], [#441] | [testing-strategy.md](testing-strategy.md) |
 | CI and deployment pipeline | 2026-02-19 – 03-05 | [#423], [#425], [#503], [#511] | [deployment.md](deployment.md) |
+
+---
+
+## 2026-12-02 (Site banner templates)
+
+### A long `appeal` template beside the one-line strip (plan 1.5)
+**PRs:** [#808] (dismissal lasts one visit), [#810] (spec), [#811] (data: `template` and `body` fields), [#812] (display). Merged 2026-12-02; not yet deployed.
+
+- **Why.** A request for room for a long fundraising appeal, like Wikimedia's banners. The strip holds one line of about 100 characters.
+- **The model.** Still one record type. Each banner gets a `template`, `strip` (the default, so older rows need no migration) or `appeal`. An appeal adds a required `body` of plain paragraphs, with no length limit. Every rule is shared: scheduling, the pick, target-page hiding, dismissal and the three events. A stored appeal with no body never shows (fails closed).
+- **Display.** An appeal sits above the sticky masthead and scrolls away: the message as a headline, then the body, then the button and ×. On phones the body sits behind "Read more".
+- **Dismissal.** × now hides a banner for the visit (sessionStorage, per tab) instead of for good; a new visit shows it again. The old localStorage key is cleared on load.
+- **Left for later.** A `banner_template` parameter on the three events (needs a GTM variable and a GA4 dimension); not added.
+- **Deploy note.** Sync the ACF field group on each environment after deploying, before anyone sets a banner to Appeal.
+
+**Decisions**
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-02 | One record type with a `template` field, not a new type | Both templates share every rule and the scheduling |
+| 2026-12-02 | Plain paragraphs; on phones the body sits behind "Read more"; dismissal per visit for both templates | The button stays the one action; a long appeal would fill a phone screen; same rules for every banner |
+| 2026-12-02 | No length limit on an appeal's body | Editors manage length in the content; the phone view hides the body anyway |
+
+Described in [site-banner.md](site-banner.md).
+
+---
+
+## 2026-11-28 (Plan audit and re-order)
+
+### The queue re-ordered around year-end giving and the two milestones
+**Branch:** `docs/cc/plan-audit-2026-11-28`
+
+- **Why.** The 2026-11-23 audit note said the work had stopped following the queue: since 6 November almost every PR went to maps, the site banner and Language Rights, while the funnel items (1.1, 1.3, 2.1) hadn't moved. This audit checked the plan against the product roadmap, recent team meetings and the open design sessions.
+- **Queue.** Dated moments come first: year-end giving on the new site banner, a GA4 baseline before the December spikes, and the 10 December Language Rights announcement. The two secret-scanning items follow, then search step 1 (data only; closes #379), then design system steps 0–3 and search step 2 on the frame card, then 1.1, 2.1, 1.3 and the homepage. Language and territory pages (2.3) and the maps' further ideas (3.2) move to Next.
+- **Why this work.** Besides donations, the site has a second job: proving the work to funders, press and partners. Each queue item now names its job. Email follow-up (Mailchimp, outside the repo) is recorded as the largest gap between the thesis and the work.
+- **Specs to write.** Native Language AI (a new 2.4 stub, written with Daniel), and the community and learning platform, which is membership-shaped and so sits under 8.
+- **Open questions the re-order settles:** 2.3 question 5, 3.3 question 5 and 9 question 2.
+
+## 2026-11-28 (Maps, step 2; plan 3.2 closed)
+
+### Maps on every place page, hover labels and clicks, claims on hover, map analytics (plan 3.2)
+**PRs:** [#741] (territory and sub-region maps, step 1b), [#742] (step 2 on prebuilt maps; step 2a spec), [#746] (hover labels and clicks, step 2a), [#747]–[#750], [#752] (continent and island-region fixes, step 1c), [#763] (plan), [#775] (claims-on-hover spec), [#776] (active areas by class), [#778] (claims on hover; [#777] merged into a stale base, so #778 carries the same commits), [#779] (analytics spec), [#780] (analytics). Steps 1b, 1c and 2a on production 2026-11-25 ([#761]); claims on hover and analytics on staging ([#793]) and production ([#794]) 2026-11-28, with GTM and GA4 set up the same day.
+
+- **Place pages** (1b, 1c). Territory and sub-region pages get a map in the sidebar; continent pages get one drawn by sub-region (one outline each, dots for small territories, a halo for island sub-regions). Australia & New Zealand moved under Oceania (UN M49).
+- **Hover labels and clicks** (2a). One deferred script on prebuilt SVGs, not MapLibre. Places and neighbours resolve by record ID through a JSON link table per figure; neighbours are tagged in the build, so map units (France, `units:FXX`) resolve. A subdivision opens its nation's page ("Part of the United States"); a contested area is labelled and never links; continent maps open sub-regions. The links next to the map are the keyboard and screen reader path.
+- **Claims on hover.** Every contested area carries every claimant (`data-claimants`); active areas are marked by the `hatch-claimed` class. Hovering a place lights the areas it claims: red stays red, others take a blue hatch on plain land; the outline is solid round the undisputed part and dashed round the claims (SVG masks). Labels never name claimants. The rebuild also caught up 21 Western Sahara and France maps left stale by the claims review layer.
+- **Analytics** (2b). `map_place_show` (a label held 1 s, once per place per page view) and `map_place_open`, with `place_name`, `place_id`, `place_kind` and `input`, to the data layer; GTM adds `content_type`. Naming is under review in plan 7.12.
+- **Found on the way.** The disclaimer check (`shows_contested`) runs after `decorate()` renames the class it read, so it now reads `hatch`. A stacked PR is not retargeted when its base merges unless the base branch is deleted (the repo keeps merged branches), which is how #777 missed `main`.
+- **Left for later** (plan 3.2, further ideas): region shading, a world map, two sidebar maps, and the small follow-ups (Kashmir label, credits page, review tooling, build tests, maps over budget).
+
+**Decisions**
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-23 | Links resolve at render through one JSON table per figure; the SVGs stay shared | No per-language SVGs, no rebuild for links |
+| 2026-11-23 | Neighbours clickable, tagged in the build | Discovery by place; covers map units |
+| 2026-11-23 | Contested areas use Natural Earth names and never link | Neutral borders |
+| 2026-11-23 | No extra affordance; on/off in Settings → Maps | Quiet by default; can be turned off without a deploy |
+| 2026-11-23 | Keyboard and screen readers use the links next to the map | No duplicate tab stops |
+| 2026-11-24 | One map style, Light full; the other three, the fog and their files are retired | Organizational buy-in for Light full |
+| 2026-11-24 | Continent maps label and open regions, inside and outside the continent, and draw region borders only | A continent page is about its regions, not its countries |
+| 2026-11-24 | Step 2 builds on prebuilt maps, not MapLibre | Reuses step 1's maps and look; about 3 KB of script instead of a map library and hosted tiles |
+| 2026-11-25 | On hover, inactive claimed areas hatch in blue; red stays for the page's places | Red on every hover was too loud (India's claims on Taiwan's map); one meaning per colour |
+| 2026-11-25 | Hover outline: solid round the undisputed part, dashed round claimed areas | Shows every claim, Ukraine's included, without drawing any claim as a settled border |
+| 2026-11-25 | Production ships with map interaction off (Settings → Maps, also off on staging) | Hover outlines show contested areas by control until the claims table lands |
+| 2026-11-26 | Map interaction switched on everywhere (Settings → Maps), once the claims work reached production | Territories are drawn as their undisputed part, so hover outlines no longer take sides; claims on hover follows as an addition |
+| 2026-11-26 | Claims on hover: blue areas sit on plain land, not relief | Relief stays a sign of the page's own places |
+| 2026-11-26 | Small contested areas get no special treatment on hover | The dashed line marks them; a second look isn't worth maintaining |
+| 2026-11-26 | `data-claimants` carries every claimant; active is the `hatch-claimed` class | The script needs neighbours' claims; one meaning for "claimant" across the table and the SVG |
+| 2026-11-26 | Territory pages keep their own framing; no region-framed variant | The current maps work; region framing loses small islands to a ring |
+| 2026-11-26 | Map analytics: two events, `map_place_show` (label held 1 s, once per place per page view) and `map_place_open` | Matches the gateway's naming; either can be a key event; a sweep across the map sends nothing |
+| 2026-11-28 | Plan 3.2 closes; region shading, a world map and two maps per language move to a new item to evaluate, at the bottom of the queue | Step 2b was the last approved piece; the ideas aren't settled as wanted |
+
+Described in [maps.md](maps.md).
 
 ---
 
@@ -1265,3 +1341,23 @@ Minor fix to SSH agent action version in deployment workflow.
 [#792]: https://github.com/wikitongues/wikitongues.org/pull/792
 [#793]: https://github.com/wikitongues/wikitongues.org/pull/793
 [#794]: https://github.com/wikitongues/wikitongues.org/pull/794
+[#808]: https://github.com/wikitongues/wikitongues.org/pull/808
+[#810]: https://github.com/wikitongues/wikitongues.org/pull/810
+[#811]: https://github.com/wikitongues/wikitongues.org/pull/811
+[#812]: https://github.com/wikitongues/wikitongues.org/pull/812
+[#741]: https://github.com/wikitongues/wikitongues.org/pull/741
+[#742]: https://github.com/wikitongues/wikitongues.org/pull/742
+[#746]: https://github.com/wikitongues/wikitongues.org/pull/746
+[#747]: https://github.com/wikitongues/wikitongues.org/pull/747
+[#748]: https://github.com/wikitongues/wikitongues.org/pull/748
+[#749]: https://github.com/wikitongues/wikitongues.org/pull/749
+[#750]: https://github.com/wikitongues/wikitongues.org/pull/750
+[#752]: https://github.com/wikitongues/wikitongues.org/pull/752
+[#761]: https://github.com/wikitongues/wikitongues.org/pull/761
+[#763]: https://github.com/wikitongues/wikitongues.org/pull/763
+[#775]: https://github.com/wikitongues/wikitongues.org/pull/775
+[#776]: https://github.com/wikitongues/wikitongues.org/pull/776
+[#777]: https://github.com/wikitongues/wikitongues.org/pull/777
+[#778]: https://github.com/wikitongues/wikitongues.org/pull/778
+[#779]: https://github.com/wikitongues/wikitongues.org/pull/779
+[#780]: https://github.com/wikitongues/wikitongues.org/pull/780

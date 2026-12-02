@@ -31,15 +31,17 @@ Wikitongues documents the world's languages. The website is where that work meet
 
 The product roadmap's working thesis is that **engagement drives donations**. People who explore the archive, finding a language, watching an oral history or downloading a resource, become more likely to give, and to give monthly.
 
+The site has a second job: **proof of the work.** Most of the organization's funding comes from foundations, and funders, press and partners read the site to judge the work. The Language Rights report and Native Language AI serve mostly this job. Both jobs count, and each queue item names the one it serves.
+
 - **Metrics:**
   - North star: monthly recurring donor conversion.
   - Near-term proof: one-time gift conversion.
   - Leading indicator: email capture rate.
-- **Order of work:** first make giving work and visible, with FundraiseUp configuration, the giving page, donor recognition, and pages that tell the story. Then build the surfaces that test the thesis: homepage, maps, search. Then let the data choose what's next.
+- **Order of work:** dated moments first (year-end giving, the Language Rights releases). Then make giving work and visible, with FundraiseUp configuration, the giving page, donor recognition, and pages that tell the story. Then build the surfaces that test the thesis: homepage, maps, search. Then let the data choose what's next.
 - **Instrument on day one.** A feature isn't done until its GA4 events fire in DebugView.
 - **Sized for a small team.** Ship small and iterate, with minimal copy where copy is the bottleneck. Engineering foundations never block features.
 
-**Outside this repo, but it limits what this work can return:** the Mailchimp setup and the post-download nurture emails (roadmap steps 1–5) haven't started. The download gateway has been collecting emails since March 2026, and no email sequence follows up on them yet.
+**Outside this repo, and the largest gap between the thesis and the work:** the Mailchimp setup and the post-download nurture emails (roadmap steps 1–5) haven't started. The download gateway has been collecting emails since March 2026 and no email follows up on them, and the Language Rights signup adds the year's biggest batch of subscribers on 10 December. Better discovery only sends more people into a capture step with no follow-up. The minimum, owned outside this repo: a welcome email for Rights subscribers that carries the year-end ask, before 10 December; then the first gateway nurture email (roadmap step 5).
 
 ## How this plan works
 
@@ -57,27 +59,37 @@ Last reviewed 2026-11-28.
 
 ### Now
 
-| # | Item | Why now | Spec |
-|---|---|---|---|
-| 1 | Secret scanning: act on alerts, close the gaps | Scanning flagged the leaked token in February and nobody saw the alert | [7.10](#710-secret-scanning-act-on-alerts-close-the-gaps) |
-| 2 | Browser credential scan | Check what visitors actually receive, before each production deploy | [7.11](#711-browser-credential-scan) |
-| 3 | Language Rights report: hub, region and country pages, released from Airtable and Google Docs | Dated: announcement 10 December, first regional release 19 February | [2.2](#22-language-rights-report) |
-| 4 | FundraiseUp configuration in ACF | Campaign and element IDs out of code, for the year-end campaign and the frequency test in 1.2 | [1.1](#11-fundraiseup-configuration) |
-| 5 | Pages and navigation, with minimal copy | Tell the story, and give contributors a way in (`/contribute`) | [2.1](#21-pages-and-navigation) |
-| 6 | Giving page redesign | The page donors land on; bias it toward monthly | [1.2](#12-giving-page-redesign) |
-| 7 | Donor recognition | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
-| 8 | Dynamic homepage | The first real test of the engagement thesis | [3.1](#31-dynamic-homepage) |
-| 9 | Maps, step 2: interactive territory and region maps (step 1, the locator map, shipped) | Discovery by place | [3.2](#32-maps) |
-| 10 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
+| # | Item | Job | Why now | Spec |
+|---|---|---|---|---|
+| 1 | Year-end giving: a FundraiseUp campaign on the site banner, every donate placement checked, giving-page copy signed off | Donations | Giving Tuesday is 1 December and the year-end push runs to 31 December. The banner holds its own campaign key, so this doesn't wait for 1.1 | [1.2](#12-giving-page-redesign), [site-banner.md](docs/site-banner.md) |
+| 2 | GA4 baseline, pulled before the December spikes | Both | Every redesign below needs a 4-week "before", and from 1 December the campaign and the launch distort the numbers | [Why this work](#why-this-work) |
+| 3 | Language Rights announcement, 10 December: exporter PR 9, staging rehearsal, schedule-only release, constants, GTM, project page published | Proof | Dated. The first regional release follows on 19 February | [2.2](#22-language-rights-report) |
+| 4 | Secret scanning: the stricter PR scan and the private repo (the alert backlog and watchers are admin tasks) | Foundations | Scanning flagged the leaked token in February and nobody saw the alert | [7.10](#710-secret-scanning-act-on-alerts-close-the-gaps) |
+| 5 | Browser credential scan | Foundations | Check what visitors actually receive, before each production deploy | [7.11](#711-browser-credential-scan) |
+| 6 | Search, step 1: the index and resolver | Donations | Pure data with no design dependency; closes #379 | [3.3](#33-enhanced-search) |
+| 7 | Design system, steps 0–3: brand reference, surface ledger, tokens, frame card, once the spec is approved | Donations | The search answer card and the language hero are the frame card | [9](#9-design-system--brand) |
+| 8 | Search, step 2: the results page, built on the frame card | Donations | Turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
+| 9 | FundraiseUp configuration in ACF | Donations | Element IDs out of code, for the frequency test in 1.2 | [1.1](#11-fundraiseup-configuration) |
+| 10 | Pages and navigation, with minimal copy | Donations | Contributors' way in: the gap ask in 2.3 and 3.3 links to `/contribute/record` | [2.1](#21-pages-and-navigation) |
+| 11 | Donor recognition | Donations | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
+| 12 | Dynamic homepage | Donations | The first real test of the engagement thesis, measured against #2's baseline | [3.1](#31-dynamic-homepage) |
 
-The order follows the product roadmap, with two exceptions: secret scanning (#1–2) goes first, because a credential shipped in a public build until 2026-11-23 while its alert went unread, and the dated Language Rights announcement (#3) goes before the rest. Search's first step (#379) is small and can ship early.
+**Re-ordered 2026-11-28, after an audit** (this replaces the 2026-11-23 note, which said the work had stopped following the order). Dated moments go first: year-end giving and the 10 December announcement. Search's data step is next because it needs no design. The design system's first steps go in before the results page, because the page is built on the frame card. The funnel items (1.1, 2.1, 1.3) and the homepage follow. The biggest gap in the funnel, email follow-up, sits outside this repo ([Why this work](#why-this-work)).
 
-**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#3), maps (#9), language geography (6.8) and shared styles. FundraiseUp configuration (#4) hasn't started, and #5–7 haven't moved since the donate redesign. Either return to the order or re-order the queue.
+### Specs to write
+
+Nothing is built from these until a spec is approved.
+
+| Item | Why | Spec |
+|---|---|---|
+| Native Language AI: what the site does for the project's next phase | The project replicates its method with 3–5 more languages, and funders and press will be pointed at the site; the plan had no line for it | [2.4](#24-native-language-ai) |
+| Community and learning platform (BuddyBoss, LearnDash) | Raised 2026-11-24 as the next big project. It is membership-shaped, and membership is blocked on the board | [8](#8-membership-blocked-on-the-board) |
 
 ### Next
 
 | Item | Spec |
 |---|---|
+| Video provenance: a public archival record per video (speaker, where and when recorded, terms, publisher, citation), and an archival policy page at `/archive/policy/`. Draft; needs approval. The policy needs no code and can go first; the record is the data that 9's video frame and the video pages need. Step 0, removal requests, shouldn't wait for the queue | [5.7](#57-video-provenance-the-archival-record) |
 | Download gateway follow-ups: the anonymization webhook (9b), retention gaps, the mobile email step, consent and cookies, smaller fixes | [4.1](#41-download-gateway-follow-ups) |
 | Keep writing-system and genealogy terms in sync from Airtable | [6.1](#61-writing-system-and-genealogy-terms-from-airtable) |
 | Operations: server cron, vulnerability monitoring, a third-party plugin audit | [7.1](#71-operations) |
@@ -85,7 +97,9 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 | Content cleanups after the People and Form 990 changes | [5.1](#51-content-cleanups) |
 | Language geography cleanup across Airtable, Make and WordPress: origins, subdivisions, "also spoken in" | [6.8](#68-language-geography-across-airtable-make-and-wordpress) |
 | Move the Import External Resources Make scenario onto wt-airtable-sync, then uninstall integromat-connector | [airtable-sync.md](docs/airtable-sync.md#integromat-connector-old-sync-plugin) |
-| GTM: give Native Language AI (live since 2026-11-18) its own `content_type`, and Language Rights when it launches | [2.1](#21-pages-and-navigation) |
+| Language and territory pages, after search step 2 (draft spec) | [2.3](#23-language-and-territory-pages) |
+| Maps: evaluate further ideas (region shading, a world map, two maps per language) | [3.2](#32-maps-further-ideas) |
+| GTM: give Native Language AI (live since 2026-11-18) its own `content_type` | [2.1](#21-pages-and-navigation) |
 | Audit data-layer event and parameter names, starting with the maps' `input` | [7.12](#712-analytics-event-naming-audit) |
 
 ### Blocked on a decision
@@ -93,6 +107,7 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 | Item | Waiting on |
 |---|---|
 | Membership, and the language passport and gamification built on it | The board's decision on what membership means ([8](#8-membership-blocked-on-the-board)) |
+| Academic access to the archive: exports, deposit, and any dataset licensing | A board position on community data rights and a review of the consent forms ([5.7 question 6](#57-video-provenance-the-archival-record)) |
 
 ---
 
@@ -102,7 +117,7 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 
 #### 1.1 FundraiseUp configuration
 
-*Now #4, after the Rights announcement. The campaign banner it once included shipped as the site banner on 2026-11-28 ([site-banner.md](docs/site-banner.md)).*
+*Now #9. The campaign banner it once included shipped as the site banner on 2026-11-28 ([site-banner.md](docs/site-banner.md)).*
 
 The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a campaign change needs a deploy. Move all FundraiseUp configuration into an ACF options page ("Fundraising").
 
@@ -118,7 +133,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 #### 1.2 Giving page redesign
 
-*Now #6.*
+*Copy sign-off is Now #1, for year-end giving. The frequency test waits on 1.1 (Now #9).*
 
 `/donate` runs `template-donate.php`, which has live stats, the donation links and CTA tracking. The redesign should make the page do the persuading:
 
@@ -131,7 +146,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 #### 1.3 Donor recognition
 
-*Now #7. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
+*Now #11. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
 
 Donors are People: add a **Donor** term to `people-type`, so a board member who donates stays one record ([content-model.md → People](docs/content-model.md#people)).
 
@@ -149,7 +164,7 @@ Donors are People: add a **Donor** term to `people-type`, so a board member who 
 
 #### 2.1 Pages and navigation
 
-*Now #5, with minimal copy (decided 2026-09-13).*
+*Now #10, with minimal copy (decided 2026-09-13).*
 
 From the roadmap (step 6):
 
@@ -217,7 +232,7 @@ The *Report on the Global State of Language Rights* on wikitongues.org: a hub, s
 - **Region** `/language-rights/report/{region}/`: a map of its countries, headline, introduction, findings, evidence and story cards, indicator comparison across its countries, the country grid, the treaty register (collapsible), the region's letter from the director.
 - **Country** `/language-rights/report/{country}/`: its territory's map, "At a glance" (headline sentence, language count, baseline and trend, five answers), the six sections with sources collapsed, story card, link to its territory and region.
 - **Territory pages:** a block linking to the country's Released report.
-- **Look** lifts the prototype's HTML into Stylus modules; the map is the 3.2 component; print CSS collapses sources and points to the PDF.
+- **Look** lifts the prototype's HTML into Stylus modules; the map is the wt-maps component; print CSS collapses sources and points to the PDF.
 - **Instrument:** GTM `content_type` for `/language-rights/report/` (see 2.1); the gated PDF reports through the download gateway's existing GA4 funnel events.
 
 ##### Steps
@@ -274,6 +289,20 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Still to do together:** the Mailchimp tag ID and the donate URL, set as constants on each environment before 10 December.
 
+##### Marketing page first (spec, 2026-12-01, for approval)
+
+**Decision:** publish `/language-rights/` now, with **no release imported**. The release schedule for report content is unchanged: 10 December imports the schedule-only release (schedule, hub, white paper), regions follow their dates.
+
+| Date | Production shows |
+|---|---|
+| Now | Project page: hero ("Wikitongues · First edition"), Get release updates, Kristen's copy, donate band. No schedule, no white paper link. Hub, region and country URLs stay 404 |
+| 10 December | Schedule-only release imported: schedule 01–09 on the page, hub public with the schedule, white paper linked |
+| Each region's date | That region's release, as planned |
+
+**Steps now (production):** wt-rights active with no release; `WT_RIGHTS_MAILCHIMP_TAG` and `WT_RIGHTS_DONATE_URL` set; page template *Language Rights project*; content = localhost page 21196's content; publish; add `/language-rights` to GTM `content_type`. Check first on staging with its release removed.
+
+**Open:** the hero has no deck until the release brings `front_matter.summary`; acceptable for eight days?
+
 ##### Open questions
 
 1. **Kristen:** approve the editorial contract, the Held status and the Changes table in [docs/language-rights.md](docs/language-rights.md).
@@ -313,7 +342,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 
 #### 2.3 Language and territory pages
 
-*Draft 2026-11-24. Not queued; nothing gets built until the spec is approved.*
+*Draft 2026-11-24. In Next, after search step 2; nothing gets built until the spec is approved.*
 
 **Decision needed:** approve the glossary, the rules and the example cases, then open questions 1–3 and 6. Display follows once the data is settled.
 
@@ -402,7 +431,7 @@ Figures come from the local database on 2026-11-24.
 2. **Wikipedia text.** 8,074 languages already store an extract in `wikipedia_description`, and the sidebar hides it. Recommendation: keep it hidden and link out instead. Copied text adds nothing for search engines, and it puts their voice where ours should be.
 3. **Giving copy:** before step 2 ships, whoever owns development or finance reads rule 11's wording. Copy that reads as a restricted gift can create an obligation to honour it.
 4. **Featured oral history:** the newest (rule 3), or picked by an editor? Recommendation: the newest now; an editor override later if wanted.
-5. **Queue:** after search step 2 (3.3), since the hero is its answer card?
+5. *Settled 2026-11-28:* the queue puts these pages after search step 2, since the hero is its answer card.
 6. **A third state, "being prepared"?** Kusunda has a video in `speakers_recorded`, but it is still Processing, so rule 3 finds nothing to play. Today it counts as recorded, and the territory page would list it under "Hear Nepal" with nothing to play. Options: (a) recorded means a Public video, so Kusunda is a gap; (b) add "being prepared": the hero says the oral history is being prepared, with the ask beside it, and voices rows skip it. Recommendation: (b). It is honest, and it shows the archive growing. Either way, "recorded" must mean one thing in the ledger, the counts and the hero.
 
 ##### Out of scope
@@ -418,224 +447,142 @@ Lexicons, resources and captions until the organization's review; language-speci
 | 2026-11-24 | Proposed: the gap ask is "Help record *X*", leading to `/contribute/record` | Builds a contributor community, can close the gap itself, and still captures email through the gated guide |
 | 2026-11-25 | Rights on language pages stay at country level (rule 12) | Reports assess countries. Matching language mentions inside reports would need names or new tagging, and doesn't scale |
 | 2026-11-24 | Draft: voices nearby by place, not by family | The family-based version paired Tahitian with Minangkabau and Basque with Burushaski |
+| 2026-11-28 | Queued in Next, after search step 2 | The hero is the search answer card (rule 8), built once |
+
+#### 2.4 Native Language AI
+
+*Spec to write, with Daniel. Nothing gets built until it is approved.*
+
+**Decision needed:** what the website does for the project's next phase.
+
+The page went live on 2026-11-18 (`/revitalization/resources/native-language-ai`, short link `/ai`). It explains the method: a community improves a model's output in its language through structured feedback and a small corpus the community controls. The next phase repeats it with 3–5 languages from different families, and funders and press will be pointed at the site. Today the page explains the idea and asks for nothing.
+
+**Candidate jobs** (the spec picks):
+
+| Job | What it would take |
+|---|---|
+| Recruit pilot communities | A "bring your language" intake (a native form, 4.2) with the language and the community's role |
+| Show results | A results section that funders and press can link to, updated as each language reports |
+| Capture interest | A signup for researchers and technologists, tagged in Mailchimp |
+| Measure | Its own GTM `content_type` (Next) |
+
+**Open questions**
+
+1. Which jobs, and who owns the copy?
+2. Do the community platform and its data appear on the site, or only as a link out?
+3. A donate placement of its own, or the general one?
+
+**Out of scope:** hosting the platform or models on wikitongues.org.
+
+#### 2.4 Contributor onboarding and field pitches
+
+*Draft 2026-11-28. Not queued; nothing gets built until the spec is approved.*
+
+**Decision needed:** open questions 1–3, then the audiences and rules.
+
+**The idea.** 91% of languages have no recording. Closing that gap takes more people than Wikitongues can send, so equip two kinds of people to do it: those who can record (or find a speaker) themselves, and professionals already in the field (photojournalists, documentary filmmakers, travel creators) who meet speakers as part of their own work. The first get an onboarding guide; the second get a short pitch for adding an oral history to a trip they're already taking. The site's part is where these live and how people reach them: `/contribute` (2.1) and the gap ask (2.3 rule 10).
+
+##### Glossary
+
+| Term | Means |
+|---|---|
+| **Gap language** | A language with no Public oral history (2.3's **gap**). The typeahead's code calls these unresourced; the plan says "gap" everywhere |
+| **Recorder** | Someone who films an oral history themselves: a speaker, a relative, a community member |
+| **Connector** | Someone who can't record but can find or introduce a speaker |
+| **Field professional** | A photojournalist, filmmaker or travel creator who meets speakers through their own work |
+| **Onboarding guide** | The how-to for recorders and connectors: consent, finding a speaker, what to film, how to submit. Built from the existing *Recording an Oral History* document |
+| **Field pitch** | A one-page case for field professionals: why it matters, what we ask, what they get, how it works |
+| **Gap list** | For a territory: its gap languages, computed from the archive (2.3's ledger) |
+
+##### Rules
+
+| # | Rule |
+|---|---|
+| 1 | **One guide, not one per audience.** Recorders, connectors and field professionals all follow the same recording and consent steps; audience pages point into sections of the guide. |
+| 2 | **Consent comes first.** Every guide and pitch opens with the speaker's consent and the speaker's say over the terms, matching the provenance rule in 9. |
+| 3 | **The speaker is the author, not the subject.** No "discover", "untouched", "remote tribe", "last speaker" or rescue framing ([brand direction](#9-design-system--brand)). The pitch is an exchange: the speaker chooses what to say. |
+| 4 | **Nothing about speakers is published or collected to find them.** Connectors go through communities and organizations they know; the site holds no speaker directory or contact data. |
+| 5 | **Gap lists are computed, never hand-kept**, from the same counts as 2.3, so they stay true as recordings arrive. |
+| 6 | **Downloads go through the download gateway**, with the audience as a follow-up answer, and the language when the visitor came from a gap ask. |
+| 7 | **The field pitch states the rights plainly:** what the contributor keeps (their own photos and footage), what Wikitongues receives (the oral history, under the speaker's chosen terms), and how they're credited. |
+
+##### Example cases
+
+| Case | Who | Result |
+|---|---|---|
+| Tahitian (gap; 0 of 7 recorded in French Polynesia) | A Tahitian speaker in Paris lands on the gap ask | Guide, recorder path: film themselves or a relative; submit form has Tahitian filled in |
+| Tahitian | A travel creator planning French Polynesia | Field pitch, plus the French Polynesia gap list: 7 languages, none recorded |
+| Kusunda (one video, still Processing) | A photojournalist on assignment in Nepal | Field pitch and Nepal's gap list. Kusunda isn't on it (it's being prepared, 2.3 question 6) |
+| Basque (recorded, 5 videos) | Someone who wants to add a sixth | Guide, recorder path. Not pushed toward the pitch: a recorded language still welcomes more voices |
+| A grandparent's language, unnamed | A connector who knows a speaker but can't film | Guide, connector path: how to ask, consent, and who can record (a relative, a local organization) |
+
+##### Display
+
+- **`/contribute/record`** (2.1) carries the onboarding guide, with recorder and connector paths.
+- **`/contribute`** gets a section for photographers, filmmakers and travel creators, linking the field pitch (a page, plus a PDF one-pager to attach to outreach emails).
+- **Territory pages** (2.3) link their gap list from the ledger's ask.
+- **Instrument:** `guide_download` and `pitch_download` through the gateway's existing events, with `audience` and `language`.
+
+##### Open questions
+
+1. **Where does this belong?** The contributor program is in the product roadmap, outside the repo. Recommendation: the roadmap (and whoever owns editorial) owns the guide and pitch text; this spec owns only where they appear on the site and how they're measured.
+2. **Who writes them, and from what?** Start from *Recording an Oral History*. Who signs off on the consent and rights wording (rules 2, 7)?
+3. **Introductions.** Does Wikitongues broker speaker introductions (staff time, and a safeguarding question), or only point to community organizations?
+4. **Field-professional terms.** Same submit form and licence as everyone, or a separate agreement for professional footage?
+5. **Payment.** Field professionals may ask whether speakers are paid, or whether they can be. What's the policy?
+6. **Order.** Recommendation: recorder guide first (the document exists, and 2.3's gap ask needs it), the field pitch second.
+7. **Queue:** alongside 2.1, since it fills `/contribute/record`?
+
+##### Out of scope
+
+Paid commissions or partnerships; contributor profiles (5.4); a speaker directory (rule 4); translations of the guide; changes to the submit form beyond prefilling the language.
+
+##### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-28 | Draft: one guide for every audience, plus a separate pitch for field professionals | The recording and consent steps don't change by audience; the reason to do it does |
 
 ### 3. Discovery
 
 #### 3.1 Dynamic homepage
 
-*Now #8.*
+*Now #12.*
 
 The homepage is static. Surface recent oral histories, the active campaign (from 1.1), featured languages and fellows, with a donation CTA in the stream. Decide which signals to use, such as the publication date or an editor-curated featured flag, and build from galleries server-side where possible. A "most recent video" block is a quick first step.
 
 - **Measure:** homepage exit rate, pages per session, and the rate of homepage entries that end in a donation.
 - **Evaluate** 60–90 days after launch by comparing donation rates for visitors who use discovery features against those who don't. That comparison is the thesis test, and its result decides what follows this queue.
 
-#### 3.2 Maps
+#### 3.2 Maps: further ideas
 
-*Now #9. Step 1, the locator map on language pages, shipped 2026-11-23 (see the [archive](docs/plan-archive.md) and [maps.md](docs/maps.md)). Steps 1b, 1c and 2a reached production on 2026-11-25 ([#761](https://github.com/wikitongues/wikitongues.org/pull/761)), with map interaction switched off in Settings → Maps. The claims work (table, undisputed parts, review layers, contested-area display) reached production on 2026-11-26 ([#772](https://github.com/wikitongues/wikitongues.org/pull/772)); map interaction was switched on everywhere the same day. Next: claims on hover, below.*
+*Next. To evaluate, not approved to build. The maps built so far are archived ([plan-archive.md](docs/plan-archive.md), 2026-11-28) and described in [maps.md](docs/maps.md).*
 
-##### Step 2: interactive maps
+**Decision needed:** which ideas, if any, become a spec.
 
-**Decided 2026-11-24: prebuilt maps plus a small script, not MapLibre.** Every map stays a wt-maps SVG built ahead of time, and one deferred script (about 3 KB gzipped) adds hover labels and clicks to any map on the page. No tile hosting, no second visual style, and without JavaScript each map is the step 1 image. MapLibre (self-hosted PMTiles) comes back only if pan and zoom, or language point markers, become goals.
-
-- **Every map:** hover labels and clicks, per the step 2a spec below.
-- **Territory pages:** the territory's map (step 1b, shipped in [#741](https://github.com/wikitongues/wikitongues.org/pull/741)), with its neighbouring countries clickable. Languages have no coordinates, so links go from shapes, not language markers.
-- **Region pages:** each territory on the sub-region map links to its page (step 2a). Shading each territory by how many languages it has is a class PHP adds at render, with no rebuild; it gets its own spec. Some territories list hundreds of languages (India: 403): count raw IDs, as territory pages already do.
-- **A world view**, if one is wanted (homepage, region index): one more prebuilt map. Compare a Waterman butterfly with Equal Earth in the Brand style before choosing.
-- **Instrument:** two GA4 events sent by the script; see step 2b.
-- **Order:** step 2a (the settings switch, neighbours tagged in the build, a full rebuild, the script and its CSS); then region shading; then instrumentation.
-- **Idea (2026-11-23): two sidebar maps** for a language with more than one territory: an origin map (where it's traditionally spoken) and a range map (everywhere it's spoken), as Wikipedia's language infoboxes do. The range map needs 6.8's "also spoken in" data; until then the two maps would differ only through the February `territories` copy.
-
-##### Step 1b: territory and sub-region pages
-
-Approved 2026-11-23 (spec: territories in the sidebar, sub-regions beside it, continents held). Built on `feature/cc/maps-place-pages`; see [maps.md](docs/maps.md#territory-and-region-pages). Follow-ups:
-
-- [ ] Eastern Europe: Russia fills the frame and the SVG is 20.1 KB gzipped, just over budget. Accepted for now.
-- [ ] Andorra's (33.4 KB) and South Ossetia's (30.8 KB) hillshades are over the 30 KB image budget, like Tajikistan's.
-- [x] Continent maps: spec below, approved and built 2026-11-24 ([maps.md](docs/maps.md#territory-and-region-pages)). Europe's SVG is over budget.
-- [x] Territory framed in its region with the territory highlighted: tried 2026-11-23; works for mid-sized countries (Ghana, Brazil), loses small islands to a ring (Guam). Decided 2026-11-26: no change, territory pages keep their own framing.
-- [ ] Build tests: framing, globe and ring triggers, and a check in `doctor` for maps whose claimed areas sit far from their places (would have caught the Lawa Headwaters bug).
-- [ ] Guam, French Polynesia and Martinique list no languages: their languages' origin is the nation (6.8 phase C).
-- [x] **Australia & New Zealand moves under Oceania** (decided 2026-11-24; UN M49). Done on local, staging and production (2026-11-25; `doctor` clean on both). Sync to Staging undid it on staging once, because production didn't have it yet. The command used: `wp term update region $(wp term get region australia-new-zealand --by=slug --field=term_id) --parent=$(wp term get region oceania --by=slug --field=term_id)`. The taxonomy is edited in WordPress, not synced. URLs don't change. Its sub-region map (`set-c2f998001d7e`) is already built; until the edit, `doctor` lists it as left over.
-
-##### Step 1c: continent maps (approved and built 2026-11-24)
-
-Maps for the five continent pages.
-
-**Glossary.** *Continent:* a top-level `region` term. *Sub-region:* its child term. *Small territory:* under the ring threshold in the frame (largest island under 150 square units). *Island sub-region:* its land covers under 15% of the area its territories span (measured 2026-11-24: island groups 0–11%, all others 21% or more).
-
-**Entities**
-
-| Thing | Stored | Source |
+| Idea | What it is | Status |
 |---|---|---|
-| Continent frame (centre, radius in degrees) | a table in `place-maps.php`, keyed on the term slug | editorial |
-| Group: territory → sub-region | `sets.json`, rebuilt on every export | `region` taxonomy |
-| Halo sub-regions | worked out by the build (`render.mjs`) | the island rule, on the drawn areas |
+| Region shading | Shade each territory on a sub-region map by how many languages it has (a class PHP adds at render, no rebuild; count raw IDs, India lists 403) | Unsure it is wanted |
+| A world map | One more prebuilt map for the homepage or region index; compare a Waterman butterfly with Equal Earth | Backlogged |
+| Two sidebar maps | For a language in more than one territory: an origin map and a range map, as Wikipedia's infoboxes do; the range map needs 6.8's "also spoken in" | Pinned |
+| Pan, zoom, language markers | MapLibre with self-hosted PMTiles; only if these become goals | Not planned |
 
-**Rules**
-- A continent map draws every published territory in its sub-regions, all active.
-- One strong outline per sub-region; country borders inside it are hidden. **No tints**: sub-regions differ by outline only.
-- No rings. Every small territory shows as a dot. An island sub-region also gets one **halo**: a narrow field grown from its islands and joined along a minimum spanning tree, under the land, with a thin edge.
-- The frame is set per continent (centre, radius, roll, crop, include), tuned by eye so margins are even; Europe's is fitted, so Russia is drawn whole, and includes the Canary Islands (2026-11-24). The set key stays the hash of the record IDs; frame, groups and halos travel as set options, like `globe`.
-
-**Example cases**
-
-| Continent | Expected |
-|---|---|
-| Americas | four outlines; the Caribbean is one halo (seen in round 3) |
-| Oceania | Micronesia, Melanesia and Polynesia are one halo each; Polynesia touches Melanesia near Fiji (round 3) |
-| Africa | six outlines, no halo; Comoros, Mauritius and Seychelles as dots |
-| Europe | four outlines; Russia whole, so the frame reaches the Pacific |
-| Asia | five outlines, no halo; the Maldives and Singapore as dots |
-| Australia & New Zealand | a sub-region of Oceania (moved 2026-11-24): outlined in Oceania's map, no halo |
-
-**Display.** In the sidebar under the title, as on sub-region pages. Outlines, halos and dots in brand deep blue on parchment. Region borders only (2026-11-24): no country borders inside the continent or round it.
-
-**Decisions (2026-11-24)**
-- Small territories outside island sub-regions get dots too.
-- Sidebar, like sub-region maps.
-- One style, Light full (2026-11-24); the dark styles' palettes were dropped with them.
-- Australia & New Zealand is a sub-region of Oceania.
-
-**Out of scope:** tints, the world view, interactivity (step 2).
-
-##### Step 2a: hover labels and clicks (approved 2026-11-23)
-
-Prototype on branch `claude/maps-interactivity-01b803`, from before option B.
-
-**Glossary.** *Place:* a territory or subdivision a map highlights (`data-place` = its record ID). *Neighbour:* any other country in the frame. *Contested area:* a Natural Earth disputed area (`data-area`). *Link table:* per figure, record ID → label and URL (`data-wt-map` JSON), built at render.
-
-**Rules**
-- Places and neighbours resolve by record ID, never by title. Neighbours get `data-place` in the build (`render.mjs`, on land shapes), so map units such as France (`units:FXX`) resolve too. That needs a full rebuild.
-- A territory links to its page. A subdivision links to its nation's page and is labelled "Part of" the nation. A place with no published page gets a label and no link.
-- A contested area shows its Natural Earth name and "Contested area", and never links.
-- The SVG stays `role="img"` with no tab stops. The place links next to the map are the keyboard and screen reader path; focusing one outlines its place.
-- Mouse: hover labels, click opens. Touch: the first tap labels with an "Open" link, a second tap opens.
-- On/off in Settings → Maps, like the sidebar map.
-
-**Example cases**
-
-| Language | Shape | Label | Click |
-|---|---|---|---|
-| Tahitian | French Polynesia (rings) | French Polynesia | its territory page |
-| Hawaiian | Hawaii (subdivision) | Hawaii · Part of the United States | United States page |
-| French | six places | each name | each page |
-| Ukrainian | Crimea | Crimea · Contested area | none |
-| Ukrainian | Poland (neighbour) | Poland | Poland page |
-| Spanish | France (neighbour, unit FXX) | France | France page |
-
-**Display.** An outline above all layers: brand blue on a parchment casing. Fills don't change. A black label chip. No other affordance than the pointer cursor. The CSS is its own partial, `wt-maps-interactive.styl`.
-
-**Costs (prototype, local data).** Places: no extra queries, 0.14–0.30 KB gzipped per map. Neighbours resolved in PHP measured +1 to +5 queries and up to 2.5 KB (French); tagging them in the build removes the queries. Script 2.7 KB gzipped, deferred.
-
-**Out of scope.** Zoom and pan, labels drawn on the map, links to languages, subdivision pages.
-
-| Date | Decision | Why |
-|---|---|---|
-| 2026-11-23 | Links resolve at render through one JSON table per figure; the SVGs stay shared | No per-language SVGs, no rebuild for links |
-| 2026-11-23 | Neighbours clickable, tagged in the build | Discovery by place; covers map units |
-| 2026-11-23 | Contested areas use Natural Earth names and never link | Neutral borders |
-| 2026-11-23 | No extra affordance; on/off in Settings → Maps | Quiet by default; can be turned off without a deploy |
-| 2026-11-23 | Keyboard and screen readers use the links next to the map | No duplicate tab stops |
-| 2026-11-24 | One map style, Light full; the other three, the fog and their files are retired | Organizational buy-in for Light full |
-| 2026-11-24 | Continent maps label and open regions, inside and outside the continent, and draw region borders only | A continent page is about its regions, not its countries |
-| 2026-11-24 | Step 2 builds on prebuilt maps, not MapLibre | Reuses step 1's maps and look; about 3 KB of script instead of a map library and hosted tiles |
-| 2026-11-25 | On hover, inactive claimed areas hatch in blue; red stays for the page's places | Red on every hover was too loud (India's claims on Taiwan's map); one meaning per colour |
-| 2026-11-25 | Hover outline: solid round the undisputed part, dashed round claimed areas | Shows every claim, Ukraine's included, without drawing any claim as a settled border |
-| 2026-11-25 | Production ships with map interaction off (Settings → Maps, also off on staging) | Hover outlines show contested areas by control until the claims table lands |
-| 2026-11-26 | Map interaction switched on everywhere (Settings → Maps), once the claims work reached production | Territories are drawn as their undisputed part, so hover outlines no longer take sides; claims on hover follows as an addition |
-| 2026-11-26 | Claims on hover: blue areas sit on plain land, not relief | Relief stays a sign of the page's own places |
-| 2026-11-26 | Small contested areas get no special treatment on hover | The dashed line marks them; a second look isn't worth maintaining |
-| 2026-11-26 | `data-claimants` carries every claimant; active is the `hatch-claimed` class | The script needs neighbours' claims; one meaning for "claimant" across the table and the SVG |
-| 2026-11-26 | Territory pages keep their own framing; no region-framed variant | The current maps work; region framing loses small islands to a ring |
-
-##### Step 2b: map analytics
-
-*Draft for approval (2026-11-26). The last piece of 3.2; once it ships, 3.2 closes and the remaining ideas move to a new epic.*
-
-**Decision needed:** approve the two events and their parameters below; open questions 1–2 have recommendations.
-
-**Glossary.** *Show:* a place's label stays up on the map (hover, tap, or focus on its link next to the map). *Open:* the map sends the visitor to a page (click, or a second tap). *Kind:* what was shown: the page's own `place`, a `neighbour`, a `contested` area, or a `region` (continent maps).
-
-**Rules**
-- The map script pushes two events to `window.dataLayer`, as the download gateway does; GTM forwards them to GA4. No gtag code.
-- `map_place_show` fires when a label has stayed up for 1 second, once per place per page view. A pointer sweeping across the map sends nothing.
-- `map_place_open` fires on every open from the map, just before the browser leaves (new-tab clicks included). Contested areas never open, so never send it.
-- Parameters, the same on both: `place_name` (the label's name), `place_id` (the record ID; empty for contested areas and regions), `place_kind`, `input` (`mouse`, `touch` or `list`).
-- Page type is not sent by the script: the GA4 tags add GTM's `content_type` variable, so a language page and a territory page report apart.
-- Nothing personal is sent; record IDs and place names only.
-
-**Example cases**
-
-| Page | Visitor does | Event | place_name | place_kind | input |
-|---|---|---|---|---|---|
-| Ukrainian | rests the pointer on Russia | `map_place_show` | Russia | neighbour | mouse |
-| Ukrainian | clicks Poland | `map_place_open` | Poland | neighbour | mouse |
-| Hawaiian | taps Hawaii, then taps again | show, then open (to the United States page) | Hawaii | place | touch |
-| Ukrainian | rests on Crimea | `map_place_show` (no `place_id`) | Crimea | contested | mouse |
-| Europe | clicks Western Europe | `map_place_open` | Western Europe | region | mouse |
-| French | tabs to the Monaco link next to the map | `map_place_show` | Monaco | place | list |
-| Ukrainian | sweeps across six countries in two seconds | nothing | | | |
-| Ukrainian | rests on Russia, leaves, comes back | one show only | | | |
-
-**Display.** None: nothing on the page changes.
-
-**Setup outside the code (GTM and GA4, by hand).** 4 data-layer variables, 2 custom-event triggers, 2 GA4 event tags (with `content_type`); register `place_name`, `place_kind` and `input` as custom dimensions. Check in GTM preview on staging before production.
-
-**Open questions**
-1. Two events, or one `map_interaction` with an `action` parameter (the earlier plan line)? *Recommend two:* matches the gateway's naming, and either can be marked a key event on its own.
-2. Is 1 second the right hold before a show counts? *Recommend 1 second;* change it later without touching GA4.
-
-**Out of scope.** Which claimed areas lit up, maps scrolled into view, clicks on the place links next to the map (ordinary links), GA4 reports and dashboards.
-
-##### Claims on hover (what is left of the claims spec)
-
-*Draft for approval (2026-11-26). The claims table and the contested-area display shipped to production on 2026-11-26 ([archive](docs/plan-archive.md), [maps.md](docs/maps.md)); interaction is on everywhere. This adds the hover part.*
-
-**Glossary.** *Claimant:* a place the claims table says claims an area (any place, on the map or not). *Active area:* one a place on the map claims or is (already red-hatched, or Taiwan's dashed `edge` on its own map). *Hovered place:* a place or neighbour under the pointer, or focused from the list next to the map.
-
-**Rules**
-- Hovering a place lights every contested area on the map whose claimants include it. Areas out of frame show nothing.
-- A lit area that is active keeps its red hatch. Any other is hatched in the hover blue over plain land. Red only ever marks the page's places.
-- The hover outline is one line: solid round the place's undisputed part, dashed round its lit areas, nothing along the borders between them or between two lit areas.
-- Hovering a contested area outlines that area only and lights nothing else. Its label stays "Crimea · Contested area". Labels never name claimants or who administers an area.
-- Touch: a tap does what hover does; a second tap opens the place's page (step 2a, unchanged).
-- Data: the build writes every claimant's record ID on each contested area as `data-claimants`, the claims table's meaning. Active areas are marked by the `hatch-claimed` class, which `Renderer` reads instead of the attribute. Ship the `Renderer` change first (it works on today's SVGs), then the full rebuild.
-
-**Example cases**
-
-| Map | Hover | Lights | Colour |
-|---|---|---|---|
-| Ukrainian | Russia | Crimea, Donetsk, Luhansk, Zaporizhzhia, Kherson | red (active) |
-| Ukrainian | Moldova | Transnistria | blue (thin: the dashed line carries it) |
-| Russian | Ukraine | the same five areas | red |
-| Russian | Georgia | Abkhazia, South Ossetia | blue |
-| Hebrew | Syria | Golan Heights | red |
-| Amis (Taiwan) | China | Taiwan itself | neither: relief stays, dashed line only |
-| China only | India | border areas / Kashmir, Junagadh | red / blue |
-| India + China | China, then India | each one's border areas | red |
-| Any | Crimea | nothing else | label "Crimea · Contested area" |
-
-**Display.** The dashed line is the hover blue on the parchment casing, round red and blue areas alike. The blue hatch is the red one's pattern in `$blue()`, on `--land`. Small areas get no special case.
-
-**Open questions.** None.
-
-**Out of scope.** Naming claims in labels or the list under the map, claims shown on continent (grouped) maps, a legend for the blue.
-
-##### Step 1 follow-ups
+**Open follow-ups** (small, carried over from 3.2)
 
 - [ ] Kashmir naming: Natural Earth's B08 is labelled Gilgit-Baltistan but takes in Azad Kashmir too. Decide the label (claims table `name`).
-- [ ] Credits on the site's credits page (there is none yet): Natural Earth, the Terrain Tiles sources, and the claims note: sources (Natural Earth, our claims table), the claim rule, and how to report an error.
+- [ ] Credits on a site credits page (there is none yet): Natural Earth, the Terrain Tiles sources, and the claims note (sources, the claim rule, how to report an error).
 - [ ] Review tooling: a territory-request issue template, and the contested-areas diff the build writes for each PR.
 - [ ] Put the yearly claims review on Frederico's calendar.
-- [ ] Two maps over budget: Tajikistan's hillshade (32.9 KB) and French's six-place set (20.9 KB gzipped SVG).
+- [ ] Build tests: framing, globe and ring triggers, and a `doctor` check for maps whose claimed areas sit far from their places (would have caught the Lawa Headwaters bug).
 - [ ] Run the `decorate()` test in CI; it skips there because WordPress core isn't in the repository.
+- [ ] Over budget, accepted for now: SVGs for Eastern Europe (20.1 KB gzipped), Russian's set (20.0), French's six-place set (20.9), the Asia (20.6) and Europe continent maps; hillshades for Tajikistan (32.9 KB), Andorra (33.4) and South Ossetia (30.8).
 - [ ] The deploy's delete pass stops at 100 files, so a rebuild that drops more than about 25 maps fails it. Handle before the subdivision rebuild (6.8, Maps step).
 - [ ] Remove the origins fallback (6.8 Steps).
+- [ ] Guam, French Polynesia and Martinique list no languages: their languages' origin is the nation (6.8 phase C).
 
 #### 3.3 Enhanced search
 
-*Now #10. Spec approved 2026-11-24; a clickable mockup is the design reference. Next: step 1.*
+*Step 1 is Now #6; step 2 is Now #8, after the frame card (9, steps 0–3). Spec approved 2026-11-24; a clickable mockup is the design reference.*
 
 **Decision needed:** the gap CTA (open question 1), before step 3.
 
@@ -713,7 +660,7 @@ Prototype on branch `claude/maps-interactivity-01b803`, from before option B.
 2. Should an exact ISO or glottocode jump straight to the language page? Recommend no: the answer card is one click, adds context, and keeps the search measurable.
 3. Include writing systems as a kind? Recommend later; few people search by script.
 4. Subdivisions (Hawaii, Guam's languages) aren't public yet (6.8). Until then, a subdivision name matches nothing of its own.
-5. Queue: this is Now #10, and the 2026-11-23 audit says the order isn't being followed. Keep it there, or move it up?
+5. *Settled 2026-11-28:* step 1 moves up to Now #6; step 2 waits for the frame card.
 
 ##### Out of scope
 
@@ -723,6 +670,7 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 
 - 2026-11-24: Draft. One index and resolver for the typeahead and the results page; the gap is the fundraising surface.
 - 2026-11-24: Spec approved. Open questions stay open; 1 must be settled before step 3.
+- 2026-11-28: Re-queued. Step 1 (data) moves up to Now #6, since it needs no design; step 2 follows the frame card (9).
 - 2026-11-26: Added `Russian` as an example case. Today's `?s=russian` doesn't show Russian on page 1: `searchfilter()` also matches every language originating in the Russian Federation and sorts by date. Fixed by step 1's resolver, not by patching `searchfilter()` (#379).
 
 ### 4. Email capture & engagement
@@ -826,6 +774,164 @@ An ACF Clone field collapses them: a location-less "Global: Banner" group that c
 #### 5.6 People modelling
 
 *Later.* `leadership_title` holds the role at Wikitongues for staff and board, but the outside affiliation for advisors, and there's only one per person. Someone who is both an advisor and a former board member therefore shows the same text in both places. Split role from affiliation.
+
+#### 5.7 Video provenance: the archival record
+
+*Draft 2026-11-30. Top of Next once approved. Data only: the display belongs to 9 step 5 and 9.2.*
+
+**Decision needed:** open question 1 doesn't wait for the rest. Then question 9 (the policy first?) and 7–8, then questions 2–5 and the field list.
+
+**The idea.** Airtable already describes each oral history in Dublin Core terms: Creator, Coverage, Rights, Type, Identifier, Publisher. WordPress receives a title, a free-text licence and some links. Publish a short, accurate archival record for every Public video: who speaks, where and when it was recorded, the terms, who published it, and how to cite it. This is the data behind 9's provenance rule (rule 6), and the first step toward academic use. It is **not** all of the 189 Airtable fields. Most of them are workflow, personal or file data, and trust comes from accuracy, not from volume. Academic access and dataset licensing are separate decisions for the organization (Blocked on a decision).
+
+##### Glossary
+
+| Term | Means |
+|---|---|
+| **Archival record** | The public fields in the table below, one set per video. Not "metadata": in WordPress, `metadata` is already the width/height group |
+| **Speaker** | Airtable `Creator [Speakers]`. Dublin Core says Creator; the site says speaker |
+| **Recorded in** | `Coverage [Video Nation]` and `[Video Territory]`: where the recording was made. Never the language's origin (6.8) |
+| **Recorded on** | `Date Created`. It is not `Date Received`, and not the date inside the Identifier (question 2) |
+| **Terms** | The video's record in the Airtable Rights table (9 records: CC0, CC BY-SA 4.0, CC BY-NC 4.0, Protected Copyright…). The site calls these "terms" so they don't collide with the Language Rights report (2.2) or `rights_region` |
+| **Publisher** | Who released the recording: Wikitongues or a partner, such as First Languages Australia |
+| **Identifier** | `Bisola_20210217_yor`: the record's stable ID, and the edge code in 9 |
+| **Citation** | One line built from the record: speaker, identifier, language, publisher, year, URL |
+| **Archival policy** | The public page that says how the archive works: what it holds, consent and terms, description, preservation, removal, data use and citation. One page, versioned |
+
+##### Fields
+
+The record publishes these fields and nothing else. Fill rates are for the 1,597 Public records in the Archive sandbox (data to 2026-11-17); confirm them against production before building.
+
+| Field | Airtable | Public records filled | v1? |
+|---|---|---|---|
+| Identifier | `Identifier` | 1,597 | Yes (already the post title) |
+| Speaker | `Creator [Speakers]` (record IDs) | 1,568 | Yes |
+| Recorded in: country | `Coverage [Video Nation]` (record IDs → territories) | 1,524 | Yes |
+| Recorded in: place | `Coverage [Video Territory]` (record IDs) | 371 | Yes, when present |
+| Recorded on | `Date Created` | 165 | Yes, when present (question 2) |
+| Duration | `Duration` | 1,586 | Yes |
+| Type | `Type` (`MovingImage` / `Sound`) | 1,597 | Yes (shared with 5.2) |
+| Terms | `Rights` (record ID → title, visitor description, licence URL) | 1,597 | Yes. Replaces `video_license` / `license_link` |
+| Publisher | `Publisher` (record IDs) | 1,597 | Yes |
+| Recorded by | `Creator [Videographer]`, `[Facilitator]` | 0 and 19 | No (question 3) |
+| Transcript | `Video transcript` | not measured | No (question 4) |
+
+##### Rules
+
+| # | Rule |
+|---|---|
+| 1 | **Allowlist, not denylist.** Only the fields above are public. A new Airtable field stays private until this spec adds it |
+| 2 | **Never public:** contact details, gender, locality, photos, submission-form answers, quality scores, intake notes, removal flags, automation fields, internal notes, file details (codec, bit rate…) |
+| 3 | **Only fields that belong to the video.** Language facts (ISO code, Glottocode, family, origin) are read through `featured_languages` when the page renders, never copied onto the video |
+| 4 | **A removal request wins.** A record carrying `Removal request` isn't published or exported until a person resolves the flag (question 1) |
+| 5 | **The terms decide what can be published.** `Restricted` (archive only) and `Pending` are never Public; when a record has those terms and is marked Public, the integrity check flags it and the archival record is withheld |
+| 6 | **Unknown stays unknown.** An empty field is left out, never guessed: no date taken from the Identifier, no place taken from the language |
+| 7 | **Linked records travel as arrays of record IDs** with labels, are stored by ID and written as absolute state (CLAUDE.md idempotency). No new Airtable lookup columns: resolve links in Make subscenarios ([airtable-sync.md](docs/airtable-sync.md)) |
+| 8 | **Old and new shapes both work.** `video_license` / `license_link` keep working until Make sends the terms record ID. Retire them only after that |
+| 9 | **Partners' terms are their own.** Publisher is shown on every record, and nothing here implies Wikitongues can license a partner's recording |
+
+##### Example cases
+
+| Case | Data | Record |
+|---|---|---|
+| Bisola_20210217_yor | Public; Protected Copyright; recorded in Armenia; no Date Created; no place | Speaker Bisola · Yoruba · Recorded in Armenia · 28 s · In copyright: you can watch it, not republish it · Wikitongues. No "recorded on" line. 9's "Dilijan" isn't in the record, so it doesn't show (rule 6) |
+| Ayooluwa_20210217_yor-pcm | Two languages; Protected Copyright | One record, both languages linked. Terms as for Bisola |
+| Paul_20160608_wgbc | Public; CC BY-NC 4.0 | Terms CC BY-NC 4.0. The terms record links to the **3.0 US** legal code, so the integrity check flags it before it ships. The swapped YouTube ID is 6.2's problem |
+| Gyani_20191227_kgg (Kusunda) | Processing | No archival record yet; the page shows "being prepared" (2.3) |
+| A Public record with Restricted terms (5 in the sandbox) | Archive-only licence, marked Public | Record withheld; flagged to staff (rule 5) |
+| A Public record with `Removal request` ticked (12 in the sandbox) | Flag ticked; still Public in Airtable and WordPress | Record withheld until a person resolves it (rule 4, question 1) |
+| A First Languages Australia recording (66 in the sandbox) | Partner publisher | Publisher: First Languages Australia; the citation names them |
+
+##### Display
+
+Pointer only. The provenance block and citation go to 9 step 5 (video frame) and 9.2 (video pages). The same fields feed a schema.org `VideoObject` (JSON-LD) on each video page. Instrument `citation_copy`.
+
+##### Content: the archival policy
+
+The archival record shows *what* is known about a recording. The policy explains *how* the archive works, so a speaker, a researcher or a partner can trust the record without asking. Academic trust rests on a stated method and on admitting its limits, not on how many fields a page shows. Today the site has no policy. There is an empty draft page, *Archival Methodology* (editorial template, last touched April 2025), an FAQ saying "All videos are accepted", and an `archive@` address. No written policy was found in Drive. The pieces exist in practice: the Rights table, release forms, partner deeds of gift, the Library of Congress workflow and Wikimedia Commons uploads.
+
+**Sections.** Each one describes what the archive does today, from the source listed.
+
+| # | Section | Says | Source |
+|---|---|---|---|
+| 1 | What the archive holds | Oral histories in any language, recorded by speakers, relatives, communities and partners. What's accepted and what isn't | Submission FAQ, 2.4 guide |
+| 2 | Consent and terms | The speaker chooses the terms. The nine terms in plain words, with the standard behind each (Creative Commons, rightsstatements.org). What "Archive only" means | Rights table, release forms |
+| 3 | How a recording is described | The archival record's fields, the Identifier pattern (`Name_YYYYMMDD_iso`), ISO 639-3 and Glottocode, and Dublin Core underneath | 5.7 fields |
+| 4 | Where copies are kept | The public copies (YouTube, Wikimedia Commons, 752 records) and the deposits (Library of Congress: 1,224 records marked "Archived"), and what each copy is for | `LOC Status`, `Coverage [Wikimedia Commons]` |
+| 5 | Partners | Recordings published by partners keep the partners' terms; how a partner deposits recordings | `Publisher`, deeds of gift |
+| 6 | Removal and corrections | How a speaker withdraws or corrects a recording, who decides, how long it takes, and what happens to copies elsewhere (YouTube, Commons, deposits) | Step 0's process, once settled |
+| 7 | Data use, including AI | Recordings aren't sold or licensed as a dataset. Use follows each recording's terms. The board's position replaces this line when it's taken | Question 6; Native Language AI data FAQ |
+| 8 | How to cite | The citation format, with a worked example, and the contact for research questions | 5.7 citation |
+| 9 | What we don't know yet | The record's honest gaps: recording dates are known for few recordings, and "recorded by" isn't tracked. What's being done about them | Fill rates above |
+
+**Content rules.**
+
+| # | Rule |
+|---|---|
+| C1 | **Only what's true today.** Each sentence describes current practice. Plans go in a dated "What's changing" line, or stay out |
+| C2 | **Plain first, standard second.** A sentence a speaker understands, then the standard a researcher looks for (CC BY-NC 4.0, InC 1.0, Dublin Core) |
+| C3 | **Numbers carry a date.** "1,224 recordings deposited with the Library of Congress, as of …". Never round up, and never "thousands" |
+| C4 | **Versioned.** The page shows a version and adoption date, and a short change log at the foot. Citations refer to a version |
+| C5 | **The brand word list applies** (9 rule 8). Say "the archive holds", not "collects"; say "recordings", not "specimens"; no "vanishing" |
+| C6 | **The removal section matches the real process.** It isn't published until step 0 has settled that process |
+| C7 | **The organization owns the words**, and the site owns where they appear. Whoever signs off the consent wording in 2.4 (question 2) signs off sections 2 and 6 |
+
+**Example cases.**
+
+| Visitor | Arrives from | Finds |
+|---|---|---|
+| A viewer of Bisola_20210217_yor | The terms line "In copyright" on the record | Section 2: watching is fine; republishing needs permission, and how to ask |
+| A speaker who wants a recording taken down | Footer, or a search for "remove my video" | Section 6: how to ask, who decides, how long it takes, what happens to copies |
+| A linguist citing a Yoruba recording | The record's "Cite" link | Section 8: the format, the record's Identifier, the policy version |
+| First Languages Australia | Partner outreach | Section 5: their terms stay theirs; how deposits work |
+| A company asking to license recordings for AI training | `archive@` or the page | Section 7: not licensed as a dataset; each recording's own terms apply |
+
+**Placement.** The page lives at `/archive/policy/`, under the Language Archive page, reusing the draft *Archival Methodology* page on the editorial template and inside the prose module ([content-styles.md](docs/content-styles.md)). No new layout. It's linked from:
+- every archival record (the terms and citation lines)
+- the archive home
+- the footer
+- `/contribute/record`'s consent section (2.4)
+- the submission FAQ
+
+Add a GTM `content_type` row for it (2.1).
+
+##### Steps
+
+| # | Where | Done when |
+|---|---|---|
+| P1 | Staff, Google Doc | Sections 1–5 and 7–9 drafted from the sources, and signed off (C7). Can start now; no code |
+| P2 | WordPress admin | The page is published at `/archive/policy/` as version 1.0, with archive-home, footer and FAQ links and the GTM row. Section 6 follows step 0 |
+| 0 | Airtable, by staff | Every `Removal request` and every Restricted- or Pending-but-Public record is resolved in production (question 1) |
+| 1 | Airtable sandbox, then production | The 9 terms records have visitor-facing wording and correct licence URLs; `Date Created` has a written definition |
+| 2 | WordPress | Fields, field map and tests; the sync accepts both shapes (rule 8). No visible change |
+| 3 | Make | The Videos scenario sends the fields as record-ID arrays |
+| 4 | WordPress | A backfill keyed on record ID, dry-run by default, run local → staging → production after a production refresh. Not a bulk touch in Airtable, which drops records ([airtable-sync.md](docs/airtable-sync.md)) |
+| 5 | WordPress | 6.2 checks terms on every Public video, licence URL against licence title, Restricted or Pending marked Public, and removal flags |
+
+P1–P2 don't depend on steps 1–5 and can ship first. The record's links to the policy come with 9.2.
+
+##### Open questions
+
+1. **Removal requests (urgent).** In the sandbox, 12 Public records have `Removal request` ticked, and all 12 are Public on the local site. What does the flag mean, and who resolves it? Recommendation: check production this week, outside this spec's place in the queue. The video IDs go to the private ops notes, not this file.
+2. **Which date is the recording date?** `Date Created` is empty on 90% of Public records. Where it's filled, it differs from the Identifier's date on 168 of 175. Recommendation: show "recorded on" only from `Date Created`, and write down what the Identifier's date means.
+3. **Recorded by.** Videographer is empty on every record and Facilitator is filled on 19. Recommendation: leave it out of v1, and decide with 5.4 (creators).
+4. **Transcripts.** Valuable for research, but their consent and quality are unknown. Recommendation: not in v1.
+5. **Who writes the terms wording?** The Rights descriptions are written to the contributor ("Your video may be used…"). Visitors need their own wording.
+6. **Academic access and licensing** (blocked, for the board). Of the Public records, 58% carry terms that don't allow commercial licensing by Wikitongues: BY-NC 519, Protected 399, and 8 that are Restricted, Pending or Undetermined. 112 were published by partners. Consent covered publication, not a dataset. Recommendation: no licensing until the board takes a position on community data rights (CARE principles) and the consent forms are reviewed. Exports, an OAI-PMH feed and deposit with an archive come in a later spec.
+7. **Who writes and owns the policy?** No written policy was found. Recommendation: the archive lead drafts it from the sources in the Content table, and the executive director signs it off. Does a written policy or release-form history exist offline?
+8. **Is "Archived" a Library of Congress deposit?** `LOC Status` reads "Archived" on 1,224 records, and "Processing Error", "Invalid Video" or "Invalid Thumbnail" on 306. Confirm what each value means before section 4 states a number. The Restricted terms also mention "partner archival institutions": which ones?
+9. **Does the policy go first?** Recommendation: yes. P1–P2 need no code, they give academics and partners something to read now, and writing section 6 forces step 0's decisions.
+
+##### Out of scope
+
+A terms-of-use or privacy policy for the website itself; translations of the policy; file details and quality scores; transcripts and translations; dataset export, API, OAI-PMH or DOIs; licensing; creator profiles (5.4); display design (9.2); new Airtable fields.
+
+##### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-30 | Publish a short allowlist of provenance fields, not all of Airtable | Most of the 189 fields are workflow, personal or file data. Academic trust comes from accurate provenance and a stated policy |
+| 2026-11-30 | Dataset licensing is a board decision, not website work | Most Public records' terms don't allow it, partners own their terms, and consent covered publication |
+| 2026-11-30 | Add a versioned archival policy page at `/archive/policy/`, which can ship before the record | Academic trust comes from a stated method and admitted limits; the record links to it for terms, removal and citation |
 
 ### 6. Data quality & Airtable
 
@@ -1075,7 +1181,7 @@ Set baselines for the language, territory, region and search pages, and monitor 
 
 #### 7.10 Secret scanning: act on alerts, close the gaps
 
-*Now, #1.* Detection already exists. Since February 2026 ([#459](https://github.com/wikitongues/wikitongues.org/pull/459)), this repo has had GitHub secret scanning and push protection, plus a TruffleHog check on every PR to `main`. That check scans only the PR's diff and reports only secrets it can verify are live (`--only-verified`). The typeahead token was flagged the day scanning was turned on, and the alert sat unread until Airtable revoked the token nine months later. What's missing is someone acting on alerts, and coverage for the private repo.
+*Now, #4.* Detection already exists. Since February 2026 ([#459](https://github.com/wikitongues/wikitongues.org/pull/459)), this repo has had GitHub secret scanning and push protection, plus a TruffleHog check on every PR to `main`. That check scans only the PR's diff and reports only secrets it can verify are live (`--only-verified`). The typeahead token was flagged the day scanning was turned on, and the alert sat unread until Airtable revoked the token nine months later. What's missing is someone acting on alerts, and coverage for the private repo.
 
 **Entities**
 
@@ -1111,7 +1217,7 @@ Set baselines for the language, territory, region and search pages, and monitor 
 
 #### 7.11 Browser credential scan
 
-*Now, #2.* Check what visitors actually download, which a repo scan can miss.
+*Now, #5.* Check what visitors actually download, which a repo scan can miss.
 
 **Rules**
 
@@ -1170,10 +1276,11 @@ What membership means for Wikitongues (its scope, benefits, feel and impact) is 
 
 - **Language passport:** a member's view of their own engagement: languages explored, territories visited, videos watched, downloads.
 - **Gamification:** stamps for core actions, and an onboarding flow. Write a separate spec first.
+- **Community and learning platform** (raised 2026-11-24): BuddyBoss and LearnDash licences, planned as Black Friday purchases, for the organization's next big project. Accounts, profiles and courses are membership-shaped, so the platform needs this section's decision, or a spec that says why it doesn't, before any build.
 
 ### 9. Design system & brand
 
-*Draft 2026-11-28. Not queued; nothing gets built until the spec is approved.*
+*Draft 2026-11-28. Steps 0–3 are queued (Now #7) once this spec is approved; nothing gets built before that.*
 
 **Decision needed:** approve the glossary, the rules and the order of steps, then open questions 1 and 2. Display waits for the territory board review.
 
@@ -1235,14 +1342,14 @@ Not settled. The territory board tries seven treatments on these records: contac
 | 2 | **Tokens:** reconcile Stylus with `tokens.json` (the drift table from the analysis) | No visual change; lint clean |
 | 3 | **Frame card**, all three states plus the skeleton, as one PHP template and one Stylus partial; first used by `gallery-languages.php` | Example cases render on staging |
 | 4 | **Collection:** gallery grammar with skeleton pagination | The gallery case holds still |
-| 5 | **Video frame:** edge code and provenance, for 9.2 | Bisola and Ayooluwa render as written |
+| 5 | **Video frame:** edge code and provenance (data from 5.7), for 9.2 | Bisola and Ayooluwa render as written |
 
 Pages follow in their own specs, in this order: search (3.3), language and territory (2.3), then video pages (9.2, to be written).
 
 ##### Open questions
 
 1. **Skeletons vs 2.3 rule 2** ("a section with no data doesn't render"). Proposal: both hold. A frame keeps its shape (rule 3); a whole section with nothing to show still doesn't render. Confirm.
-2. **Queue position.** The search answer card and the 2.3 hero are the frame card (2.3 rule 8). Proposal: steps 0–3 go into the queue just before 3.3 step 2. The 2026-11-23 audit already says the queue isn't being followed, so this needs an explicit re-order rather than a silent one.
+2. *Settled 2026-11-28:* steps 0–3 are Now #7, just before 3.3 step 2.
 3. **Video pages:** a new spec, 9.2, written after step 5? 2.3 lists them out of scope.
 4. **Graphik International** for endonyms in non-Latin scripts: load it in step 2, or wait until 2.3 shows endonyms?
 5. **Marks in production:** a small set of drawn SVG marks, or a handwriting font? Recommendation: drawn SVG marks. A font makes every note look the same and reads as a gimmick.
@@ -1259,6 +1366,7 @@ A whole-archive restyle; logo and identity rework; print, social and email templ
 | 2026-11-27 | Video pages are in scope; the whole archive isn't, all at once | Focus. The surface ledger (step 1) keeps everything else in view |
 | 2026-11-27 | Direction: film and the editor's pen, science as method, exchange and passed-down knowledge. Not expedition | Expedition imagery is colonial by default; exchange keeps the curiosity without the taking |
 | 2026-11-28 | Skeleton states everywhere: show more, explain less | Rule 3 |
+| 2026-11-28 | Steps 0–3 queued just before search step 2 | The search answer card and the 2.3 hero are the frame card |
 
 ---
 
@@ -1268,8 +1376,8 @@ Open issues, and where each is tracked (2026-09-13):
 
 | Issue | Tracked in |
 |---|---|
-| [#379](https://github.com/wikitongues/wikitongues.org/issues/379) Searching "russian" finds nothing | 3.3 (Now #8) |
-| [#58](https://github.com/wikitongues/wikitongues.org/issues/58) Video thumbnails missing in search | 3.3 (Now #8) |
+| [#379](https://github.com/wikitongues/wikitongues.org/issues/379) Searching "russian" finds nothing | 3.3 step 1 (Now #6) |
+| [#58](https://github.com/wikitongues/wikitongues.org/issues/58) Video thumbnails missing in search | 3.3 step 2 (Now #8) |
 | [#378](https://github.com/wikitongues/wikitongues.org/issues/378) Gallery: dynamic querying | 3.3, designed with the results page |
 | [#377](https://github.com/wikitongues/wikitongues.org/issues/377) Gallery: post-type fallback | [gallery.md → Known gaps](docs/gallery.md#known-gaps) |
 | [#61](https://github.com/wikitongues/wikitongues.org/issues/61) "Processing" video page undesigned | 5.2 |
@@ -1307,8 +1415,8 @@ Unprioritized. An idea moves into a workstream when data or capacity says so. Co
   - links between fellows and their languages
 - **Video pages:**
   - transcripts and translations
-  - video authors
-  - licensing and ethics notes
+  - video authors and licensing notes: now in 5.7
+  - ethics notes
   - metadata toggles for multi-language videos and on mobile
   - embeds for videos that aren't on YouTube
 - **Site-wide:**
