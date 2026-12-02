@@ -217,12 +217,13 @@ function wt_site_banner_message_parts( string $message ): array {
 
 /**
  * The inline script that hides a dismissed banner before the page paints:
- * if this banner's ID is in localStorage, <html> gets wt-site-banner-dismissed.
+ * if this banner's ID is in sessionStorage (dismissed earlier in this visit),
+ * <html> gets wt-site-banner-dismissed.
  *
  * @param string $banner_id The banner shown on this page.
  */
 function wt_site_banner_dismiss_check( string $banner_id ): string {
-	return '(function(){try{var l=JSON.parse(localStorage.getItem("wt_site_banner_dismissed")||"[]");'
+	return '(function(){try{var l=JSON.parse(sessionStorage.getItem("wt_site_banner_dismissed")||"[]");'
 		. 'if(Array.isArray(l)&&l.indexOf(' . wp_json_encode( $banner_id ) . ')!==-1){document.documentElement.classList.add("wt-site-banner-dismissed");}}catch(e){}})();';
 }
 
