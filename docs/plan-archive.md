@@ -10,6 +10,7 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 
 | Initiative | Shipped | PRs | Described in |
 |---|---|---|---|
+| Site banner templates: a long `appeal` beside the one-line strip; dismissal lasts one visit (plan 1.5) | 2026-12-02 | [#808], [#810]–[#812] | [site-banner.md](site-banner.md) |
 | Maps, step 2: territory, region and continent maps; hover labels and clicks; claims on hover; map analytics (plan 3.2 closed) | 2026-11-23 – 28 | [#741], [#742], [#746]–[#750], [#752], [#763], [#775], [#776], [#778]–[#780] | [maps.md](maps.md) |
 | Site banner: a scheduled strip above the header, set by editors | 2026-11-28 | [#782]–[#786], [#788]–[#792] | [site-banner.md](site-banner.md) |
 | Maps: contested areas from a reviewed claims table | 2026-11-25 – 26 | [#764]–[#767], [#769]–[#771] | [maps.md](maps.md), [maps-claims-guide.md](maps-claims-guide.md) |
@@ -39,6 +40,30 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 | Bedrock evaluated and declined | 2026-02-28 | — | This log |
 | Tests and static analysis (PHPCS, PHPUnit, PHPStan) | 2026-02-19 | [#428], [#432], [#435], [#438], [#441] | [testing-strategy.md](testing-strategy.md) |
 | CI and deployment pipeline | 2026-02-19 – 03-05 | [#423], [#425], [#503], [#511] | [deployment.md](deployment.md) |
+
+---
+
+## 2026-12-02 (Site banner templates)
+
+### A long `appeal` template beside the one-line strip (plan 1.5)
+**PRs:** [#808] (dismissal lasts one visit), [#810] (spec), [#811] (data: `template` and `body` fields), [#812] (display). Merged 2026-12-02; not yet deployed.
+
+- **Why.** A request for room for a long fundraising appeal, like Wikimedia's banners. The strip holds one line of about 100 characters.
+- **The model.** Still one record type. Each banner gets a `template`, `strip` (the default, so older rows need no migration) or `appeal`. An appeal adds a required `body` of plain paragraphs, with no length limit. Every rule is shared: scheduling, the pick, target-page hiding, dismissal and the three events. A stored appeal with no body never shows (fails closed).
+- **Display.** An appeal sits above the sticky masthead and scrolls away: the message as a headline, then the body, then the button and ×. On phones the body sits behind "Read more".
+- **Dismissal.** × now hides a banner for the visit (sessionStorage, per tab) instead of for good; a new visit shows it again. The old localStorage key is cleared on load.
+- **Left for later.** A `banner_template` parameter on the three events (needs a GTM variable and a GA4 dimension); not added.
+- **Deploy note.** Sync the ACF field group on each environment after deploying, before anyone sets a banner to Appeal.
+
+**Decisions**
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-02 | One record type with a `template` field, not a new type | Both templates share every rule and the scheduling |
+| 2026-12-02 | Plain paragraphs; on phones the body sits behind "Read more"; dismissal per visit for both templates | The button stays the one action; a long appeal would fill a phone screen; same rules for every banner |
+| 2026-12-02 | No length limit on an appeal's body | Editors manage length in the content; the phone view hides the body anyway |
+
+Described in [site-banner.md](site-banner.md).
 
 ---
 
@@ -1316,6 +1341,10 @@ Minor fix to SSH agent action version in deployment workflow.
 [#792]: https://github.com/wikitongues/wikitongues.org/pull/792
 [#793]: https://github.com/wikitongues/wikitongues.org/pull/793
 [#794]: https://github.com/wikitongues/wikitongues.org/pull/794
+[#808]: https://github.com/wikitongues/wikitongues.org/pull/808
+[#810]: https://github.com/wikitongues/wikitongues.org/pull/810
+[#811]: https://github.com/wikitongues/wikitongues.org/pull/811
+[#812]: https://github.com/wikitongues/wikitongues.org/pull/812
 [#741]: https://github.com/wikitongues/wikitongues.org/pull/741
 [#742]: https://github.com/wikitongues/wikitongues.org/pull/742
 [#746]: https://github.com/wikitongues/wikitongues.org/pull/746
