@@ -169,7 +169,7 @@ Donors are People: add a **Donor** term to `people-type`, so a board member who 
 | `template` (new) | `strip`, the default | `appeal` |
 | `banner_id`, `enabled`, `start`, `end`, `cta_*` | As today | Same fields, same checks |
 | `message` | The line, ≤100 characters | The headline, ≤100 characters |
-| `body` (new) | Hidden | Plain paragraphs (no links or formatting), ≤800 characters, required |
+| `body` (new) | Hidden | Plain paragraphs (no links or formatting), required; no length limit, editors keep it short |
 
 ##### Rules
 
@@ -224,7 +224,8 @@ Amount buttons or an embedded donation form, images, two banners at once, per-pa
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-02 | One record type with a `template` field, not a new type | Both templates share every rule and the scheduling |
-| 2026-12-02 | Spec approved, with the recommended answers: plain paragraphs, ≤800 characters; on phones the body sits behind "Read more"; every visit for both templates | The button stays the one action; a long appeal would fill a phone screen; same rules for every banner |
+| 2026-12-02 | Spec approved, with the recommended answers: plain paragraphs; on phones the body sits behind "Read more"; every visit for both templates | The button stays the one action; a long appeal would fill a phone screen; same rules for every banner |
+| 2026-12-02 | No length limit on an appeal's body | Editors manage length in the content; the phone view hides the body behind "Read more" anyway |
 
 ### 2. Pages & storytelling
 
