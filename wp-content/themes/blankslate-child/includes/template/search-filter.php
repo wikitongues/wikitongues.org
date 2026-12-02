@@ -1,103 +1,49 @@
 <?php
-// custom search filter
+/**
+ * Site search (`?s=`): the results page lists languages and videos in the
+ * order the search resolver gives (plan.md 3.3, step 1). The resolver lives
+ * in the typeahead plugin (WT_Search_Resolver); a territory or family match
+ * never pulls in its languages (#379).
+ *
+ * @package blankslate-child
+ */
+
 add_filter( 'pre_get_posts', 'searchfilter' );
+add_filter( 'posts_search', 'wt_search_skip_text_search', 10, 2 );
+
+/**
+ * Points the main search query at the resolver's results, in its order.
+ *
+ * @param WP_Query|object $query The query (an object with WP_Query's is_search, query_vars and set()).
+ * @return WP_Query|object
+ */
 function searchfilter( $query ) {
-	if ( $query->is_search && ! is_admin() ) {
-		$languages_search = get_query_var( 's' );
-		if ( empty( $query->query_vars['post_type'] ) && ! empty( $languages_search ) ) {
-			// only display results from these post types
-			$query->set( 'post_type', array( 'languages', 'videos' ) );
-			$query->set( 'order', 'ASC' );
-
-			// clear the default search query
-			$query->set( 's', '' );
-
-			$iso_code_regex   = '#^w?[a-z]{3}$#';  // Also accounts for 4-letter Wikitongues-assigned codes
-			$glottocode_regex = '#^[[:alnum:]]{4}\d{4}$#';
-			preg_match( $iso_code_regex, $languages_search, $iso_match );
-			preg_match( $glottocode_regex, $languages_search, $glottocode_match );
-
-			if ( $iso_match ) {
-				$query->set(
-					'meta_query',
-					array(
-						array(
-							'key'     => 'iso_code',
-							'value'   => $languages_search,
-							'compare' => '=',
-						),
-						array(
-							'key'     => 'standard_name',
-							'value'   => $languages_search,
-							'compare' => '=',
-						),
-						'relation' => 'OR',
-					)
-				);
-			} elseif ( $glottocode_match ) {
-				$query->set(
-					'meta_query',
-					array(
-						array(
-							'key'     => 'glottocode',
-							'value'   => $languages_search,
-							'compare' => '=',
-						),
-					)
-				);
-			} else {
-				// Nations of origin are territory IDs, so a country name
-				// matches through the territories whose titles contain it.
-				$query->set(
-					'meta_query',
-					array_merge(
-						array(
-							array(
-								'key'     => 'standard_name',
-								'value'   => $languages_search,
-								'compare' => 'LIKE',
-							),
-							array(
-								'key'     => 'alternate_names',
-								'value'   => $languages_search,
-								'compare' => 'LIKE',
-							),
-							array(
-								'key'     => 'video_title',
-								'value'   => $languages_search,
-								'compare' => 'LIKE',
-							),
-						),
-						wt_origin_meta_clauses( $languages_search ),
-						array( 'relation' => 'OR' )
-					)
-				);
-			}
-		}
-		// $query->set('post_type',array('languages','videos', 'lexicons', 'resources'));
-
-		// for languages post type, search by X fields
-
-			// post_title - identical
-			// iso_code - identical
-			// glottocode - identical
-			// standard_name - like
-			// alternate_names - like
-			// nations_of_origin - territories whose title is like the term
-			// linguistic_genealogy - identical
-			// anything else included in Scott's code from January
-
-		// for videos post type, search by Y fields
-
-			// video_title
-			// featured_languages
-			// consider for later version: new fields that pull standard_name and alternate_names from featured_languages
-
-		// for lexicons post type, search by Z fields
-
-			// post_title
-
-		// for resrouces post type search by Q fields
+	if ( ! $query->is_search || is_admin() || ! empty( $query->query_vars['post_type'] ) ) {
+		return $query;
 	}
+	$term = (string) get_query_var( 's' );
+	if ( '' === trim( $term ) || ! class_exists( 'WT_Search_Resolver' ) ) {
+		return $query;
+	}
+
+	$result = WT_Search_Resolver::resolve( WT_Search_Index::current_rows(), $term );
+	$ids    = WT_Search_Resolver::post_ids( $result, array( 'language', 'video' ) );
+
+	$query->set( 'post_type', array( 'languages', 'videos' ) );
+	$query->set( 'wt_resolved', true ); // The resolver chose the posts; see wt_search_skip_text_search().
+	$query->set( 'post__in', $ids ? $ids : array( 0 ) );
+	$query->set( 'orderby', 'post__in' );
 	return $query;
+}
+
+/**
+ * Drops WordPress's own text search from a query searchfilter() resolved, so
+ * `s` stays set for the page, its title and get_search_query().
+ *
+ * @param string          $search The search SQL.
+ * @param WP_Query|object $query  The query.
+ * @return string
+ */
+function wt_search_skip_text_search( $search, $query ) {
+	return method_exists( $query, 'get' ) && $query->get( 'wt_resolved' ) ? '' : $search;
 }

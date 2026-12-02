@@ -232,7 +232,18 @@ class WT_Typeahead_Index {
 	 * @return bool
 	 */
 	public static function write( $json ) {
-		$path = self::path();
+		return self::write_file( self::path(), $json );
+	}
+
+	/**
+	 * Writes a file atomically: temp file, then rename. Shared with the
+	 * site search index (WT_Search_Index).
+	 *
+	 * @param string $path Absolute path.
+	 * @param string $json Contents.
+	 * @return bool
+	 */
+	public static function write_file( $path, $json ) {
 		if ( ! wp_mkdir_p( dirname( $path ) ) ) {
 			return false;
 		}

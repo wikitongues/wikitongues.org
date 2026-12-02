@@ -458,7 +458,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 #### 3.3 Enhanced search
 
-*Now #9. Spec approved 2026-11-24; a clickable mockup is the design reference. Next: step 1.*
+*Now #9. Spec approved 2026-11-24; videos added 2026-11-30. A clickable mockup is the design reference. Step 1 in progress.*
 
 **Decision needed:** the gap CTA (open question 1), before step 3.
 
@@ -468,44 +468,51 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 | Term | Means |
 |---|---|
-| **Kind** | What an entity is: language, territory, region, family (`linguistic-genealogy` term), fellow |
+| **Kind** | What an entity is: language, territory, region, family (`linguistic-genealogy` term), fellow, video |
 | **Match** | An entity the query hits, with a strength (below) |
 | **Answer** | The single strongest match, shown first as a rich card |
 | **Recorded** | A language with at least one video in `speakers_recorded` (the typeahead's `resourced`) |
 | **Gap** | A language that isn't recorded |
+| **Speakers** | A language's videos, named by who speaks ("Jenni" from "Jenni speaking Finnish") |
 
 ##### Rules
 
 | # | Rule |
 |---|---|
-| 1 | One **search index** of every public entity of every kind, built from WordPress as absolute state (extends the typeahead index, shipped 2026-11-23; see [content-model.md](docs/content-model.md#search)). The results page and the typeahead read the same index and the same resolver. |
-| 2 | Match strength, strongest first: exact identifier (ISO 639-3, glottocode, slug) → exact name (`standard_name`, territory title, term name, fellow full name) → exact alternate name or autonym/endonym → name prefix → substring. |
-| 3 | Queries and names are compared folded: case, diacritics and apostrophe variants (`’ ' ʻ`) are ignored, so `Maori`, `Māori` and `maori` match alike. |
-| 4 | Ties break by kind (language → territory → family → region → fellow), then recorded before gap, then name. |
-| 5 | **The answer** is the strongest match, but only when it is exact (rule 2, first three levels). A prefix or substring match gets no answer card, only the grouped list. |
-| 6 | Every other exact match of a different kind shows as **"Also"** chips under the answer (`Georgia` the country, `Georgian` the language). |
-| 7 | Results group by kind with counts; videos show inside their language's group, not as a separate kind. |
+| 1 | One **search index** of every public entity of every kind, built from WordPress as absolute state, beside the typeahead's language index (shipped 2026-11-23; see [content-model.md](docs/content-model.md#search)). The results page reads it from step 1; the typeahead switches to it in step 4, so neither side has to change at the same moment. |
+| 2 | Match strength, strongest first: exact identifier (ISO 639-3, glottocode, slug; a video's slug, `jenni_20130303_fin`) → exact name (`standard_name`, territory title, term name, fellow full name, `video_title`) → exact alternate name or autonym/endonym → name prefix → **all words** (a query of two or more words, each found in the name) → substring. |
+| 3 | Queries and names are compared folded: case, diacritics and apostrophe variants (`’ ' ʻ`) are ignored, so `Maori`, `Māori` and `maori` match alike. A query shorter than 3 characters matches only from the start of a name. |
+| 4 | Ties break by kind (language → territory → family → region → fellow → video), then recorded before gap, then name. |
+| 5 | **The answer** is the strongest match, but only when it is exact (rule 2, first three levels) and no other entity of the same kind ties with it (two videos are both titled "Jennifer speaking English": no answer, both lead the list). A prefix or substring match gets no answer card, only the grouped list. One exception: an all-words match is the answer when it is a single video and nothing matches exactly (`jenni finnish`). |
+| 6 | Under the answer, **"Also"** chips: at most one per other kind, its strongest match, when that match is exact or its name starts with the query (`Georgia` the country → Georgian the language; `Russian` → Russian Federation). Videos are never chips: a language answer lists its speakers. |
+| 7 | Results group by kind with counts, videos last. A language never pulls in its videos or a territory its languages as matches (#379); a language answer shows its speakers instead. |
 | 8 | A search never dead-ends: zero matches shows the closest names (edit distance ≤ 2) and a way to tell us about a missing language. |
-| 9 | Private and non-public types (people, subdivisions, documents, resources) never match. |
+| 9 | Private and non-public types (people, subdivisions, documents, resources) never match, nor do videos whose `public_status` is Private. |
 | 10 | Context figures (counts, recorded share) are computed at render from stored fields; nothing new is stored on posts. |
 
 ##### Example cases
 
-| Query | Answer | Also / list | Why |
+| Query | Answer | Also, then the list's leading matches | Why |
 |---|---|---|---|
-| `haw` | Hawaiian (language) | — | Exact ISO |
+| `haw` | Hawaiian (language) | Hani (alternate name), Hawai’i Pidgin (prefix)…; "Hawraz speaking Central Kurdish" is listed, not a chip | Exact ISO |
 | `hawa1245` | Hawaiian | — | Exact glottocode |
-| `Maori` / `Māori` | Maori (`mri`) | New Zealand (territory) in the list | Folding, rule 3 |
-| `Georgia` | Georgia (territory) | Also: Georgian (`kat`) | Two kinds, rule 6 |
-| `French` | French (`fra`, 39 videos) | French Polynesia in the list (prefix) | Exact name beats prefix |
-| `Russian` | Russian (`rus`) | Russian Federation (territory, prefix), Russian Sign Language (prefix), then Belarusian, Prussian and Saami (Skolt), via its alternate name “Russian Lapp” (substring) | Exact name beats prefix; a territory match doesn't flood the list with its languages (#379) |
-| `Tahitian` | Tahitian (`tah`): **gap** | Polynesia, Austronesian | The gap card, rule 5 |
-| `Austronesian` | Austronesian (family, 1,262 languages) | — | Family answer |
-| `Polynesia` | Polynesia (region) | — | Region answer |
+| `Maori` / `Māori` | Maori (`mri`) | Rarotongan (alternate name), then 3 videos | Folding, rule 3 |
+| `Georgia` | Georgia (territory) | **Also:** Georgian. Then Georgian (`kat`), Judeo-Georgian, Old Georgian, then 2 videos | A near match of another kind is a chip (rule 6) |
+| `French` | French (`fra`, 39 videos) | **Also:** French Guiana, French Creole (family). The other French territories in the list | Exact name beats prefix; one chip per kind |
+| `Russian` | Russian (`rus`) | **Also:** Russian Federation. Then Russian Sign Language and Skolt Sámi, via its alternate name “Russian Lapp” (prefix), then Belarusan and Prussian (substring), then 21 videos naming Russian | Exact name beats prefix; a territory match doesn't flood the list with its languages (#379) |
+| `Tahitian` | Tahitian (`tah`): **gap** | — (Polynesia and Austronesian are "keep exploring" links, not matches) | The gap card, rule 5 |
+| `Austronesian` | Austronesian (family, 1,262 languages) | Mor in the list (prefix of an alternate name), not a chip | Family answer |
+| `Polynesia` | Polynesia (region) | French Polynesia (substring) | Region answer |
+| `Finnish` | Finnish (`fin`), with its speakers: Jenni, Päivi, Max, Eveliina, Kristen | Kven Finnish and Tornedalen Finnish (alternate names), Finnish Sign Language (prefix), then the 6 videos naming Finnish | Language first; videos last, rule 4 |
+| `Jenni speaking Finnish` | That video | — | Exact video title |
+| `jenni finnish` | Jenni speaking Finnish | — | All words, one video, rule 5 |
+| `jenni` | none | Videos: Jenni speaking Finnish, then the Jennifers (prefix) | Prefix only |
+| `jenni_20130303_fin` | Jenni speaking Finnish | — | Exact video slug |
+| `Jennifer speaking English` | none | Both videos of that title | A tie is no answer, rule 5 |
 | `Kagiso Malefo` | Kagiso Malefo (fellow, Tshila, 2025) | — | Fellow answer |
-| `Euskara` | Basque (`eus`) | — | Autonym match |
-| `austro` | none | Austronesian, Austroasiatic… | Prefix only: no answer card |
-| `xyzzy` | none | Closest names, "tell us" | Rule 8 |
+| `Euskara` | Basque (`eus`) | Txeli speaking Euskara (video) | Autonym match |
+| `austro` | none | Mor, then Austro-Asiatic and Austronesian | Prefix only: no answer card |
+| `xyzzy` | none | No close names either: "tell us" | Rule 8 |
 
 ##### Display
 
@@ -514,6 +521,8 @@ The homepage is static. Surface recent oral histories, the active campaign (from
    - *Territory:* the territory summary sentence, map, languages of origin with their recorded share, fellows.
    - *Region / family:* language count, recorded share ("N of 1,262 Austronesian languages are recorded"), top territories, a handful of languages, recorded first.
    - *Fellow:* headshot, language, cohort, territory, link to the story.
+   - *Video:* the thumbnail, who speaks, the language chips and a Watch link.
+   - A recorded language's card lists its **speakers**, each linking to their video.
 2. **Also** chips (rule 6).
 3. **Grouped results** with kind tabs and counts; language rows show name, ISO, family, territory and a recorded mark.
 4. **Keep exploring:** one row of neighbours (same family or territory), recorded first.
@@ -525,7 +534,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 | # | PR | Done when |
 |---|---|---|
-| 1 | **Data:** the multi-kind index and a PHP resolver, unit-tested against the example cases; replaces `searchfilter()`, which closes #379 | Every row above resolves as written |
+| 1 | **Data:** the multi-kind index (videos included) and a PHP resolver, unit-tested against the example cases; replaces `searchfilter()`, so today's results page lists languages and videos in the resolver's order. Closes #379 | Every row above resolves as written |
 | 2 | **Page:** answer card, Also chips, grouped results, events; server-rendered | Example cases render on staging, events in DebugView |
 | 3 | **Gap and zero-result CTAs** | Open question 1 settled |
 | 4 | **Typeahead** suggests every kind from the same index | Header box shows kinds |
@@ -547,6 +556,9 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 - 2026-11-24: Draft. One index and resolver for the typeahead and the results page; the gap is the fundraising surface.
 - 2026-11-24: Spec approved. Open questions stay open; 1 must be settled before step 3.
 - 2026-11-26: Added `Russian` as an example case. Today's `?s=russian` doesn't show Russian on page 1: `searchfilter()` also matches every language originating in the Russian Federation and sorts by date. Fixed by step 1's resolver, not by patching `searchfilter()` (#379).
+- 2026-11-30: Videos are a kind: people search for a recording by who speaks (`jenni finnish`). Added the all-words level, the tie rule, and speakers on the language card. Private videos never match.
+- 2026-11-30: Example cases corrected to what the rules give on real data (step 1 probe). `Georgia` lists Georgian rather than showing it as "Also", because rule 6 takes exact matches only; widening "Also" is open question 6.
+- 2026-11-30: "Also" takes near matches, one chip per kind (question 6 closed). Only a display-name prefix counts, and videos are never chips: on real data the looser version offered Mor for `Austronesian` and a Kurdish video for `haw`.
 
 ### 4. Email capture & engagement
 

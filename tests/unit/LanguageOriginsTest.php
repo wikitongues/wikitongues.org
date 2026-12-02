@@ -14,32 +14,6 @@ class LanguageOriginsTest extends TestCase {
 		$this->assertSame( array(), wt_split_origin_titles( '' ) );
 	}
 
-	public function test_meta_clauses_empty_for_blank_term() {
-		$this->assertSame( array(), wt_origin_meta_clauses( '   ' ) );
-	}
-
-	public function test_meta_clauses_match_quoted_territory_ids() {
-		WP_Mock::userFunction( 'get_posts', array( 'return' => array( 20613, 20575 ) ) );
-
-		$clauses = wt_origin_meta_clauses( 'Korea' );
-
-		$this->assertCount( 2, $clauses );
-		$this->assertSame(
-			array(
-				'key'     => 'nations_of_origin',
-				'value'   => '"20613"',
-				'compare' => 'LIKE',
-			),
-			$clauses[0]
-		);
-	}
-
-	public function test_meta_clauses_empty_when_no_territory_matches() {
-		WP_Mock::userFunction( 'get_posts', array( 'return' => array() ) );
-
-		$this->assertSame( array(), wt_origin_meta_clauses( 'Atlantis' ) );
-	}
-
 	public function test_origin_gallery_filter_targets_nations_of_origin() {
 		$this->assertSame(
 			array(

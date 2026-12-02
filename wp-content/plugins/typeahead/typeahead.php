@@ -7,7 +7,10 @@ Author: Frederico Andrade
 */
 
 require_once __DIR__ . '/includes/class-wt-typeahead-index.php';
+require_once __DIR__ . '/includes/class-wt-search-resolver.php';
+require_once __DIR__ . '/includes/class-wt-search-index.php';
 WT_Typeahead_Index::init();
+WT_Search_Index::init();
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once __DIR__ . '/includes/class-wt-typeahead-cli.php';

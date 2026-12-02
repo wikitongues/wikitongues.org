@@ -199,6 +199,7 @@ The deploy only moves files. Some changes need a manual step on **each** environ
 - **Only our five folders are cleaned.** Files removed from anywhere else in the repo (the root, other plugins) stay on the servers.
 - **The health check covers the homepage only.** A fatal error confined to one template passes it.
 - **Post-deploy steps are manual:** rewrite flushes, migrations and per-environment settings.
+- **Search index:** a deploy doesn't build `uploads/typeahead/search.json`. When a release first ships it, or the index is missing, run `wp typeahead rebuild-search --execute` on that environment; until then site search returns nothing.
 - **Scheduled workflows can be switched off silently** (the 60-day rule above).
 - **WP-Cron depends on traffic.** No server cron is confirmed, and the download gateway's two scheduled jobs rely on WP-Cron ([download-gateway.md](download-gateway.md#scheduled-jobs)).
 - **Third-party plugins and WordPress core are updated by hand** on each server and aren't tracked in git. Monitoring them for vulnerabilities is a planned item ([plan.md](../plan.md), Engineering foundations).
