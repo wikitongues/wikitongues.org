@@ -458,6 +458,75 @@ The page went live on 2026-11-18 (`/revitalization/resources/native-language-ai`
 
 **Out of scope:** hosting the platform or models on wikitongues.org.
 
+#### 2.4 Contributor onboarding and field pitches
+
+*Draft 2026-11-28. Not queued; nothing gets built until the spec is approved.*
+
+**Decision needed:** open questions 1–3, then the audiences and rules.
+
+**The idea.** 91% of languages have no recording. Closing that gap takes more people than Wikitongues can send, so equip two kinds of people to do it: those who can record (or find a speaker) themselves, and professionals already in the field (photojournalists, documentary filmmakers, travel creators) who meet speakers as part of their own work. The first get an onboarding guide; the second get a short pitch for adding an oral history to a trip they're already taking. The site's part is where these live and how people reach them: `/contribute` (2.1) and the gap ask (2.3 rule 10).
+
+##### Glossary
+
+| Term | Means |
+|---|---|
+| **Gap language** | A language with no Public oral history (2.3's **gap**). The typeahead's code calls these unresourced; the plan says "gap" everywhere |
+| **Recorder** | Someone who films an oral history themselves: a speaker, a relative, a community member |
+| **Connector** | Someone who can't record but can find or introduce a speaker |
+| **Field professional** | A photojournalist, filmmaker or travel creator who meets speakers through their own work |
+| **Onboarding guide** | The how-to for recorders and connectors: consent, finding a speaker, what to film, how to submit. Built from the existing *Recording an Oral History* document |
+| **Field pitch** | A one-page case for field professionals: why it matters, what we ask, what they get, how it works |
+| **Gap list** | For a territory: its gap languages, computed from the archive (2.3's ledger) |
+
+##### Rules
+
+| # | Rule |
+|---|---|
+| 1 | **One guide, not one per audience.** Recorders, connectors and field professionals all follow the same recording and consent steps; audience pages point into sections of the guide. |
+| 2 | **Consent comes first.** Every guide and pitch opens with the speaker's consent and the speaker's say over the terms, matching the provenance rule in 9. |
+| 3 | **The speaker is the author, not the subject.** No "discover", "untouched", "remote tribe", "last speaker" or rescue framing ([brand direction](#9-design-system--brand)). The pitch is an exchange: the speaker chooses what to say. |
+| 4 | **Nothing about speakers is published or collected to find them.** Connectors go through communities and organizations they know; the site holds no speaker directory or contact data. |
+| 5 | **Gap lists are computed, never hand-kept**, from the same counts as 2.3, so they stay true as recordings arrive. |
+| 6 | **Downloads go through the download gateway**, with the audience as a follow-up answer, and the language when the visitor came from a gap ask. |
+| 7 | **The field pitch states the rights plainly:** what the contributor keeps (their own photos and footage), what Wikitongues receives (the oral history, under the speaker's chosen terms), and how they're credited. |
+
+##### Example cases
+
+| Case | Who | Result |
+|---|---|---|
+| Tahitian (gap; 0 of 7 recorded in French Polynesia) | A Tahitian speaker in Paris lands on the gap ask | Guide, recorder path: film themselves or a relative; submit form has Tahitian filled in |
+| Tahitian | A travel creator planning French Polynesia | Field pitch, plus the French Polynesia gap list: 7 languages, none recorded |
+| Kusunda (one video, still Processing) | A photojournalist on assignment in Nepal | Field pitch and Nepal's gap list. Kusunda isn't on it (it's being prepared, 2.3 question 6) |
+| Basque (recorded, 5 videos) | Someone who wants to add a sixth | Guide, recorder path. Not pushed toward the pitch: a recorded language still welcomes more voices |
+| A grandparent's language, unnamed | A connector who knows a speaker but can't film | Guide, connector path: how to ask, consent, and who can record (a relative, a local organization) |
+
+##### Display
+
+- **`/contribute/record`** (2.1) carries the onboarding guide, with recorder and connector paths.
+- **`/contribute`** gets a section for photographers, filmmakers and travel creators, linking the field pitch (a page, plus a PDF one-pager to attach to outreach emails).
+- **Territory pages** (2.3) link their gap list from the ledger's ask.
+- **Instrument:** `guide_download` and `pitch_download` through the gateway's existing events, with `audience` and `language`.
+
+##### Open questions
+
+1. **Where does this belong?** The contributor program is in the product roadmap, outside the repo. Recommendation: the roadmap (and whoever owns editorial) owns the guide and pitch text; this spec owns only where they appear on the site and how they're measured.
+2. **Who writes them, and from what?** Start from *Recording an Oral History*. Who signs off on the consent and rights wording (rules 2, 7)?
+3. **Introductions.** Does Wikitongues broker speaker introductions (staff time, and a safeguarding question), or only point to community organizations?
+4. **Field-professional terms.** Same submit form and licence as everyone, or a separate agreement for professional footage?
+5. **Payment.** Field professionals may ask whether speakers are paid, or whether they can be. What's the policy?
+6. **Order.** Recommendation: recorder guide first (the document exists, and 2.3's gap ask needs it), the field pitch second.
+7. **Queue:** alongside 2.1, since it fills `/contribute/record`?
+
+##### Out of scope
+
+Paid commissions or partnerships; contributor profiles (5.4); a speaker directory (rule 4); translations of the guide; changes to the submit form beyond prefilling the language.
+
+##### Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-28 | Draft: one guide for every audience, plus a separate pitch for field professionals | The recording and consent steps don't change by audience; the reason to do it does |
+
 ### 3. Discovery
 
 #### 3.1 Dynamic homepage
