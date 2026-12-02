@@ -179,6 +179,52 @@ class SiteBannerTest extends TestCase {
 		$this->assertNull( $this->pick( $rows, $this->eastern( '2026-12-12 09:00:00' ) ) );
 	}
 
+	// Templates (plan 1.5): every banner follows the same rules.
+
+	private function year_end_appeal( array $overrides = array() ): array {
+		return $this->rights_launch(
+			array_merge(
+				array(
+					'banner_id' => 'year-end-appeal-2026',
+					'template'  => 'appeal',
+					'message'   => 'Wikitongues runs on small gifts.',
+					'body'      => "Nine in ten languages have no recording.\n\nA gift this month records one.",
+				),
+				$overrides
+			)
+		);
+	}
+
+	public function test_a_row_saved_before_templates_is_a_strip() {
+		$this->assertSame( 'strip', wt_site_banner_template( $this->giving_tuesday() ) );
+		$this->assertSame( 'strip', wt_site_banner_template( $this->giving_tuesday( array( 'template' => 'something-else' ) ) ) );
+		$this->assertSame( 'appeal', wt_site_banner_template( $this->year_end_appeal() ) );
+	}
+
+	public function test_a_live_appeal_shows_like_any_banner() {
+		$banner = $this->pick( array( $this->year_end_appeal() ), $this->eastern( '2026-12-12 09:00:00' ) );
+		$this->assertSame( 'year-end-appeal-2026', $banner['banner_id'] ?? null );
+	}
+
+	public function test_an_appeal_above_a_live_strip_wins_and_only_one_shows() {
+		$rows   = array( $this->year_end_appeal(), $this->rights_launch() );
+		$banner = $this->pick( $rows, $this->eastern( '2026-12-12 09:00:00' ) );
+		$this->assertSame( 'year-end-appeal-2026', $banner['banner_id'] ?? null );
+	}
+
+	public function test_an_appeal_without_a_body_never_shows() {
+		$rows = array( $this->year_end_appeal( array( 'body' => " \n " ) ), $this->rights_launch() );
+		$this->assertSame( 'language-rights-launch', $this->pick( $rows, $this->eastern( '2026-12-12 09:00:00' ) )['banner_id'] ?? null, 'The next live banner shows instead.' );
+		$this->assertTrue( wt_site_banner_is_complete( $this->giving_tuesday( array( 'body' => '' ) ) ), 'A strip needs no body.' );
+	}
+
+	public function test_an_appeal_is_hidden_on_its_target_page_and_outside_its_window() {
+		$appeal = $this->year_end_appeal();
+		$this->assertNull( $this->pick( array( $appeal ), $this->eastern( '2026-12-12 09:00:00' ), '/language-rights/' ) );
+		$this->assertNull( $this->pick( array( $appeal ), $this->eastern( '2026-12-25 09:00:00' ) ) );
+		$this->assertNull( $this->pick( array( $this->year_end_appeal( array( 'enabled' => false ) ) ), $this->eastern( '2026-12-12 09:00:00' ) ) );
+	}
+
 	// Unreadable dates fail closed.
 
 	public function test_unreadable_start_hides_the_banner() {
