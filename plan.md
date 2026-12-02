@@ -31,15 +31,17 @@ Wikitongues documents the world's languages. The website is where that work meet
 
 The product roadmap's working thesis is that **engagement drives donations**. People who explore the archive, finding a language, watching an oral history or downloading a resource, become more likely to give, and to give monthly.
 
+The site has a second job: **proof of the work.** Most of the organization's funding comes from foundations, and funders, press and partners read the site to judge the work. The Language Rights report and Native Language AI serve mostly this job. Both jobs count, and each queue item names the one it serves.
+
 - **Metrics:**
   - North star: monthly recurring donor conversion.
   - Near-term proof: one-time gift conversion.
   - Leading indicator: email capture rate.
-- **Order of work:** first make giving work and visible, with FundraiseUp configuration, the giving page, donor recognition, and pages that tell the story. Then build the surfaces that test the thesis: homepage, maps, search. Then let the data choose what's next.
+- **Order of work:** dated moments first (year-end giving, the Language Rights releases). Then make giving work and visible, with FundraiseUp configuration, the giving page, donor recognition, and pages that tell the story. Then build the surfaces that test the thesis: homepage, maps, search. Then let the data choose what's next.
 - **Instrument on day one.** A feature isn't done until its GA4 events fire in DebugView.
 - **Sized for a small team.** Ship small and iterate, with minimal copy where copy is the bottleneck. Engineering foundations never block features.
 
-**Outside this repo, but it limits what this work can return:** the Mailchimp setup and the post-download nurture emails (roadmap steps 1–5) haven't started. The download gateway has been collecting emails since March 2026, and no email sequence follows up on them yet.
+**Outside this repo, and the largest gap between the thesis and the work:** the Mailchimp setup and the post-download nurture emails (roadmap steps 1–5) haven't started. The download gateway has been collecting emails since March 2026 and no email follows up on them, and the Language Rights signup adds the year's biggest batch of subscribers on 10 December. Better discovery only sends more people into a capture step with no follow-up. The minimum, owned outside this repo: a welcome email for Rights subscribers that carries the year-end ask, before 10 December; then the first gateway nurture email (roadmap step 5).
 
 ## How this plan works
 
@@ -57,22 +59,31 @@ Last reviewed 2026-11-28.
 
 ### Now
 
-| # | Item | Why now | Spec |
-|---|---|---|---|
-| 1 | Secret scanning: act on alerts, close the gaps | Scanning flagged the leaked token in February and nobody saw the alert | [7.10](#710-secret-scanning-act-on-alerts-close-the-gaps) |
-| 2 | Browser credential scan | Check what visitors actually receive, before each production deploy | [7.11](#711-browser-credential-scan) |
-| 3 | Language Rights report: hub, region and country pages, released from Airtable and Google Docs | Dated: announcement 10 December, first regional release 19 February | [2.2](#22-language-rights-report) |
-| 4 | FundraiseUp configuration in ACF | Campaign and element IDs out of code, for the year-end campaign and the frequency test in 1.2 | [1.1](#11-fundraiseup-configuration) |
-| 5 | Pages and navigation, with minimal copy | Tell the story, and give contributors a way in (`/contribute`) | [2.1](#21-pages-and-navigation) |
-| 6 | Giving page redesign | The page donors land on; bias it toward monthly | [1.2](#12-giving-page-redesign) |
-| 7 | Donor recognition | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
-| 8 | Dynamic homepage | The first real test of the engagement thesis | [3.1](#31-dynamic-homepage) |
-| 9 | Search results redesign | Answer what was searched, with context; turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
-| 10 | Maps: evaluate further ideas (region shading, a world map, two maps per language) | Decide whether any is worth building | [3.2](#32-maps-further-ideas) |
+| # | Item | Job | Why now | Spec |
+|---|---|---|---|---|
+| 1 | Year-end giving: a FundraiseUp campaign on the site banner, every donate placement checked, giving-page copy signed off | Donations | Giving Tuesday is 1 December and the year-end push runs to 31 December. The banner holds its own campaign key, so this doesn't wait for 1.1 | [1.2](#12-giving-page-redesign), [site-banner.md](docs/site-banner.md) |
+| 2 | GA4 baseline, pulled before the December spikes | Both | Every redesign below needs a 4-week "before", and from 1 December the campaign and the launch distort the numbers | [Why this work](#why-this-work) |
+| 3 | Language Rights announcement, 10 December: exporter PR 9, staging rehearsal, schedule-only release, constants, GTM, project page published | Proof | Dated. The first regional release follows on 19 February | [2.2](#22-language-rights-report) |
+| 4 | Secret scanning: the stricter PR scan and the private repo (the alert backlog and watchers are admin tasks) | Foundations | Scanning flagged the leaked token in February and nobody saw the alert | [7.10](#710-secret-scanning-act-on-alerts-close-the-gaps) |
+| 5 | Browser credential scan | Foundations | Check what visitors actually receive, before each production deploy | [7.11](#711-browser-credential-scan) |
+| 6 | Search, step 1: the index and resolver | Donations | Pure data with no design dependency; closes #379 | [3.3](#33-enhanced-search) |
+| 7 | Design system, steps 0–3: brand reference, surface ledger, tokens, frame card, once the spec is approved | Donations | The search answer card and the language hero are the frame card | [9](#9-design-system--brand) |
+| 8 | Search, step 2: the results page, built on the frame card | Donations | Turn the 91% of languages with no recording into the ask | [3.3](#33-enhanced-search) |
+| 9 | FundraiseUp configuration in ACF | Donations | Element IDs out of code, for the frequency test in 1.2 | [1.1](#11-fundraiseup-configuration) |
+| 10 | Pages and navigation, with minimal copy | Donations | Contributors' way in: the gap ask in 2.3 and 3.3 links to `/contribute/record` | [2.1](#21-pages-and-navigation) |
+| 11 | Donor recognition | Donations | Social proof for the giving page, built on People | [1.3](#13-donor-recognition) |
+| 12 | Dynamic homepage | Donations | The first real test of the engagement thesis, measured against #2's baseline | [3.1](#31-dynamic-homepage) |
 
-The order follows the product roadmap, with two exceptions: secret scanning (#1–2) goes first, because a credential shipped in a public build until 2026-11-23 while its alert went unread, and the dated Language Rights announcement (#3) goes before the rest. Search's first step (#379) is small and can ship early.
+**Re-ordered 2026-11-28, after an audit** (this replaces the 2026-11-23 note, which said the work had stopped following the order). Dated moments go first: year-end giving and the 10 December announcement. Search's data step is next because it needs no design. The design system's first steps go in before the results page, because the page is built on the frame card. The funnel items (1.1, 2.1, 1.3) and the homepage follow. The biggest gap in the funnel, email follow-up, sits outside this repo ([Why this work](#why-this-work)).
 
-**Audit, 2026-11-23:** the work hasn't followed this order. Every PR since 6 November went to the Language Rights report (#3), maps (3.2), language geography (6.8) and shared styles. FundraiseUp configuration (#4) hasn't started, and #5–7 haven't moved since the donate redesign. Either return to the order or re-order the queue.
+### Specs to write
+
+Nothing is built from these until a spec is approved.
+
+| Item | Why | Spec |
+|---|---|---|
+| Native Language AI: what the site does for the project's next phase | The project replicates its method with 3–5 more languages, and funders and press will be pointed at the site; the plan had no line for it | [2.4](#24-native-language-ai) |
+| Community and learning platform (BuddyBoss, LearnDash) | Raised 2026-11-24 as the next big project. It is membership-shaped, and membership is blocked on the board | [8](#8-membership-blocked-on-the-board) |
 
 ### Next
 
@@ -85,7 +96,9 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 | Content cleanups after the People and Form 990 changes | [5.1](#51-content-cleanups) |
 | Language geography cleanup across Airtable, Make and WordPress: origins, subdivisions, "also spoken in" | [6.8](#68-language-geography-across-airtable-make-and-wordpress) |
 | Move the Import External Resources Make scenario onto wt-airtable-sync, then uninstall integromat-connector | [airtable-sync.md](docs/airtable-sync.md#integromat-connector-old-sync-plugin) |
-| GTM: give Native Language AI (live since 2026-11-18) its own `content_type`, and Language Rights when it launches | [2.1](#21-pages-and-navigation) |
+| Language and territory pages, after search step 2 (draft spec) | [2.3](#23-language-and-territory-pages) |
+| Maps: evaluate further ideas (region shading, a world map, two maps per language) | [3.2](#32-maps-further-ideas) |
+| GTM: give Native Language AI (live since 2026-11-18) its own `content_type` | [2.1](#21-pages-and-navigation) |
 | Audit data-layer event and parameter names, starting with the maps' `input` | [7.12](#712-analytics-event-naming-audit) |
 
 ### Blocked on a decision
@@ -102,7 +115,7 @@ The order follows the product roadmap, with two exceptions: secret scanning (#1�
 
 #### 1.1 FundraiseUp configuration
 
-*Now #4, after the Rights announcement. The campaign banner it once included shipped as the site banner on 2026-11-28 ([site-banner.md](docs/site-banner.md)).*
+*Now #9. The campaign banner it once included shipped as the site banner on 2026-11-28 ([site-banner.md](docs/site-banner.md)).*
 
 The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a campaign change needs a deploy. Move all FundraiseUp configuration into an ACF options page ("Fundraising").
 
@@ -118,7 +131,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 #### 1.2 Giving page redesign
 
-*Now #6.*
+*Copy sign-off is Now #1, for year-end giving. The frequency test waits on 1.1 (Now #9).*
 
 `/donate` runs `template-donate.php`, which has live stats, the donation links and CTA tracking. The redesign should make the page do the persuading:
 
@@ -131,7 +144,7 @@ The FundraiseUp organization ID is hardcoded in `modules/page--head.php`, and a 
 
 #### 1.3 Donor recognition
 
-*Now #7. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
+*Now #11. Replaces the separate Donors post type in the roadmap (decided 2026-09-13).*
 
 Donors are People: add a **Donor** term to `people-type`, so a board member who donates stays one record ([content-model.md → People](docs/content-model.md#people)).
 
@@ -149,7 +162,7 @@ Donors are People: add a **Donor** term to `people-type`, so a board member who 
 
 #### 2.1 Pages and navigation
 
-*Now #5, with minimal copy (decided 2026-09-13).*
+*Now #10, with minimal copy (decided 2026-09-13).*
 
 From the roadmap (step 6):
 
@@ -313,7 +326,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 
 #### 2.3 Language and territory pages
 
-*Draft 2026-11-24. Not queued; nothing gets built until the spec is approved.*
+*Draft 2026-11-24. In Next, after search step 2; nothing gets built until the spec is approved.*
 
 **Decision needed:** approve the glossary, the rules and the example cases, then open questions 1–3 and 6. Display follows once the data is settled.
 
@@ -402,7 +415,7 @@ Figures come from the local database on 2026-11-24.
 2. **Wikipedia text.** 8,074 languages already store an extract in `wikipedia_description`, and the sidebar hides it. Recommendation: keep it hidden and link out instead. Copied text adds nothing for search engines, and it puts their voice where ours should be.
 3. **Giving copy:** before step 2 ships, whoever owns development or finance reads rule 11's wording. Copy that reads as a restricted gift can create an obligation to honour it.
 4. **Featured oral history:** the newest (rule 3), or picked by an editor? Recommendation: the newest now; an editor override later if wanted.
-5. **Queue:** after search step 2 (3.3), since the hero is its answer card?
+5. *Settled 2026-11-28:* the queue puts these pages after search step 2, since the hero is its answer card.
 6. **A third state, "being prepared"?** Kusunda has a video in `speakers_recorded`, but it is still Processing, so rule 3 finds nothing to play. Today it counts as recorded, and the territory page would list it under "Hear Nepal" with nothing to play. Options: (a) recorded means a Public video, so Kusunda is a gap; (b) add "being prepared": the hero says the oral history is being prepared, with the ask beside it, and voices rows skip it. Recommendation: (b). It is honest, and it shows the archive growing. Either way, "recorded" must mean one thing in the ledger, the counts and the hero.
 
 ##### Out of scope
@@ -418,12 +431,38 @@ Lexicons, resources and captions until the organization's review; language-speci
 | 2026-11-24 | Proposed: the gap ask is "Help record *X*", leading to `/contribute/record` | Builds a contributor community, can close the gap itself, and still captures email through the gated guide |
 | 2026-11-25 | Rights on language pages stay at country level (rule 12) | Reports assess countries. Matching language mentions inside reports would need names or new tagging, and doesn't scale |
 | 2026-11-24 | Draft: voices nearby by place, not by family | The family-based version paired Tahitian with Minangkabau and Basque with Burushaski |
+| 2026-11-28 | Queued in Next, after search step 2 | The hero is the search answer card (rule 8), built once |
+
+#### 2.4 Native Language AI
+
+*Spec to write, with Daniel. Nothing gets built until it is approved.*
+
+**Decision needed:** what the website does for the project's next phase.
+
+The page went live on 2026-11-18 (`/revitalization/resources/native-language-ai`, short link `/ai`). It explains the method: a community improves a model's output in its language through structured feedback and a small corpus the community controls. The next phase repeats it with 3–5 languages from different families, and funders and press will be pointed at the site. Today the page explains the idea and asks for nothing.
+
+**Candidate jobs** (the spec picks):
+
+| Job | What it would take |
+|---|---|
+| Recruit pilot communities | A "bring your language" intake (a native form, 4.2) with the language and the community's role |
+| Show results | A results section that funders and press can link to, updated as each language reports |
+| Capture interest | A signup for researchers and technologists, tagged in Mailchimp |
+| Measure | Its own GTM `content_type` (Next) |
+
+**Open questions**
+
+1. Which jobs, and who owns the copy?
+2. Do the community platform and its data appear on the site, or only as a link out?
+3. A donate placement of its own, or the general one?
+
+**Out of scope:** hosting the platform or models on wikitongues.org.
 
 ### 3. Discovery
 
 #### 3.1 Dynamic homepage
 
-*Now #8.*
+*Now #12.*
 
 The homepage is static. Surface recent oral histories, the active campaign (from 1.1), featured languages and fellows, with a donation CTA in the stream. Decide which signals to use, such as the publication date or an editor-curated featured flag, and build from galleries server-side where possible. A "most recent video" block is a quick first step.
 
@@ -432,7 +471,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 #### 3.2 Maps: further ideas
 
-*Now #10. To evaluate, not approved to build. The maps built so far are archived ([plan-archive.md](docs/plan-archive.md), 2026-11-28) and described in [maps.md](docs/maps.md).*
+*Next. To evaluate, not approved to build. The maps built so far are archived ([plan-archive.md](docs/plan-archive.md), 2026-11-28) and described in [maps.md](docs/maps.md).*
 
 **Decision needed:** which ideas, if any, become a spec.
 
@@ -458,7 +497,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 
 #### 3.3 Enhanced search
 
-*Now #9. Spec approved 2026-11-24; a clickable mockup is the design reference. Next: step 1.*
+*Step 1 is Now #6; step 2 is Now #8, after the frame card (9, steps 0–3). Spec approved 2026-11-24; a clickable mockup is the design reference.*
 
 **Decision needed:** the gap CTA (open question 1), before step 3.
 
@@ -536,7 +575,7 @@ The homepage is static. Surface recent oral histories, the active campaign (from
 2. Should an exact ISO or glottocode jump straight to the language page? Recommend no: the answer card is one click, adds context, and keeps the search measurable.
 3. Include writing systems as a kind? Recommend later; few people search by script.
 4. Subdivisions (Hawaii, Guam's languages) aren't public yet (6.8). Until then, a subdivision name matches nothing of its own.
-5. Queue: this is Now #9, and the 2026-11-23 audit says the order isn't being followed. Keep it there, or move it up?
+5. *Settled 2026-11-28:* step 1 moves up to Now #6; step 2 waits for the frame card.
 
 ##### Out of scope
 
@@ -546,6 +585,7 @@ Resources, documents, lexicons and captions; blog and pages; in-gallery filterin
 
 - 2026-11-24: Draft. One index and resolver for the typeahead and the results page; the gap is the fundraising surface.
 - 2026-11-24: Spec approved. Open questions stay open; 1 must be settled before step 3.
+- 2026-11-28: Re-queued. Step 1 (data) moves up to Now #6, since it needs no design; step 2 follows the frame card (9).
 - 2026-11-26: Added `Russian` as an example case. Today's `?s=russian` doesn't show Russian on page 1: `searchfilter()` also matches every language originating in the Russian Federation and sorts by date. Fixed by step 1's resolver, not by patching `searchfilter()` (#379).
 
 ### 4. Email capture & engagement
@@ -898,7 +938,7 @@ Set baselines for the language, territory, region and search pages, and monitor 
 
 #### 7.10 Secret scanning: act on alerts, close the gaps
 
-*Now, #1.* Detection already exists. Since February 2026 ([#459](https://github.com/wikitongues/wikitongues.org/pull/459)), this repo has had GitHub secret scanning and push protection, plus a TruffleHog check on every PR to `main`. That check scans only the PR's diff and reports only secrets it can verify are live (`--only-verified`). The typeahead token was flagged the day scanning was turned on, and the alert sat unread until Airtable revoked the token nine months later. What's missing is someone acting on alerts, and coverage for the private repo.
+*Now, #4.* Detection already exists. Since February 2026 ([#459](https://github.com/wikitongues/wikitongues.org/pull/459)), this repo has had GitHub secret scanning and push protection, plus a TruffleHog check on every PR to `main`. That check scans only the PR's diff and reports only secrets it can verify are live (`--only-verified`). The typeahead token was flagged the day scanning was turned on, and the alert sat unread until Airtable revoked the token nine months later. What's missing is someone acting on alerts, and coverage for the private repo.
 
 **Entities**
 
@@ -934,7 +974,7 @@ Set baselines for the language, territory, region and search pages, and monitor 
 
 #### 7.11 Browser credential scan
 
-*Now, #2.* Check what visitors actually download, which a repo scan can miss.
+*Now, #5.* Check what visitors actually download, which a repo scan can miss.
 
 **Rules**
 
@@ -993,10 +1033,11 @@ What membership means for Wikitongues (its scope, benefits, feel and impact) is 
 
 - **Language passport:** a member's view of their own engagement: languages explored, territories visited, videos watched, downloads.
 - **Gamification:** stamps for core actions, and an onboarding flow. Write a separate spec first.
+- **Community and learning platform** (raised 2026-11-24): BuddyBoss and LearnDash licences, planned as Black Friday purchases, for the organization's next big project. Accounts, profiles and courses are membership-shaped, so the platform needs this section's decision, or a spec that says why it doesn't, before any build.
 
 ### 9. Design system & brand
 
-*Draft 2026-11-28. Not queued; nothing gets built until the spec is approved.*
+*Draft 2026-11-28. Steps 0–3 are queued (Now #7) once this spec is approved; nothing gets built before that.*
 
 **Decision needed:** approve the glossary, the rules and the order of steps, then open questions 1 and 2. Display waits for the territory board review.
 
@@ -1065,7 +1106,7 @@ Pages follow in their own specs, in this order: search (3.3), language and terri
 ##### Open questions
 
 1. **Skeletons vs 2.3 rule 2** ("a section with no data doesn't render"). Proposal: both hold. A frame keeps its shape (rule 3); a whole section with nothing to show still doesn't render. Confirm.
-2. **Queue position.** The search answer card and the 2.3 hero are the frame card (2.3 rule 8). Proposal: steps 0–3 go into the queue just before 3.3 step 2. The 2026-11-23 audit already says the queue isn't being followed, so this needs an explicit re-order rather than a silent one.
+2. *Settled 2026-11-28:* steps 0–3 are Now #7, just before 3.3 step 2.
 3. **Video pages:** a new spec, 9.2, written after step 5? 2.3 lists them out of scope.
 4. **Graphik International** for endonyms in non-Latin scripts: load it in step 2, or wait until 2.3 shows endonyms?
 5. **Marks in production:** a small set of drawn SVG marks, or a handwriting font? Recommendation: drawn SVG marks. A font makes every note look the same and reads as a gimmick.
@@ -1082,6 +1123,7 @@ A whole-archive restyle; logo and identity rework; print, social and email templ
 | 2026-11-27 | Video pages are in scope; the whole archive isn't, all at once | Focus. The surface ledger (step 1) keeps everything else in view |
 | 2026-11-27 | Direction: film and the editor's pen, science as method, exchange and passed-down knowledge. Not expedition | Expedition imagery is colonial by default; exchange keeps the curiosity without the taking |
 | 2026-11-28 | Skeleton states everywhere: show more, explain less | Rule 3 |
+| 2026-11-28 | Steps 0–3 queued just before search step 2 | The search answer card and the 2.3 hero are the frame card |
 
 ---
 
@@ -1091,8 +1133,8 @@ Open issues, and where each is tracked (2026-09-13):
 
 | Issue | Tracked in |
 |---|---|
-| [#379](https://github.com/wikitongues/wikitongues.org/issues/379) Searching "russian" finds nothing | 3.3 (Now #8) |
-| [#58](https://github.com/wikitongues/wikitongues.org/issues/58) Video thumbnails missing in search | 3.3 (Now #8) |
+| [#379](https://github.com/wikitongues/wikitongues.org/issues/379) Searching "russian" finds nothing | 3.3 step 1 (Now #6) |
+| [#58](https://github.com/wikitongues/wikitongues.org/issues/58) Video thumbnails missing in search | 3.3 step 2 (Now #8) |
 | [#378](https://github.com/wikitongues/wikitongues.org/issues/378) Gallery: dynamic querying | 3.3, designed with the results page |
 | [#377](https://github.com/wikitongues/wikitongues.org/issues/377) Gallery: post-type fallback | [gallery.md → Known gaps](docs/gallery.md#known-gaps) |
 | [#61](https://github.com/wikitongues/wikitongues.org/issues/61) "Processing" video page undesigned | 5.2 |
