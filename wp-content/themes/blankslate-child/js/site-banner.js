@@ -45,6 +45,16 @@
 		if ( ! event.target.closest ) {
 			return;
 		}
+		// Appeal on phones: "Read more" shows the body (plan 1.5).
+		var more = event.target.closest( '.wt_site-banner__more' );
+		if ( more ) {
+			var appeal = more.closest( '.wt_site-banner' );
+			var open = ! appeal.classList.contains( 'is-expanded' );
+			appeal.classList.toggle( 'is-expanded', open );
+			more.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			more.textContent = open ? 'Show less' : 'Read more';
+			return;
+		}
 		var link = event.target.closest( '.wt_site-banner__button' );
 		if ( link ) {
 			push( 'site_banner_click', link.closest( '[data-site-banner]' ) );

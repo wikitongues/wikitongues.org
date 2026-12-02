@@ -241,6 +241,25 @@ function wt_site_banner_message_parts( string $message ): array {
 }
 
 /**
+ * An appeal's body as paragraphs: split on blank lines, each trimmed, empty
+ * ones dropped. A single line break stays inside its paragraph.
+ *
+ * @param string $body The body as typed.
+ * @return list<string>
+ */
+function wt_site_banner_paragraphs( string $body ): array {
+	$parts = preg_split( '/\R\s*\R/', str_replace( "\r\n", "\n", trim( $body ) ) );
+	return array_values(
+		array_filter(
+			array_map( 'trim', is_array( $parts ) ? $parts : array() ),
+			static function ( string $p ): bool {
+				return '' !== $p;
+			}
+		)
+	);
+}
+
+/**
  * The inline script that hides a dismissed banner before the page paints:
  * if this banner's ID is in localStorage, <html> gets wt-site-banner-dismissed.
  *

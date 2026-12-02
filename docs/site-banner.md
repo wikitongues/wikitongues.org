@@ -40,6 +40,8 @@ Options page `site-banner` (`ui_options_page_wt_site_banner.json`), group `group
 
 **Events.** `js/site-banner.js` pushes `site_banner_view` (once per page, when the banner is visible), `site_banner_click` and `site_banner_dismiss` (`banner_id`, `cta_type`) to the data layer. A donation-form button also carries `data-cta-location="site-banner"`, so it counts in `donate_cta_click`.
 
+**Appeal** (plan 1.5). `header.php` renders an appeal *above* `.wt_masthead`, in the page flow, so it scrolls away while the header stays sticky; a strip stays inside the masthead. The message becomes the headline (display face, 28px), the body follows as paragraphs (`wt_site_banner_paragraphs()`: split on blank lines, a single line break kept), then the same yellow button and ×. On phones only the headline and button show; "Read more" (`.wt_site-banner__more`, toggled by `js/site-banner.js`, with `aria-expanded`) opens the body. Dismissal and the three events are the same as a strip's.
+
 *Setup outside the code:* in GTM, two data-layer variables (`banner_id`, `cta_type`), custom-event triggers on `site_banner_view`, `site_banner_click` and `site_banner_dismiss`, and a GA4 event tag for each; in GA4, `banner_id` registered as a custom dimension. Check in GTM preview on staging first.
 
 **Now showing and schedule status.** On the admin page, `js/site-banner-admin.js` puts a line at the top saying which banner shows now (the first live one in list order) or which starts next, and a pill on each banner's Schedule heading: Off, Scheduled, Live now, Live but outranked by a banner above, Archived, or End is before start.
