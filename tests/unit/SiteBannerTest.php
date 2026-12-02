@@ -279,6 +279,8 @@ class SiteBannerTest extends TestCase {
 		$script = wt_site_banner_dismiss_check( 'giving-tuesday-2026' );
 		$this->assertStringContainsString( 'indexOf("giving-tuesday-2026")', $script );
 		$this->assertStringContainsString( 'wt_site_banner_dismissed', $script );
+		$this->assertStringContainsString( 'sessionStorage', $script, 'A dismissal lasts one visit, not forever.' );
+		$this->assertStringNotContainsString( 'localStorage', $script );
 		$this->assertStringContainsString( 'catch(e)', $script );
 	}
 
