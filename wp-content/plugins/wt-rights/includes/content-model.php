@@ -36,6 +36,8 @@ function wt_rights_register_content_model(): void {
 		array(
 			'labels'              => array(
 				'name'          => __( 'Language Rights Reports' ),
+				'menu_name'     => __( 'Language Rights' ),
+				'all_items'     => __( 'Reports' ),
 				'singular_name' => __( 'Language Rights Report' ),
 				'edit_item'     => __( 'Language Rights Report' ),
 				'search_items'  => __( 'Search reports' ),
@@ -50,6 +52,8 @@ function wt_rights_register_content_model(): void {
 			'menu_icon'           => 'dashicons-shield',
 			'supports'            => array( 'title' ),
 			'capability_type'     => array( 'rights_report', 'rights_reports' ),
+			// Only the importer creates reports, so no one gets Add New.
+			'capabilities'        => array( 'create_posts' => 'do_not_allow' ),
 			'map_meta_cap'        => true,
 			'taxonomies'          => array( 'rights_region' ),
 		)
@@ -61,6 +65,7 @@ function wt_rights_register_content_model(): void {
 		array(
 			'labels'            => array(
 				'name'          => __( 'Report regions' ),
+				'menu_name'     => __( 'Regions' ),
 				'singular_name' => __( 'Report region' ),
 			),
 			'public'            => true,
