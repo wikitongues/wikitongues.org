@@ -40,4 +40,43 @@ class ReleasesAdminTest extends TestCase {
 	public function test_the_screen_names_who_stages_pdfs() {
 		$this->assertSame( 'Frederico', wt_rights_release_contact() );
 	}
+
+	public function test_the_menu_puts_releases_then_regions_then_reports() {
+		$menu  = array(
+			5  => array( 'Reports', 'edit_rights_reports', 'edit.php?post_type=rights_reports' ),
+			15 => array( 'Regions', 'edit_rights_reports', 'edit-tags.php?taxonomy=rights_region&amp;post_type=rights_reports' ),
+			16 => array( 'Something else', 'manage_options', 'other' ),
+			17 => array( 'Releases', 'manage_options', 'wt-rights-releases' ),
+		);
+		$slugs = array_column( wt_rights_sort_submenu( $menu ), 2 );
+		$this->assertSame( array( 'wt-rights-releases', 'edit-tags.php?taxonomy=rights_region&amp;post_type=rights_reports', 'edit.php?post_type=rights_reports', 'other' ), $slugs );
+	}
+
+	public function test_a_report_links_to_its_doc_and_airtable_record() {
+		$this->assertSame( 'https://docs.google.com/document/d/1AbC_d-9/edit', wt_rights_doc_url( '1AbC_d-9' ) );
+		$this->assertSame( '', wt_rights_doc_url( '' ) );
+
+		$base = wt_rights_airtable_link_base();
+		$this->assertSame( 'appNepprRJAcVGnsL', $base['base'], 'Links open the production base, where real releases come from.' );
+		$this->assertSame( 'https://airtable.com/appNepprRJAcVGnsL/' . $base['reports'] . '/recAbc123', wt_rights_airtable_url( $base['reports'], 'recAbc123' ) );
+		$this->assertSame( 'https://airtable.com/appNepprRJAcVGnsL/' . $base['reports'], wt_rights_airtable_url( $base['reports'] ) );
+		$this->assertSame( '', wt_rights_airtable_url( $base['reports'], 'not a record' ) );
+	}
+
+	public function test_sources_are_read_from_what_the_import_stored() {
+		WP_Mock::userFunction(
+			'get_post_meta',
+			array(
+				'return' => function ( $id, $key ) {
+					return array(
+						'_rights_report'      => '{"doc_id":"1AbC","record_id":"recX1"}',
+						'_airtable_record_id' => 'recX1',
+					)[ $key ] ?? '';
+				},
+			)
+		);
+		$sources = wt_rights_report_sources( 7 );
+		$this->assertSame( 'https://docs.google.com/document/d/1AbC/edit', $sources['doc'] );
+		$this->assertStringEndsWith( '/recX1', $sources['airtable'] );
+	}
 }

@@ -95,5 +95,80 @@
 		&__close
 			right .6rem
 
+// Appeal (plan 1.5): a headline, paragraphs and the button, above the
+// masthead so it scrolls away. Same blue and button as the strip. On phones
+// the body sits behind "Read more" (js/site-banner.js toggles is-expanded).
+.wt_site-banner--appeal
+	padding 3.2rem 5.2rem
+
+	.wt_site-banner__inner
+		flex-direction column
+		align-items flex-start
+		gap 2rem
+		max-width 76rem
+
+	.wt_site-banner__message
+		text--header($parchment)
+		font-size 2.8rem
+		line-height 1.2
+
+		// The lead-in reads as part of the headline: same face and size.
+		strong
+			font inherit
+
+	.wt_site-banner__body
+		margin-top 1.2rem
+
+		p
+			margin 0 0 1.2rem
+			text--body($parchment)
+			font-size 1.7rem
+			line-height 1.5
+
+			&:last-child
+				margin-bottom 0
+
+	.wt_site-banner__more
+		display none
+		margin-top .8rem
+		padding 0
+		text--body($parchment)
+		font-size 1.4rem
+		font-weight 700
+		text-decoration underline
+		text-underline-offset 3px
+		background none
+		border none
+		cursor pointer
+
+		&:focus-visible
+			outline 2px solid $parchment
+			outline-offset 2px
+
+	.wt_site-banner__close
+		top 1.6rem
+		transform none
+
+	@media (max-width $mobile)
+		padding 2.4rem 4.4rem 2.4rem 1.6rem
+
+		.wt_site-banner__inner
+			gap 1.6rem
+
+		.wt_site-banner__message
+			font-size 2.2rem
+
+		.wt_site-banner__body
+			display none
+
+		.wt_site-banner__more
+			display inline-block
+
+		&.is-expanded .wt_site-banner__body
+			display block
+
+		.wt_site-banner__close
+			top 1.2rem
+
 html.wt-site-banner-dismissed .wt_site-banner
 	display none

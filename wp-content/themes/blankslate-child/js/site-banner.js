@@ -4,23 +4,31 @@
  * data layer; GTM forwards them to GA4. Donation-form clicks also carry
  * data-cta-location, so they count in donate_cta_click too.
  *
- * Dismissing stores the banner ID in localStorage (wt_site_banner_dismissed,
- * a JSON list of the last 20 IDs) and hides it; on later pages the inline
- * head script hides it before paint. A new ID shows again.
+ * Dismissing stores the banner ID in sessionStorage (wt_site_banner_dismissed,
+ * a JSON list of the last 20 IDs) and hides it; on later pages of the same
+ * visit the inline head script hides it before paint. A new visit (a new tab,
+ * or the site reopened later) shows it again, as does a new ID.
  */
 ( function () {
 	var STORE = 'wt_site_banner_dismissed';
 
+	// Dismissals used to last forever in localStorage; drop the old list.
+	try {
+		window.localStorage.removeItem( STORE );
+	} catch {
+		// Storage blocked: nothing to clean up.
+	}
+
 	function remember( id ) {
 		try {
-			var list = JSON.parse( window.localStorage.getItem( STORE ) || '[]' );
+			var list = JSON.parse( window.sessionStorage.getItem( STORE ) || '[]' );
 			if ( ! Array.isArray( list ) ) {
 				list = [];
 			}
 			if ( list.indexOf( id ) === -1 ) {
 				list.push( id );
 			}
-			window.localStorage.setItem( STORE, JSON.stringify( list.slice( -20 ) ) );
+			window.sessionStorage.setItem( STORE, JSON.stringify( list.slice( -20 ) ) );
 		} catch {
 			// Storage blocked: the banner still hides for this page.
 		}
@@ -43,6 +51,16 @@
 
 	document.addEventListener( 'click', function ( event ) {
 		if ( ! event.target.closest ) {
+			return;
+		}
+		// Appeal on phones: "Read more" shows the body (plan 1.5).
+		var more = event.target.closest( '.wt_site-banner__more' );
+		if ( more ) {
+			var appeal = more.closest( '.wt_site-banner' );
+			var open = ! appeal.classList.contains( 'is-expanded' );
+			appeal.classList.toggle( 'is-expanded', open );
+			more.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			more.textContent = open ? 'Show less' : 'Read more';
 			return;
 		}
 		var link = event.target.closest( '.wt_site-banner__button' );

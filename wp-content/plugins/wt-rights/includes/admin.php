@@ -1,6 +1,6 @@
 <?php
 /**
- * Language Rights Reports → Releases: each region's release status, set by an
+ * Language Rights → Releases: each region's release status, set by an
  * admin on launch day instead of over SSH.
  *
  * It runs the same code as `wp wt rights status` (Importer::change_region_status),
@@ -138,6 +138,8 @@ function wt_rights_releases_page(): void {
 	<div class="wrap">
 		<h1>Releases</h1>
 		<p>Each region’s release status sets who can read its reports: upcoming for admins only, embargoed for press and admins, released for everyone. The same change as <code>wp wt rights status</code>; see <em>docs/language-rights.md</em>.</p>
+		<?php $wt_airtable = wt_rights_airtable_link_base(); ?>
+		<p>Sources: <a href="<?php echo esc_url( wt_rights_airtable_url( $wt_airtable['reports'] ) ); ?>" target="_blank" rel="noopener">Airtable: Reports</a> · <a href="<?php echo esc_url( wt_rights_airtable_url( $wt_airtable['publishing'] ) ); ?>" target="_blank" rel="noopener">Airtable: Publishing Docs</a>. Each report’s Google Doc and Airtable record are linked from its row under Reports.</p>
 		<?php if ( is_array( $release ) ) : ?>
 			<p>Release <strong><?php echo esc_html( (string) $release['release'] ); ?></strong><?php echo ! empty( $release['preview'] ) ? ' (preview)' : ''; ?>, imported <?php echo esc_html( wp_date( 'F j, Y, H:i', (int) strtotime( (string) $release['imported_at'] ) ) ); ?>.</p>
 		<?php endif; ?>
@@ -273,3 +275,167 @@ function wt_rights_handle_set_status(): void {
 	exit;
 }
 add_action( 'admin_post_wt_rights_set_status', 'wt_rights_handle_set_status' );
+
+/**
+ * The submenu order under Language Rights: what a launch day needs first.
+ * Anything not named keeps its place after these.
+ */
+const WT_RIGHTS_SUBMENU_ORDER = array(
+	'wt-rights-releases',
+	'edit-tags.php?taxonomy=rights_region&amp;post_type=rights_reports',
+	'edit.php?post_type=rights_reports',
+);
+
+/**
+ * Sorts submenu entries (WordPress's `[ title, cap, slug, … ]` rows) into
+ * WT_RIGHTS_SUBMENU_ORDER, keeping the rest in their order after them.
+ *
+ * @param array<int|string, array<int, string>> $items The submenu rows.
+ * @return list<array<int, string>>
+ */
+function wt_rights_sort_submenu( array $items ): array {
+	$rank = array_flip( WT_RIGHTS_SUBMENU_ORDER );
+	$rows = array_values( $items );
+	$keys = array_keys( $rows );
+	usort(
+		$keys,
+		static function ( int $a, int $b ) use ( $rows, $rank ): int {
+			$ra = $rank[ $rows[ $a ][2] ?? '' ] ?? count( $rank ) + $a;
+			$rb = $rank[ $rows[ $b ][2] ?? '' ] ?? count( $rank ) + $b;
+			return $ra <=> $rb;
+		}
+	);
+	return array_map(
+		static function ( int $k ) use ( $rows ): array {
+			return $rows[ $k ];
+		},
+		$keys
+	);
+}
+
+/**
+ * Puts the Language Rights submenu in WT_RIGHTS_SUBMENU_ORDER. The top-level
+ * item links to the first entry the user may open: Releases for admins.
+ */
+function wt_rights_order_submenu(): void {
+	global $submenu;
+	$parent = 'edit.php?post_type=rights_reports';
+	if ( isset( $submenu[ $parent ] ) && is_array( $submenu[ $parent ] ) ) {
+		$submenu[ $parent ] = wt_rights_sort_submenu( $submenu[ $parent ] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- reordering only.
+	}
+}
+add_action( 'admin_menu', 'wt_rights_order_submenu', 999 );
+
+/**
+ * A report's Google Doc, from its Doc ID.
+ *
+ * @param string $doc_id A Google Doc ID.
+ */
+function wt_rights_doc_url( string $doc_id ): string {
+	return '' === $doc_id ? '' : 'https://docs.google.com/document/d/' . rawurlencode( $doc_id ) . '/edit';
+}
+
+/**
+ * The Airtable base that real releases are exported from (`production` in
+ * config/airtable.php), for links. Its table IDs are not secret.
+ *
+ * @return array{base: string, reports: string, publishing: string}
+ */
+function wt_rights_airtable_link_base(): array {
+	$bases = require dirname( __DIR__ ) . '/config/airtable.php';
+	$base  = $bases['production'];
+	return array(
+		'base'       => (string) $base['base'],
+		'reports'    => (string) $base['reports']['table'],
+		'publishing' => (string) ( $base['publishing']['table'] ?? '' ),
+	);
+}
+
+/**
+ * A link to an Airtable table, or to one record in it.
+ *
+ * @param string $table     A table ID.
+ * @param string $record_id An Airtable record ID, or '' for the table.
+ */
+function wt_rights_airtable_url( string $table, string $record_id = '' ): string {
+	$base = wt_rights_airtable_link_base()['base'];
+	if ( '' === $table || ( '' !== $record_id && 1 !== preg_match( '/^rec[A-Za-z0-9]+$/', $record_id ) ) ) {
+		return '';
+	}
+	return 'https://airtable.com/' . $base . '/' . $table . ( '' !== $record_id ? '/' . $record_id : '' );
+}
+
+/**
+ * Where a report comes from: its Google Doc and its Airtable record. Both
+ * are read from what the import stored, so nothing new is written.
+ *
+ * @param int $post_id A rights_reports post.
+ * @return array{doc: string, airtable: string}
+ */
+function wt_rights_report_sources( int $post_id ): array {
+	$report = json_decode( (string) get_post_meta( $post_id, '_rights_report', true ), true );
+	$doc_id = is_array( $report ) ? (string) ( $report['doc_id'] ?? '' ) : '';
+	$record = (string) get_post_meta( $post_id, '_airtable_record_id', true );
+	return array(
+		'doc'      => wt_rights_doc_url( $doc_id ),
+		'airtable' => '' !== $record ? wt_rights_airtable_url( wt_rights_airtable_link_base()['reports'], $record ) : '',
+	);
+}
+
+/**
+ * The sources as links, for the list's row actions and the edit screen.
+ *
+ * @param int $post_id A rights_reports post.
+ * @return array<string, string> Keyed doc / airtable, only those that exist.
+ */
+function wt_rights_source_links( int $post_id ): array {
+	$labels = array(
+		'doc'      => 'Google Doc',
+		'airtable' => 'Airtable',
+	);
+	$links  = array();
+	foreach ( wt_rights_report_sources( $post_id ) as $key => $url ) {
+		if ( '' !== $url ) {
+			$links[ $key ] = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $labels[ $key ] ) . '</a>';
+		}
+	}
+	return $links;
+}
+
+/**
+ * Adds Google Doc and Airtable to each report's row actions.
+ *
+ * @param array<string, string> $actions Row actions.
+ * @param WP_Post               $post    The row's post.
+ * @return array<string, string>
+ */
+function wt_rights_row_actions( array $actions, WP_Post $post ): array {
+	if ( 'rights_reports' !== $post->post_type ) {
+		return $actions;
+	}
+	foreach ( wt_rights_source_links( $post->ID ) as $key => $link ) {
+		$actions[ 'wt_rights_' . $key ] = $link;
+	}
+	return $actions;
+}
+add_filter( 'post_row_actions', 'wt_rights_row_actions', 10, 2 );
+
+/**
+ * A Sources box on the report's edit screen: the post is written by the
+ * importer, so the place to change it is the Doc or the Airtable record.
+ */
+function wt_rights_sources_meta_box(): void {
+	add_meta_box(
+		'wt-rights-sources',
+		'Sources',
+		static function ( WP_Post $post ): void {
+			$links = wt_rights_source_links( $post->ID );
+			echo '<p>Edit the report in its sources, then import a new release; changes made here are overwritten.</p>';
+			echo $links ? '<p>' . implode( ' · ', $links ) . '</p>' : '<p>No sources recorded for this report.</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_url and esc_html.
+		},
+		'rights_reports',
+		'side',
+		'high'
+	);
+}
+add_action( 'add_meta_boxes_rights_reports', 'wt_rights_sources_meta_box' );

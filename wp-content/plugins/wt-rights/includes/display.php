@@ -89,9 +89,10 @@ add_filter( 'wt_maps_extra_sets', 'wt_rights_map_sets' );
  * A region's map: its countries highlighted. '' until the reports carry their
  * archive Nation IDs and the set is built (`node build.mjs --only=<key>`).
  *
- * @param WP_Term $region A region term.
+ * @param WP_Term   $region      A region term.
+ * @param bool|null $interactive Hover labels and links; null for the Settings → Maps default.
  */
-function wt_rights_region_map( WP_Term $region ): string {
+function wt_rights_region_map( WP_Term $region, ?bool $interactive = null ): string {
 	if ( ! function_exists( 'wt_map_places' ) ) {
 		return '';
 	}
@@ -99,33 +100,38 @@ function wt_rights_region_map( WP_Term $region ): string {
 	if ( count( $places ) < 2 ) {
 		return '';
 	}
-	return wt_map_places(
-		array(
-			'places' => $places,
-			'title'  => 'Countries in the ' . $region->name . ' release',
-			'class'  => 'wt-rights__map',
-		)
+	$args = array(
+		'places' => $places,
+		'title'  => 'Countries in the ' . $region->name . ' release',
+		'class'  => 'wt-rights__map',
 	);
+	if ( null !== $interactive ) {
+		$args['interactive'] = $interactive;
+	}
+	return wt_map_places( $args );
 }
 
 /**
  * A country report's locator map, from its archive Nation ID.
  *
- * @param array<string, mixed> $report A stored report.
- * @param string               $name   The country's name.
+ * @param array<string, mixed> $report      A stored report.
+ * @param string               $name        The country's name.
+ * @param bool|null            $interactive Hover labels and links; null for the Settings → Maps default.
  */
-function wt_rights_report_map( array $report, string $name ): string {
+function wt_rights_report_map( array $report, string $name, ?bool $interactive = null ): string {
 	$record_id = (string) ( $report['archive_nation_id'] ?? '' );
 	if ( '' === $record_id || ! function_exists( 'wt_map_places' ) ) {
 		return '';
 	}
-	return wt_map_places(
-		array(
-			'places' => array( $record_id ),
-			'title'  => 'Where ' . $name . ' is',
-			'class'  => 'wt-rights__map',
-		)
+	$args = array(
+		'places' => array( $record_id ),
+		'title'  => 'Where ' . $name . ' is',
+		'class'  => 'wt-rights__map',
 	);
+	if ( null !== $interactive ) {
+		$args['interactive'] = $interactive;
+	}
+	return wt_map_places( $args );
 }
 
 /**

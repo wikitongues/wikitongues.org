@@ -52,14 +52,14 @@
 	$writing_system_terms       = get_the_terms( get_the_ID(), 'writing-system' );
 	$linguistic_genealogy_terms = get_the_terms( get_the_ID(), 'linguistic-genealogy' );
 	$egids                      = get_field( 'egids_status' );
-	$blurb                      = wt_language_blurb( wt_language_facts( get_the_ID() ) );
+	$blurb                      = wt_language_blurb_html( wt_language_facts( get_the_ID() ) );
 	?>
 <div class="wt_meta--languages-single">
 	<h1>
 		<?php echo esc_html( $standard_name ); ?>
 	</h1>
 	<?php if ( $blurb ) : ?>
-		<p class="blurb"><?php echo esc_html( $blurb ); ?></p>
+		<p class="blurb"><?php echo $blurb; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by wt_linked_text(). ?></p>
 	<?php endif; ?>
 	<?php if ( $wikipedia_description ) : ?>
 		<p>

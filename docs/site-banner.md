@@ -11,7 +11,7 @@ The strip above the header on every page, set by editors on **Site banner**, und
 | Live from the start up to, not including, the end | `wt_site_banner_is_live()` |
 | A start or end that is set but unreadable keeps the banner hidden (fails closed) | `wt_site_banner_is_live()` |
 | Never on the page its button leads to. A donation form's page is `/donate/`. Paths compare without the query string, case or a subdirectory home | `wt_site_banner_target_path()`, `wt_site_banner_site_path()` |
-| A row with no message, or a donation form with no campaign code, never shows | `wt_site_banner_pick()` |
+| A row with no message, a donation form with no campaign code, or an appeal with no body never shows | `wt_site_banner_is_complete()` |
 | Decided on each request. Production has no page cache (checked 2026-11-28). If one is ever added, this check has to move client-side | `wt_site_banner()` |
 
 All of it lives in `includes/template/site-banner.php`, with tests in `tests/unit/SiteBannerTest.php`.
@@ -22,8 +22,10 @@ Options page `site-banner` (`ui_options_page_wt_site_banner.json`), group `group
 
 | Field | Notes |
 |---|---|
+| `template` | `strip` (the default) or `appeal` (plan 1.5). A row saved before templates existed is a strip. The template changes only how a banner renders: picking, scheduling, dismissal and events are the same for both (`wt_site_banner_template()`) |
 | `banner_id` | A slug, set once, unique in the list. Analytics and dismissals key on it |
-| `message` | Plain text, up to 100 characters |
+| `message` | Plain text, up to 100 characters. An appeal shows it as its headline |
+| `body` | Appeal only, required: plain paragraphs separated by blank lines, no length limit (editors keep it short) |
 | `cta_label` | Up to 24 characters |
 | `cta_type` | `link` or `form` |
 | `cta_url` | For a link. Same tab |
@@ -34,9 +36,11 @@ Options page `site-banner` (`ui_options_page_wt_site_banner.json`), group `group
 
 `header.php` includes `modules/banners/banner--site.php` as the first child of the sticky `.wt_masthead`; styles are in `stylus/require/banner--site.styl`. About 50px tall on desktop: the message at 16px, with any text before its first colon (within 40 characters) set bold as a lead-in (`wt_site_banner_message_parts()`), and a yellow pill button that doesn't look like the nav. On phones the message wraps beside the button.
 
-**Dismiss.** The × stores the banner ID in localStorage (`wt_site_banner_dismissed`, a JSON list of the last 20 IDs) and hides the strip. On later pages, an inline script printed early in `<head>` (`wt_site_banner_head_script()`) adds `wt-site-banner-dismissed` to `<html>` before the body renders, so a dismissed banner never flashes. A new banner ID shows again; edited copy under the same ID stays dismissed. If storage is blocked, the banner hides for that page only.
+**Dismiss.** The × stores the banner ID in sessionStorage (`wt_site_banner_dismissed`, a JSON list of the last 20 IDs) and hides the strip for the rest of the visit. On later pages of that visit, an inline script printed early in `<head>` (`wt_site_banner_head_script()`) adds `wt-site-banner-dismissed` to `<html>` before the body renders, so a dismissed banner never flashes. A new visit shows it again: a new tab, or the site reopened after the tab was closed (decided 2026-12-02, so a running banner is seen once per visit, not dismissed for good; dismissals made earlier in localStorage are cleared on the next page view). Within a visit, a new banner ID shows again; edited copy under the same ID stays dismissed. If storage is blocked, the banner hides for that page only.
 
 **Events.** `js/site-banner.js` pushes `site_banner_view` (once per page, when the banner is visible), `site_banner_click` and `site_banner_dismiss` (`banner_id`, `cta_type`) to the data layer. A donation-form button also carries `data-cta-location="site-banner"`, so it counts in `donate_cta_click`.
+
+**Appeal** (plan 1.5). `header.php` renders an appeal *above* `.wt_masthead`, in the page flow, so it scrolls away while the header stays sticky; a strip stays inside the masthead. The message becomes the headline (display face, 28px), the body follows as paragraphs (`wt_site_banner_paragraphs()`: split on blank lines, a single line break kept), then the same yellow button and ×. On phones only the headline and button show; "Read more" (`.wt_site-banner__more`, toggled by `js/site-banner.js`, with `aria-expanded`) opens the body. Dismissal and the three events are the same as a strip's.
 
 *Setup outside the code:* in GTM, two data-layer variables (`banner_id`, `cta_type`), custom-event triggers on `site_banner_view`, `site_banner_click` and `site_banner_dismiss`, and a GA4 event tag for each; in GA4, `banner_id` registered as a custom dimension. Check in GTM preview on staging first.
 
