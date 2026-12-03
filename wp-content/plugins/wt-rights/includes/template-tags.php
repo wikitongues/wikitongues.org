@@ -7,12 +7,21 @@
  */
 
 /**
+ * Whether this request is the hub and the hub is open. The hub opens with the
+ * first imported release: before that it is a 404, so nothing about the report
+ * is public until the release schedule calls for it.
+ */
+function wt_rights_is_hub(): bool {
+	return (bool) get_query_var( 'wt_rights_hub' ) && (bool) wt_rights_regions();
+}
+
+/**
  * Sends the hub URL to the theme's hub template and gives it a title.
  *
  * @param string $template The template WordPress chose.
  */
 function wt_rights_hub_template( string $template ): string {
-	if ( ! get_query_var( 'wt_rights_hub' ) ) {
+	if ( ! wt_rights_is_hub() ) {
 		return $template;
 	}
 	$hub = locate_template( 'template-rights-hub.php' );
@@ -27,7 +36,7 @@ add_filter( 'template_include', 'wt_rights_hub_template' );
  * @return array<string, string>
  */
 function wt_rights_hub_title( array $parts ): array {
-	if ( get_query_var( 'wt_rights_hub' ) ) {
+	if ( wt_rights_is_hub() ) {
 		$parts['title'] = wt_rights_report_title();
 	}
 	return $parts;
@@ -35,12 +44,12 @@ function wt_rights_hub_title( array $parts ): array {
 add_filter( 'document_title_parts', 'wt_rights_hub_title' );
 
 /**
- * The hub is not a 404, though the main query behind it lists nothing.
+ * An open hub is not a 404, though the main query behind it lists nothing.
  *
  * @param bool $preempt Whether another filter already handled the 404.
  */
 function wt_rights_hub_not_404( bool $preempt ): bool {
-	return get_query_var( 'wt_rights_hub' ) ? true : $preempt;
+	return wt_rights_is_hub() ? true : $preempt;
 }
 add_filter( 'pre_handle_404', 'wt_rights_hub_not_404' );
 
