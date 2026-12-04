@@ -24,7 +24,7 @@
  */
 function wt_rights_page_context(): ?array {
 	$context = null;
-	if ( get_query_var( 'wt_rights_hub' ) ) {
+	if ( wt_rights_is_hub() ) {
 		$context = array( 'rights_page' => 'hub' );
 	} elseif ( is_page_template( 'template-rights-project.php' ) ) {
 		$context = array( 'rights_page' => 'project' );

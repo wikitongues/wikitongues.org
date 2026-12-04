@@ -88,4 +88,30 @@ class TemplateTagsTest extends TestCase {
 
 		$this->assertSame( '', wt_rights_embargo_notice( 5 ) );
 	}
+
+	public function test_the_hub_is_open_once_a_release_has_regions() {
+		WP_Mock::userFunction( 'get_query_var' )->with( 'wt_rights_hub' )->andReturn( '1' );
+		WP_Mock::userFunction( 'get_terms' )->andReturn( array( Mockery::mock( 'WP_Term' ) ) );
+		WP_Mock::userFunction( 'locate_template' )->andReturn( '/theme/template-rights-hub.php' );
+
+		$this->assertTrue( wt_rights_is_hub() );
+		$this->assertTrue( wt_rights_hub_not_404( false ) );
+		$this->assertSame( '/theme/template-rights-hub.php', wt_rights_hub_template( '/theme/index.php' ) );
+	}
+
+	public function test_the_hub_is_a_404_before_any_release() {
+		WP_Mock::userFunction( 'get_query_var' )->with( 'wt_rights_hub' )->andReturn( '1' );
+		WP_Mock::userFunction( 'get_terms' )->andReturn( array() );
+
+		$this->assertFalse( wt_rights_is_hub() );
+		$this->assertFalse( wt_rights_hub_not_404( false ) );
+		$this->assertSame( '/theme/404.php', wt_rights_hub_template( '/theme/404.php' ) );
+		$this->assertSame( array( 'title' => 'Page not found' ), wt_rights_hub_title( array( 'title' => 'Page not found' ) ) );
+	}
+
+	public function test_other_pages_are_not_the_hub() {
+		WP_Mock::userFunction( 'get_query_var' )->with( 'wt_rights_hub' )->andReturn( '' );
+
+		$this->assertFalse( wt_rights_is_hub() );
+	}
 }
