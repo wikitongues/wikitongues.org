@@ -31,6 +31,7 @@ class AnalyticsTest extends TestCase {
 
 	public function test_the_hub_pushes_its_page_type() {
 		WP_Mock::userFunction( 'get_query_var' )->with( 'wt_rights_hub' )->andReturn( '1' );
+		WP_Mock::userFunction( 'get_terms' )->andReturn( array( Mockery::mock( 'WP_Term' ) ) );
 		WP_Mock::userFunction( 'current_user_can' )->andReturn( false );
 		$visitor = Mockery::mock( 'WP_User' );
 		$visitor->shouldReceive( 'exists' )->andReturn( false );
