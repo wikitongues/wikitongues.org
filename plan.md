@@ -303,6 +303,42 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Open:** the hero has no deck until the release brings `front_matter.summary`; acceptable for eight days?
 
+##### Project page before the announcement (spec, 2026-12-05, for approval)
+
+**Decision needed:** make the live project page sell the 10 December announcement, without exposing anything that waits for a release. Two parts are content edits in wp-admin; three need a small code PR. The audit behind it: [Language Rights: marketing before each release](https://claude.ai/artifact/K8EBZDoP8RNEVTJNjcs3NY) (private page; ask Frederico for access).
+
+**Glossary.** *Deck*: the line under the hero title. *Share card*: what a link shows on social media and in email (`og:` tags). *Signup button*: the "Get release updates" link that opens the Mailchimp dialog.
+
+**Rules**
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | The share card uses the page's own Metadata fields (sharing image, title, description; SEO description). They exist on every page already | Content, wp-admin |
+| 2 | The deck shows the release's `front_matter.summary` when a release has one; before that, the page's excerpt; with neither, no deck | Code: excerpt support on pages, template fallback |
+| 3 | The signup button's label can differ per placement. The project page uses its own label; the hub, region pages and schedule keep "Get release updates" | Code: optional label on `wt_rights_updates_button()` |
+| 4 | The jump links show only when there are three or more | Code: `modules/rights/jumpnav.php` |
+| 5 | Copy before 10 December may use scope, method, people and dates already public. Nothing from any country's report, and no release dates beyond 10 December | Content; Kristen approves |
+| 6 | The page links its FAQs in a short "Questions" list in the content | Content, wp-admin |
+
+**Example cases**
+
+| State | Deck | Signup label | Jump links |
+|---|---|---|---|
+| Today, no release, excerpt set | The excerpt, e.g. "The first worldwide, country-by-country assessment of language rights. Announced 10 December." | Project label | Hidden (2 links) |
+| Today, no excerpt | None (as now) | Project label | Hidden |
+| 10 December, release with a summary | The release's summary | Project label | Shown (about, white paper, support, schedule) |
+| Region page, any state | Unchanged | "Get release updates" | Unchanged |
+
+**Display.** No layout change: the hero gains a deck, the button reads differently, two jump links disappear. The share image is 1200×630, under 1 MB (the head template's guidance).
+
+**Open questions**
+
+1. **Kristen:** the excerpt, the project signup label (proposed: "Be the first to read each region") and the rewritten copy. Does she write them, or edit a draft from us?
+2. Which scope numbers are public now (countries and places, regions, milestones)?
+3. The share image: a photograph from the archive now, and the seven-region map once it exists?
+
+**Out of scope.** The seven-region map and the "Next region" panel (10 December onward, separate specs); any change to the release dates or to what a release contains. `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
+
 ##### Open questions
 
 1. **Kristen:** approve the editorial contract, the Held status and the Changes table in [docs/language-rights.md](docs/language-rights.md).
