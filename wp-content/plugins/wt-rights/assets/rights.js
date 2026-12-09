@@ -9,6 +9,10 @@
  *   endpoint, and pushes rights_updates_subscribed on success. If Mailchimp
  *   can't be reached, the next submit posts the form in a new tab as before.
  * - The sticky "On this page" bar sits under the site's sticky masthead.
+ * - On the project page's contact sheet, the next milestone's date gains
+ *   "Today", "Tomorrow" or "In N days" when it is a week away or less,
+ *   counted in Eastern time like the release dates. Done in the browser so a
+ *   cached page never shows a stale count; without scripts the date stays.
  */
 ( function () {
 	'use strict';
@@ -111,6 +115,32 @@
 		text     = text.replace( /^\d+ - /, '' ).trim();
 		return text || 'Something went wrong. Please try again.';
 	}
+
+	// Whole days from today in Eastern time to a Y-m-d date.
+	function daysUntil( ymd, now ) {
+		var parts = {};
+		new Intl.DateTimeFormat( 'en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric' } )
+			.formatToParts( now || new Date() )
+			.forEach( function ( part ) {
+				parts[ part.type ] = +part.value;
+			} );
+		var then = String( ymd ).split( '-' );
+		if ( 3 !== then.length || ! parts.year ) {
+			return NaN;
+		}
+		return Math.round( ( Date.UTC( +then[0], then[1] - 1, +then[2] ) - Date.UTC( parts.year, parts.month - 1, parts.day ) ) / 86400000 );
+	}
+
+	document.querySelectorAll( '[data-rights-date]' ).forEach( function ( label ) {
+		var days = daysUntil( label.getAttribute( 'data-rights-date' ) );
+		if ( isNaN( days ) || days < 0 || days > 7 ) {
+			return;
+		}
+		var when   = 0 === days ? 'Today' : ( 1 === days ? 'Tomorrow' : 'In ' + days + ' days' );
+		var number = label.getAttribute( 'data-rights-number' ) || '';
+		var date   = label.textContent.replace( /^\d+\s*·\s*/, '' );
+		label.textContent = ( number ? number + ' · ' : '' ) + when.toUpperCase() + ' · ' + date;
+	} );
 
 	var header = document.querySelector( '.wt_masthead' );
 	function setOffset() {

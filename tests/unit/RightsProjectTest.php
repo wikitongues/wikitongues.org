@@ -94,35 +94,15 @@ class RightsProjectTest extends TestCase {
 		$this->assertFalse( $page['frames'][1]['marked'] );
 	}
 
-	public function test_people_need_a_name_and_faqs_an_id() {
+	public function test_people_and_faqs_are_post_ids() {
 		$page = wt_rights_project_clean(
 			array(
-				'rights_people' => array(
-					array(
-						'photo' => '17',
-						'name'  => 'Kristen',
-						'role'  => 'Research lead',
-					),
-					array(
-						'photo' => 18,
-						'name'  => '',
-						'role'  => 'Unnamed',
-					),
-				),
+				'rights_people' => array( 12, '13', 'nope', 0 ),
 				'rights_faqs'   => array( 7, '8', 'nope', 0 ),
 			)
 		);
 
-		$this->assertSame(
-			array(
-				array(
-					'photo' => 17,
-					'name'  => 'Kristen',
-					'role'  => 'Research lead',
-				),
-			),
-			$page['people']
-		);
+		$this->assertSame( array( 12, 13 ), $page['people'] );
 		$this->assertSame( array( 7, 8 ), $page['faqs'] );
 	}
 
@@ -149,5 +129,104 @@ class RightsProjectTest extends TestCase {
 		$this->assertStringContainsString( 'class="wt-rights__updates wt-rights__updates--button"', $link );
 		$this->assertStringContainsString( 'data-rights-updates="project"', $link );
 		$this->assertStringContainsString( '>Be the first to read each region<', $link );
+	}
+	/** Nine placeholders as typed on 9 December: 01 marked. */
+	private function placeholders(): array {
+		$frames = array(
+			array(
+				'label'  => '01 · 10 DEC',
+				'title'  => 'Announcement and white paper',
+				'marked' => true,
+			),
+		);
+		for ( $n = 2; $n <= 8; $n++ ) {
+			$frames[] = array(
+				'label'  => sprintf( '%02d', $n ),
+				'title'  => 'Region',
+				'marked' => false,
+			);
+		}
+		$frames[] = array(
+			'label'  => '09',
+			'title'  => 'Global report',
+			'marked' => false,
+		);
+		return $frames;
+	}
+
+	/** The release on 10 December: announcement past, no region released. */
+	private function milestones( array $done = array() ): array {
+		$names      = array(
+			2 => 'South and Central Asia',
+			3 => 'Europe',
+			4 => 'Middle East and North Africa',
+			5 => 'East and Southern Africa',
+			6 => 'East Asia and Pacific',
+			7 => 'West and Central Africa',
+			8 => 'Americas',
+		);
+		$milestones = array(
+			1 => array(
+				'date'  => '2026-12-10',
+				'title' => 'Announcement and white paper',
+				'done'  => true,
+				'url'   => '',
+			),
+		);
+		foreach ( $names as $n => $name ) {
+			$milestones[ $n ] = array(
+				'date'  => '2027-01-' . sprintf( '%02d', 10 + $n ),
+				'title' => $name,
+				'done'  => in_array( $n, $done, true ),
+				'url'   => in_array( $n, $done, true ) ? 'https://wikitongues.org/language-rights/report/' . $n . '/' : '',
+			);
+		}
+		$milestones[9] = array(
+			'date'  => '2027-08-25',
+			'title' => 'Global report',
+			'done'  => false,
+			'url'   => '',
+		);
+		return $milestones;
+	}
+
+	public function test_before_a_release_the_sheet_shows_the_placeholders() {
+		$frames = wt_rights_sheet_frames( $this->placeholders(), array() );
+
+		$this->assertCount( 9, $frames );
+		$this->assertSame( array( '01 · 10 DEC', 'Announcement and white paper', 'next', '', '', '' ), array_values( $frames[0] ) );
+		$this->assertSame( 'Region', $frames[1]['title'] );
+		$this->assertSame( 'upcoming', $frames[1]['state'] );
+	}
+
+	public function test_no_placeholders_and_no_release_means_no_sheet() {
+		$this->assertSame( array(), wt_rights_sheet_frames( array(), array() ) );
+	}
+
+	public function test_on_announcement_day_the_release_fills_every_frame() {
+		$frames = wt_rights_sheet_frames( $this->placeholders(), $this->milestones() );
+
+		$this->assertSame( 'done', $frames[0]['state'] );
+		$this->assertSame( array( '02 · 12 JAN 2027', 'South and Central Asia', 'next', '', '02', '2027-01-12' ), array_values( $frames[1] ) );
+		$this->assertSame( 'upcoming', $frames[2]['state'] );
+		$this->assertSame( '09 · 25 AUG 2027', $frames[8]['label'] );
+	}
+
+	public function test_a_released_region_is_done_and_the_next_moves_on() {
+		$frames = wt_rights_sheet_frames( $this->placeholders(), $this->milestones( array( 2 ) ) );
+
+		$this->assertSame( array( 'done', 'done', 'next', 'upcoming' ), array_column( array_slice( $frames, 0, 4 ), 'state' ) );
+		$this->assertSame( 'https://wikitongues.org/language-rights/report/2/', $frames[1]['url'], 'A released region links to its page.' );
+	}
+
+	public function test_a_milestone_the_release_lacks_keeps_its_placeholder() {
+		$milestones = $this->milestones();
+		unset( $milestones[1] ); // A release without the announcement date.
+
+		$frames = wt_rights_sheet_frames( $this->placeholders(), $milestones );
+
+		$this->assertSame( '01 · 10 DEC', $frames[0]['label'] );
+		$this->assertSame( 'upcoming', $frames[0]['state'], 'With release data, the placeholder flag no longer marks.' );
+		$this->assertSame( 'next', $frames[1]['state'] );
 	}
 }

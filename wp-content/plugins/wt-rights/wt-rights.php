@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WT_RIGHTS_VERSION', '0.2.0' );
+define( 'WT_RIGHTS_VERSION', '0.2.1' );
 define( 'WT_RIGHTS_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once WT_RIGHTS_DIR . 'includes/structure.php';

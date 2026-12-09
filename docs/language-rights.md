@@ -148,7 +148,7 @@ The hub shows no global findings before the Complete Edition (decision 2026-11-1
 
 ### The public schedule
 
-One component (`modules/rights/schedule.php`) renders the schedule on the project page and the hub. It numbers *milestones*, not releases: the project announcement is 01, each region its release order + 1 (South and Central Asia is 02), the Complete Edition 09; region pages read `02 / 09`. Release numbers (`2027.1`…) are internal and unchanged. The announcement row appears when the release's `front_matter.announcement.release_date` is set, with "Read the white paper" when `paper_url` is. The exporter doesn't write `announcement` yet: until it reads it from the front-matter Doc or the Publishing Docs table, add it to the release file by hand.
+One component (`modules/rights/schedule.php`) renders the schedule on the hub; the project page shows the contact sheet instead. It numbers *milestones*, not releases: the project announcement is 01, each region its release order + 1 (South and Central Asia is 02), the Complete Edition 09; region pages read `02 / 09`. Release numbers (`2027.1`…) are internal and unchanged. The announcement row appears when the release's `front_matter.announcement.release_date` is set, with "Read the white paper" when `paper_url` is. The exporter doesn't write `announcement` yet: until it reads it from the front-matter Doc or the Publishing Docs table, add it to the release file by hand.
 
 **The project page's own blocks** are fields in the ACF group "Template: Language Rights project" (`acf-json/group_wt_template_rights_project.json`), read through `wt_rights_project_fields()` in `includes/template/rights-project.php`. An empty field hides its block, so a deploy never changes the page by itself.
 
@@ -156,8 +156,8 @@ One component (`modules/rights/schedule.php`) renders the schedule on the projec
 |---|---|---|
 | Hero | Deck, Signup label | The deck (empty: the release summary); the words on the page's red signup buttons (empty: "Get release updates") |
 | Why | Kicker, Columns (≤3), Numbers (≤4) | After the page content, in the About section |
-| What comes next | Kicker, Heading, Intro, Contact sheet frames (≤9, one Marked) | The 3×3 contact sheet and a second signup button, only while no release is imported; the schedule replaces it |
-| Who is behind it | Kicker, Heading, People (photo, name, role) | Only people who agreed to be named |
+| What comes next | Kicker, Heading, Intro, Placeholder frames (≤9, one Marked) | The 3×3 contact sheet and a second signup button. Frame *n* shows milestone *n* from the release when it has one (`wt_rights_sheet_frames()`): released regions blue and linked, the next milestone marked in red; else the placeholder. A week out, `rights.js` puts "Today", "Tomorrow" or "In N days" (Eastern time) before the next milestone's date |
+| Who is behind it | Kicker, Heading, Intro, People (picked from the People post type) | Shows when it has a heading or people. Each card reads the person's `profile_picture`, title and `leadership_title` (`wt_rights_project_person()`) |
 | Questions | Kicker, Heading, FAQs | Links to the chosen FAQ posts |
 
 The jump links show only when there are three or more (`modules/rights/jumpnav.php`).
