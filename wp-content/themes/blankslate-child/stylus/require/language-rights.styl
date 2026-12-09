@@ -4,12 +4,9 @@
 // Translated from the review prototype (Nov 2026): full-width sections with a
 // $content-wide inner column, a sticky "On this page" bar, bordered cards and
 // boxes. Colours, sizes and the editorial mixins come from global.styl
-// (plan.md 7.8). $rights-note is the report's own link colour until the site
-// decides between it and $blue().
+// (plan.md 7.8). Links and notes use the brand blue, $blue().
 
-$rights-note = #54479e
-
-rights-kicker(color = $rights-note)
+rights-kicker(color = $blue())
 	eyebrow(color)
 	margin 0 0 15px
 
@@ -17,7 +14,7 @@ rights-kicker(color = $rights-note)
 		text-decoration underline
 
 rights-link()
-	color $rights-note
+	color $blue()
 	text-decoration underline
 	text-underline-offset 3px
 	text-decoration-thickness 1px
@@ -114,7 +111,7 @@ rights-link()
 			font-size $type-lead !important
 
 	&__hero-link, &__back
-		text--strong($rights-note)
+		text--strong($blue())
 		font-size $type-small
 
 	&__back
@@ -269,7 +266,7 @@ rights-link()
 		font-size $type-small
 
 		a
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		details
@@ -277,7 +274,7 @@ rights-link()
 			margin 0
 
 		summary
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		ul
@@ -291,12 +288,229 @@ rights-link()
 				line-height 1.6
 
 	&__updates
-		text--strong($rights-note) !important
+		text--strong($blue()) !important
 		background none
 		border 0
 		padding 0
 		cursor pointer
 		font-size $type-small
+
+		// The project page's signup: a filled button, like the donate button in red
+		&--button
+			display inline-block
+			padding 12px 20px
+			background $red
+			color $parchment !important
+			font-size $type-body
+			text-decoration none !important
+
+			&:hover
+				background $black
+
+	// Project page: why, numbers, contact sheet, people, questions
+	&__why
+		display grid
+		grid-template-columns repeat(3, minmax(0, 1fr))
+		gap $space(4)
+		margin-top $space(4)
+
+		h3
+			text--strong($black)
+			font-size $type-lead
+			line-height 1.3
+			margin $space(1) 0
+
+		p
+			font-size $type-body
+			line-height 1.6
+
+		@media (max-width: $tablet)
+			grid-template-columns 1fr
+			gap $space(3)
+
+	&__why-label
+		eyebrow($red-text)
+		margin 0
+
+	&__figures
+		display grid
+		grid-template-columns repeat(auto-fit, minmax(180px, 1fr))
+		margin $space(4) 0 0
+		border-top 1px solid $black
+		border-bottom 1px solid $rule
+
+		div
+			padding 20px 24px 22px 0
+
+		dt
+			text--header($black)
+			font-size clamp(36px, 4vw, 48px)
+			line-height 1
+			margin-bottom $space(1)
+
+		dd
+			text--body($grey-65)
+			font-size $type-small
+			line-height 1.45
+			margin 0
+			max-width 26ch
+
+	// Nine frames, 3×3, on a black strip with sprocket edges
+	&__sheet
+		list-style none
+		display grid
+		grid-template-columns repeat(3, minmax(0, 1fr))
+		gap 12px
+		margin $space(4) 0 0
+		padding 30px 18px
+		background $black
+		position relative
+
+		&:before, &:after
+			content ''
+			position absolute
+			left 18px
+			right 18px
+			height 8px
+			background repeating-linear-gradient(90deg, $parchment 0 8px, transparent 8px 16px)
+			opacity .5
+
+		@media (max-width: $mobile)
+			gap $space(1)
+			padding 24px 12px
+
+		&:before
+			top 11px
+
+		&:after
+			bottom 11px
+
+	&__frame
+		aspect-ratio 16 / 9
+		background #1d1c1a
+		padding 16px
+		display flex
+		flex-direction column
+		justify-content space-between
+		box-sizing border-box
+
+		small
+			eyebrow($grey-50)
+			font-size $type-label
+			letter-spacing .08em
+
+		span
+			text--header($grey-25)
+			font-size clamp(15px, 2.2vw, 26px)
+			line-height 1.2
+
+		a
+			display flex
+			flex-direction column
+			justify-content space-between
+			height 100%
+			margin -16px
+			padding 16px
+			color inherit
+			text-decoration none
+
+			&:hover span
+				text-decoration underline
+
+		// Released: brand blue
+		&.is-done
+			background $blue()
+
+			small
+				color $blue(30)
+
+			span
+				color $parchment
+
+		// The next milestone: parchment, marked in red
+		&.is-next
+			background $parchment
+			outline 3px solid $red
+			outline-offset 3px
+
+			small
+				color $red-text
+
+			span
+				color $black
+
+		@media (max-width: $mobile)
+			aspect-ratio auto
+			min-height 76px
+			gap 6px
+			padding 8px
+
+			a
+				margin -8px
+				padding 8px
+
+			small
+				font-size 10px
+				letter-spacing .04em
+
+			span
+				font-size 12px
+
+	&__sheet-cta
+		margin $space(5) 0 0
+
+	&__people
+		list-style none
+		padding 0
+		margin $space(3) 0 0
+		display grid
+		grid-template-columns repeat(4, minmax(0, 1fr))
+		gap $space(3)
+
+		li
+			border-top 1px solid $black
+			padding-top 12px
+
+		img
+			display block
+			width 100%
+			max-width 180px
+			height auto
+			aspect-ratio 1
+			object-fit cover
+			margin-bottom 10px
+
+		strong
+			display block
+			text--strong($black)
+			font-size 15px
+
+		span
+			text--body($grey-65)
+			font-size $type-small
+
+		@media (max-width: $tablet)
+			grid-template-columns repeat(2, minmax(0, 1fr))
+
+	&__questions
+		list-style none
+		columns 2
+		column-gap 40px
+		padding 0
+		margin $space(3) 0 0
+
+		li
+			break-inside avoid
+			border-top 1px solid $rule
+			padding 12px 0
+			font-size $type-body
+			line-height 1.45
+
+		a
+			rights-link()
+
+		@media (max-width: $mobile)
+			columns 1
 
 	// Donate band
 	&__support
@@ -629,7 +843,7 @@ rights-link()
 		margin-top $space(2)
 
 		summary
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		table
@@ -679,7 +893,7 @@ rights-link()
 				font-size $type-label
 
 		a
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-body
 
 		.wt-rights__trend
@@ -780,7 +994,7 @@ rights-link()
 		margin $space(3) 0 0
 
 		> div
-			border-top 2px solid $rights-note
+			border-top 2px solid $blue()
 			padding 12px 0 4px
 
 		dt
@@ -848,7 +1062,7 @@ rights-link()
 			border-top 1px solid $rule
 
 			summary
-				text--strong($rights-note)
+				text--strong($blue())
 				font-size $type-small
 
 			p
@@ -925,7 +1139,7 @@ rights-link()
 		margin 12px 0 24px
 
 		summary
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		ol
@@ -960,7 +1174,7 @@ rights-link()
 		gap $space(2)
 
 		a
-			color $rights-note
+			color $blue()
 			text-decoration none
 
 			&:hover
@@ -971,7 +1185,7 @@ rights-link()
 			font-size 12px
 
 		strong
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-body
 
 		@media (max-width: $mobile)
@@ -1049,6 +1263,9 @@ rights-link()
 		font-size $type-lead
 		cursor pointer
 		focus-ring()
+
+	&__form
+		margin-top $space(2)
 
 	&__fields
 		display flex
