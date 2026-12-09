@@ -103,6 +103,7 @@ final class Importer {
 			update_term_meta( $term_id, 'release_date', (string) ( $region['release_date'] ?? '' ) );
 			update_term_meta( $term_id, 'forthcoming', wp_slash( (string) wp_json_encode( $region['forthcoming'] ) ) );
 			update_term_meta( $term_id, 'nations', wp_slash( (string) wp_json_encode( $region['nations'] ?? array() ) ) );
+			update_term_meta( $term_id, 'nation_ids', wp_slash( (string) wp_json_encode( array_values( (array) ( $region['nation_ids'] ?? array() ) ) ) ) );
 			self::write_overview( $term_id, Editorial::overview( $region ) );
 			$ids[ (string) $region['key'] ] = $term_id;
 		}

@@ -61,4 +61,11 @@ class DisplayTest extends TestCase {
 		$this->assertSame( '<span class="wt-rights__trend" data-trend="negative">Negative</span>', wt_rights_trend_badge( 'negative' ) );
 		$this->assertSame( '', wt_rights_trend_badge( '' ) );
 	}
+
+	/** Plan 2.2, "Release data: nation IDs": the release's list wins, sorted and unique. */
+	public function test_region_places_come_from_the_releases_nation_ids() {
+		WP_Mock::userFunction( 'get_term_meta' )->with( 7, 'nation_ids', true )->andReturn( '["recB","recA","recB"]' );
+
+		$this->assertSame( array( 'recA', 'recB' ), wt_rights_region_places( 7 ) );
+	}
 }

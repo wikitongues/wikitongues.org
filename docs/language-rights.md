@@ -191,7 +191,7 @@ One row per country or place.
 | Status quo ante | negative / neutral / positive |
 | Trending direction | negative / neutral / positive |
 | Credit line *(new)* | The researchers' names exactly as printed, e.g. "Kristen Tcherneshoff and Jane Doe". Empty means uncredited. The Author(s) select stays for internal tracking |
-| Archive Nation ID *(new, synced)* | The Nation's record ID in the archive base, carried into this base by the Nations sync. Needed because a synced table gives its records new IDs; see [Links](#links-between-reports-and-territories) |
+| Archive Nation ID *(new, synced; a lookup through Nation)* | The Nation's record ID in the archive base, carried into this base by the Nations sync. Needed because a synced table gives its records new IDs; see [Links](#links-between-reports-and-territories). The exporter writes it on each report (`archive_nation_id`) and lists every row's ID per region (`nation_ids`), Completed or not. A row without one is left out, and `export` warns with its name. Built in the sandbox 2026-12-09 (`config/airtable.php`); the real base's field ID goes into the `production` map once it exists |
 
 All indicator and rating fields are required for a Completed row.
 
@@ -341,7 +341,7 @@ It reads and reports; it never edits. The exporter's own checks remain the gate.
 
 ## Links between reports and territories
 
-**Maps.** Region and country pages draw their maps with wt-maps (docs/maps.md), from the reports' Archive Nation IDs. A country uses its territory's map. Each region with two or more mapped countries adds a map set through the `wt_maps_extra_sets` filter, so `wp wt-maps export` and `doctor` include it; build it with `node build.mjs --only=<key>` and commit `maps/`. A region or report without IDs shows no map.
+**Maps.** Region and country pages draw their maps with wt-maps (docs/maps.md), from the region's `nation_ids` (term meta, written by the import), else the reports' Archive Nation IDs. A country uses its territory's map. Each region with two or more mapped countries adds a map set through the `wt_maps_extra_sets` filter, so `wp wt-maps export` and `doctor` include it; build it with `node build.mjs --only=<key>` and commit `maps/`. A region or report without IDs shows no map.
 
 - **Report → territory.** Each country report links to its territory page (`/territories/{region}/{territory}/`). Plan 6.8 may turn some non-ISO places (Abkhazia, Transnistria) into subdivisions without pages; their reports then link to the parent territory, or to nothing.
 - **Territory → report.** Each territory page with a Released report shows a block linking to it, with the headline sentence and the five answers. An Upcoming or Embargoed report shows nothing.

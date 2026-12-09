@@ -33,13 +33,22 @@ function wt_rights_region_overview( int $term_id ): ?array {
 }
 
 /**
- * The archive Nation record IDs of a region's reports, whatever their status.
+ * The archive Nation record IDs of a region's countries, whatever their status:
+ * the release's `nation_ids`, else its reports' IDs.
  * IDs only, so nothing embargoed shows; the map draws the region's outline.
  *
  * @param int $term_id A region term.
  * @return list<string> Sorted.
  */
 function wt_rights_region_places( int $term_id ): array {
+	// The release's list covers every country, Completed or not (plan 2.2,
+	// "Release data: nation IDs"); older releases have only the reports' IDs.
+	$listed = json_decode( (string) get_term_meta( $term_id, 'nation_ids', true ), true );
+	if ( is_array( $listed ) && $listed ) {
+		$listed = array_values( array_unique( array_map( 'strval', $listed ) ) );
+		sort( $listed );
+		return $listed;
+	}
 	$ids    = get_posts(
 		array(
 			'post_type'        => 'rights_reports',

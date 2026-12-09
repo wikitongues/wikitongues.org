@@ -346,4 +346,74 @@ class ExporterTest extends TestCase {
 		$shape = static fn( array $base ): array => array_map( static fn( array $table ): array => array_keys( $table['fields'] ), array_diff_key( $base, array( 'base' => true ) ) );
 		$this->assertSame( $shape( $bases['sandbox'] ), $shape( $bases['production'] ) );
 	}
+
+	public function test_a_row_reads_its_archive_nation_id() {
+		$fields = ( require __DIR__ . '/../../../wp-content/plugins/wt-rights/config/airtable.php' )['sandbox']['reports']['fields'];
+		$row    = Exporter::row(
+			array(
+				'id'     => 'recX',
+				'fields' => array( $fields['archive_nation'] => array( 'recArchive000001' ) ),
+			),
+			$fields
+		);
+
+		$this->assertSame( 'recArchive000001', $row['archive_id'] );
+	}
+
+	public function test_a_base_without_the_field_reads_an_empty_id() {
+		$row = Exporter::row(
+			array(
+				'id'     => 'recX',
+				'fields' => array(),
+			),
+			array( 'name' => 'fldName' )
+		);
+
+		$this->assertSame( '', $row['archive_id'] );
+	}
+
+	/** Plan 2.2, "Release data: nation IDs": every row's ID, Completed or not, sorted. */
+	public function test_every_region_lists_its_nation_ids_whatever_their_status() {
+		$result = $this->exporter()->build(
+			array(
+				$this->row(
+					array(
+						'region'     => 'Europe',
+						'name'       => 'Eurland',
+						'record_id'  => 'recEur',
+						'archive_id' => 'recArchiveEur002',
+					)
+				),
+				$this->row(
+					array(
+						'region'     => 'Europe',
+						'name'       => 'Westland',
+						'record_id'  => 'recWes',
+						'status'     => 'In progress',
+						'archive_id' => 'recArchiveEur001',
+					)
+				),
+				$this->row(
+					array(
+						'region'    => 'Europe',
+						'name'      => 'Nowhere',
+						'record_id' => 'recNow',
+					)
+				),
+			),
+			null,
+			array( 'regions' => array( 'south-central-asia' ) )
+		);
+		$europe = $result['release']['regions'][1];
+
+		$this->assertSame( array( 'recArchiveEur001', 'recArchiveEur002' ), $europe['nation_ids'] );
+		$this->assertSame( array( 'Nowhere' ), $result['unlinked'] );
+		$this->assertSame( 0, $result['errors'] );
+	}
+
+	public function test_a_report_carries_its_archive_nation_id() {
+		$result = $this->exporter()->build( array( $this->row( array( 'archive_id' => 'recArchive000001' ) ) ), null, array( 'regions' => array( 'south-central-asia' ) ) );
+
+		$this->assertSame( 'recArchive000001', $result['release']['reports'][0]['archive_nation_id'] );
+	}
 }

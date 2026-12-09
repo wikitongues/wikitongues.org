@@ -399,7 +399,7 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 | # | Rule | Where |
 |---|---|---|
 | 1 | The exporter reads Archive Nation ID from each Reports row and writes it as `archive_nation_id` on each report | `class-exporter.php` |
-| 2 | Each region in the release lists `nation_ids`: the Archive Nation IDs of every row in it, Completed or not, sorted. A row without one is left out and reported as a warning, not an error | Exporter |
+| 2 | Each region in the release lists `nation_ids`: the Archive Nation IDs of every row in it, Completed or not, sorted. A row without one is left out; `export` warns with its name, never an error | Exporter, CLI |
 | 3 | The import stores `nation_ids` as region term meta, absolute state, like `nations` | `class-importer.php` |
 | 4 | Ship as patch `2027.1.1-schedule`: the same schedule plus IDs. A second import is a no-op | Release |
 
