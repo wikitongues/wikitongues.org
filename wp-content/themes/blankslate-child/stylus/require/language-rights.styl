@@ -339,7 +339,7 @@ rights-link()
 		color $red-text
 
 	&__paper-intro
-		max-width 48rem
+		max-width 790px
 
 		p
 			font-size $type-body
@@ -347,7 +347,7 @@ rights-link()
 			margin 0 0 18px
 
 	&__paper
-		max-width 50rem
+		max-width 820px
 		border-top 1.5px solid $black
 
 		summary
@@ -383,8 +383,13 @@ rights-link()
 			transform rotate(225deg)
 
 	&__paper-body
-		max-width 48rem
+		max-width 790px
 		padding 0 0 24px
+
+		// The report's heading reset (margin 0) outranks .wt_prose; give the
+		// pasted paper back the prose module's heading rhythm.
+		h3
+			margin 3.2rem 0 .8rem
 
 	&__paper-pdf
 		text--strong($blue())
