@@ -158,7 +158,7 @@ The page follows Kristen's launch prototype: hero, Why this matters, Background 
 |---|---|---|
 | Hero | Deck, Signup label | The deck (empty: the release summary); the red signup button's words (empty: "Get release updates"). The ring pattern behind the hero is CSS |
 | Why this matters | Kicker, Heading | Above the page content |
-| Background and method | Kicker, Intro, White paper text | Only from the release's announcement date (`wt_rights_paper_is_out()`), and only with text or a `paper_url`: the intro, then "Read the white paper", a disclosure holding the text and the PDF link |
+| Background and method | Kicker, Intro, White paper text, White paper PDF | When it has text or a PDF (the picked file, else the release's `paper_url`): the intro, then "Read the white paper", a disclosure holding the text and the PDF link |
 | Publication schedule | Heading, Intro | The schedule's heading and intro; the schedule shows once a release is imported |
 
 The jump links show only when there are three or more (`modules/rights/jumpnav.php`).

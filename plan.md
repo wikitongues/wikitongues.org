@@ -321,7 +321,7 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 | 2 | The deck is the page's Deck field; when it is empty, the release's `front_matter.summary`; with neither, no deck | Template |
 | 3 | The hero's signup is a red button labelled by the page's Signup label (empty: "Get release updates"). The hero carries the ring pattern from the prototype, in brand blue | Template, Stylus |
 | 4 | Blocks, in order: hero; Why this matters (kicker, heading, page content); Background and method; donate band; Publication schedule | Template |
-| 5 | The white paper block shows only once the release's announcement date has come (site time), so neither its text nor its link can go out early. Its disclosure holds the White paper text field, then the PDF link when the release has `paper_url` | Template |
+| 5 | The white paper block shows when it has text or the release has `paper_url`. Its disclosure holds the White paper text field, then the PDF link: the file picked in the page's White paper PDF field, else the release's `paper_url` | Template |
 | 6 | The schedule is `modules/rights/schedule.php`, with the page's heading and intro and a "Join the mailing list" link; on this page its cards carry no per-region buttons or nation lists. It shows only once a release is imported | Template, module arguments |
 | 7 | The jump links show only when there are three or more | `modules/rights/jumpnav.php` |
 | 8 | Copy may use scope, method, people and dates already public. Nothing from any country's report | Content; Kristen approves |
@@ -330,8 +330,8 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 | State | Why | White paper block | Schedule | Jump links |
 |---|---|---|---|---|
-| Today, production, no release | Shown | Hidden | Hidden | Why, Support (hidden: fewer than three) |
-| 9 December, staging, release with announcement 10 Dec | Shown | Hidden | 01–09, announcement first | Why, Support, Schedule |
+| Today, production, no release | Shown | Shown once its text is filled in | Hidden | Why, Support (hidden: fewer than three) |
+| 9 December, staging, release with announcement 10 Dec | Shown | Shown; PDF link once `paper_url` is set | 01–09, announcement first | Why, Support, Schedule |
 | 10 December, release imported | Shown | Shown; PDF link once `paper_url` is set | 01–09 | Why, White paper, Support, Schedule |
 | South and Central Asia released | Unchanged | Unchanged | 02 reads Released | Unchanged |
 
@@ -383,7 +383,8 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-09 | The next milestone's date turns relative a week out, beside the absolute date; Eastern time; computed in the browser | Builds anticipation where it matters; the date stays for press and planning; a cached page never shows a stale count (Frederico) |
 | 2026-12-09 | "Who is behind it" picks People posts instead of typed names, and shows with its heading alone | One record per person; their photo and title stay current (Frederico) |
 | 2026-12-09 | The contact sheet stays after the announcement: placeholders first, filled and marked from release data as milestones are scheduled and released | It shows the sequence progressing; supersedes rule 5's "the schedule replaces it". The schedule list leaves the project page as a duplicate; the hub keeps it (Frederico) |
-| 2026-12-09 | The project page follows Kristen's launch prototype: Why, Background and method (the white paper, shown from the announcement date), Support, the schedule. The contact sheet, columns, numbers, people and questions leave the page | One design the team signed off; supersedes the Prototype A rows above (Frederico) |
+| 2026-12-09 | The project page follows Kristen's launch prototype: Why, Background and method (the white paper), Support, the schedule. The contact sheet, columns, numbers, people and questions leave the page | One design the team signed off; supersedes the Prototype A rows above (Frederico) |
+| 2026-12-09 | The white paper block shows as soon as its text is filled in, not from 10 December | Supersedes 2026-12-04's hold on "Background and method" (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages

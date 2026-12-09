@@ -197,6 +197,26 @@
             "delay": 0
         },
         {
+            "aria-label": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "key": "field_wt_rp_paper_file",
+            "label": "White paper PDF",
+            "name": "rights_paper_file",
+            "type": "file",
+            "instructions": "The \"Download the white paper (PDF)\" link. Empty: the release's paper_url.",
+            "return_format": "id",
+            "library": "all",
+            "min_size": "",
+            "max_size": "",
+            "mime_types": "pdf"
+        },
+        {
             "key": "field_wt_rp_tab_schedule",
             "label": "Publication schedule",
             "name": "",
@@ -274,5 +294,5 @@
     "description": "Plan 2.2, the project page. Rendered by template-rights-project.php; an empty field hides its block.",
     "show_in_rest": 0,
     "display_title": "",
-    "modified": 1796830390
+    "modified": 1796830822
 }

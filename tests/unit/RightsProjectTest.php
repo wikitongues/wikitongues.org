@@ -2,8 +2,7 @@
 use WP_Mock\Tools\TestCase;
 
 /**
- * The Language Rights project page's fields, white paper gate and signup
- * button (plan 2.2, "Project page before the announcement"), against the
+ * The Language Rights project page's fields and signup button (plan 2.2, "Project page before the announcement"), against the
  * spec's example cases.
  */
 class RightsProjectTest extends TestCase {
@@ -42,11 +41,10 @@ class RightsProjectTest extends TestCase {
 		$this->assertSame( 'Seven regional releases. One global report.', $page['schedule_heading'] );
 	}
 
-	public function test_the_white_paper_waits_for_the_announcement_date() {
-		$this->assertFalse( wt_rights_paper_is_out( '', '2026-12-10' ), 'No release, no paper.' );
-		$this->assertFalse( wt_rights_paper_is_out( '2026-12-10', '2026-12-09' ), 'The day before.' );
-		$this->assertTrue( wt_rights_paper_is_out( '2026-12-10', '2026-12-10' ), 'Announcement day.' );
-		$this->assertTrue( wt_rights_paper_is_out( '2026-12-10', '2027-02-19' ) );
+	public function test_the_white_paper_pdf_is_an_attachment_id() {
+		$page = wt_rights_project_clean( array( 'rights_paper_file' => 412 ) );
+
+		$this->assertSame( '412', $page['paper_file'] );
 	}
 
 	public function test_the_signup_button_keeps_its_default_label_and_link_style() {

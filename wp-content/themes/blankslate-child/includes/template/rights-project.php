@@ -14,6 +14,7 @@ const WT_RIGHTS_PROJECT_TEXT = array(
 	'paper_kicker'     => 'rights_paper_kicker',
 	'paper_intro'      => 'rights_paper_intro',
 	'paper_text'       => 'rights_paper_text',
+	'paper_file'       => 'rights_paper_file',
 	'schedule_heading' => 'rights_schedule_heading',
 	'schedule_intro'   => 'rights_schedule_intro',
 );
@@ -48,15 +49,4 @@ function wt_rights_project_clean( array $raw ): array {
 		$clean[ $key ] = is_scalar( $value ) ? trim( (string) $value ) : '';
 	}
 	return $clean;
-}
-
-/**
- * Whether the white paper block may show: only once the release's
- * announcement date has come, so its text and link never go out early.
- *
- * @param string $announced_on Y-m-d from the release's front matter, or ''.
- * @param string $today        Y-m-d, the site's date.
- */
-function wt_rights_paper_is_out( string $announced_on, string $today ): bool {
-	return '' !== $announced_on && $announced_on <= $today;
 }

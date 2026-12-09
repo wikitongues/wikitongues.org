@@ -5,12 +5,13 @@
  * The project page for the Report on the Global State of Language Rights, at
  * /language-rights/, following Kristen's launch prototype (plan 2.2, "Project
  * page before the announcement"). Blocks in order: hero, why this matters (the
- * page content), background and method (the white paper, from the
- * announcement date), the donate band and the publication schedule.
+ * page content), background and method (the white paper), the donate band
+ * and the publication schedule.
  *
  * Each block's copy is edited in the ACF group "Template: Language Rights
- * project"; an empty field hides its block. The announcement date, the white
- * paper's PDF link and the schedule come from the imported release.
+ * project"; an empty field hides its block. The white paper PDF is picked
+ * there too (else the release's paper_url); the announcement date and the
+ * schedule come from the imported release.
  */
 get_header();
 
@@ -20,8 +21,9 @@ $wt_announced_on = (string) ( $wt_announcement['release_date'] ?? '' );
 $wt_paper_url    = (string) ( $wt_announcement['paper_url'] ?? '' );
 $wt_page         = wt_rights_project_fields( (int) get_queried_object_id() );
 $wt_deck         = '' !== $wt_page['deck'] ? $wt_page['deck'] : (string) ( $wt_front['summary'] ?? '' );
-$wt_paper_out    = wt_rights_paper_is_out( $wt_announced_on, wp_date( 'Y-m-d' ) )
-	&& ( '' !== $wt_page['paper_text'] || '' !== $wt_paper_url );
+$wt_paper_file   = (int) $wt_page['paper_file'] > 0 ? (string) wp_get_attachment_url( (int) $wt_page['paper_file'] ) : '';
+$wt_paper_pdf    = '' !== $wt_paper_file ? $wt_paper_file : $wt_paper_url;
+$wt_paper_out    = '' !== $wt_page['paper_text'] || '' !== $wt_paper_pdf;
 $wt_has_schedule = (bool) wt_rights_regions();
 
 $wt_toc = array( 'why' => 'Why this matters' );
@@ -79,8 +81,8 @@ if ( $wt_has_schedule ) {
 					<summary data-rights-paper="project-open">Read the white paper</summary>
 					<div class="wt-rights__paper-body wt_prose">
 						<?php echo wp_kses_post( $wt_page['paper_text'] ); ?>
-						<?php if ( '' !== $wt_paper_url ) : ?>
-							<p><a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper_url ); ?>" data-rights-paper="project">Download the white paper (PDF)</a></p>
+						<?php if ( '' !== $wt_paper_pdf ) : ?>
+							<p><a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper_pdf ); ?>" data-rights-paper="project">Download the white paper (PDF)</a></p>
 						<?php endif; ?>
 					</div>
 				</details>
