@@ -231,6 +231,7 @@ function wt_rights_updates_button( string $region, string $label = '', bool $but
  * rights.js submits it in the page, through Mailchimp's JSONP endpoint; without
  * scripts it posts to Mailchimp in a new tab. WT_RIGHTS_MAILCHIMP_TAG, when
  * set to a Mailchimp tag ID, marks the subscriber as a Language Rights signup.
+ * The audience requires a first name (FNAME), so the dialog asks for one.
  */
 function wt_rights_updates_dialog(): void {
 	if ( null === wt_rights_page_context() || ! function_exists( 'get_field' ) ) {
@@ -251,6 +252,8 @@ function wt_rights_updates_dialog(): void {
 		</div>
 		<p>Join Wikitongues’ mailing list for regional and global release announcements.</p>
 		<form class="wt-rights-dialog__form" action="<?php echo esc_url( $action ); ?>" method="post" target="_blank" rel="noopener">
+			<label for="wt-rights-updates-name">First name</label>
+			<input class="wt-rights-dialog__name" type="text" id="wt-rights-updates-name" name="FNAME" autocomplete="given-name" required>
 			<label for="wt-rights-updates-email">Email address</label>
 			<div class="wt-rights-dialog__fields">
 				<input type="email" id="wt-rights-updates-email" name="EMAIL" autocomplete="email" required>

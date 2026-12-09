@@ -101,14 +101,20 @@
 	}
 
 	/**
-	 * Mailchimp's message without its markup or its "0 - " field prefix.
+	 * Mailchimp's message without its markup. Its "N - " prefix names the
+	 * audience field at fault (0 email, 1 first name); say which instead.
 	 *
 	 * @param {string|undefined} html The message.
 	 * @return {string} Plain text.
 	 */
 	function plainText( html ) {
-		var text = new DOMParser().parseFromString( String( html || '' ), 'text/html' ).body.textContent || '';
-		text     = text.replace( /^\d+ - /, '' ).trim();
+		var fields = [ 'Email address', 'First name' ];
+		var text   = new DOMParser().parseFromString( String( html || '' ), 'text/html' ).body.textContent || '';
+		var field  = text.match( /^(\d+) - / );
+		text       = text.replace( /^\d+ - /, '' ).trim();
+		if ( text && field && fields[ +field[1] ] ) {
+			text = fields[ +field[1] ] + ': ' + text;
+		}
 		return text || 'Something went wrong. Please try again.';
 	}
 
