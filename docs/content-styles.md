@@ -83,6 +83,9 @@ literal in one place, its token; page files never rename a token.
 | `disclosure(toggle-size, spread)` | on a `<details>`: hides the marker and adds a `+` that turns to × when open, with reduced motion. `spread` puts the `+` at the far edge; `false` keeps it beside the text |
 | `signup-field()` / `signup-button()` | the newsletter's email field and button, used by the report's signup dialog. The field is 16px at every width so iOS doesn't zoom on focus |
 
+- **One blue.** Links, notes and kickers on editorial pages use the brand blue,
+  `$blue()` (`#3814a5`). The report's own purple (`#54479e`) was retired in
+  December 2026.
 - **Sizes stay px.** The site's mobile rem shrink would change these pages;
   moving editorial sizes to rem is a separate decision.
 - **Breakpoints** use `$mobile`, `$tablet` and `$smallScreen`.

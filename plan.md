@@ -51,7 +51,7 @@ The site has a second job: **proof of the work.** Most of the organization's fun
 - **When something ships:** remove it here, add a log entry and index row to [plan-archive.md](docs/plan-archive.md), and make sure the system it built is described in `docs/`.
 - **Security specifics**, such as open findings and credentials, stay out of this public file and are tracked privately.
 
-Last reviewed 2026-11-28.
+Last reviewed 2026-12-05.
 
 ---
 
@@ -63,7 +63,7 @@ Last reviewed 2026-11-28.
 |---|---|---|---|---|
 | 1 | Year-end giving: a FundraiseUp campaign on the site banner, every donate placement checked, giving-page copy signed off | Donations | Giving Tuesday is 1 December and the year-end push runs to 31 December. The banner holds its own campaign key, so this doesn't wait for 1.1 | [1.2](#12-giving-page-redesign), [site-banner.md](docs/site-banner.md) |
 | 2 | GA4 baseline, pulled before the December spikes | Both | Every redesign below needs a 4-week "before", and from 1 December the campaign and the launch distort the numbers | [Why this work](#why-this-work) |
-| 3 | Language Rights announcement, 10 December: exporter PR 9, staging rehearsal, schedule-only release, constants, GTM, project page published | Proof | Dated. The first regional release follows on 19 February | [2.2](#22-language-rights-report) |
+| 3 | Language Rights announcement, 10 December: exporter PR 9 (a schedule-only release), staging rehearsal, white paper PDF, "Background and method" back on the page, Mailchimp tag constant, GTM | Proof | Dated. The project page has been live since 4 December; the first regional release follows on 19 February | [2.2](#22-language-rights-report) |
 | 4 | Secret scanning: the stricter PR scan and the private repo (the alert backlog and watchers are admin tasks) | Foundations | Scanning flagged the leaked token in February and nobody saw the alert | [7.10](#710-secret-scanning-act-on-alerts-close-the-gaps) |
 | 5 | Browser credential scan | Foundations | Check what visitors actually receive, before each production deploy | [7.11](#711-browser-credential-scan) |
 | 6 | Search, step 1: the index and resolver | Donations | Pure data with no design dependency; closes #379 | [3.3](#33-enhanced-search) |
@@ -178,7 +178,7 @@ From the roadmap (step 6):
 - **CTA copy pass:** first person and action-oriented, with donation and newsletter CTAs moved higher.
 - **Mostly editorial.** Pages compose from the existing editorial layouts; code changes are limited to the header and menus, and any new layout the pages turn out to need.
 - **Instrument:** add the new pages to GTM's `content_type` lookup so they report as their own content type.
-- **On production as a draft.** **Language Rights** (`/language-rights`) is a draft on production, with its nine FAQs published. It becomes the launch page (2.2, launch page spec). Going live on 10 December: set its template to *Language Rights project*, paste the programs copy (why it matters, background and method) into its content, upload the white paper PDF, then publish. The editorial banner and blocks are no longer shown, so the banner-photo questions lapse. While it is a draft, a logged-out visit is guessed by WordPress into one of the FAQs.
+- **Language Rights** (`/language-rights`) **is live since 2026-12-04** as the project page (2.2, marketing page first), with its nine FAQs. On 10 December: put "Background and method" back into its content and upload the white paper PDF.
 - **GTM `content_type` (open, done in GTM rather than in code).** `content_type` is a RegEx Table variable in GTM that maps `{{Page Path}}` to a content type and goes out on every `page_view`. Pages it doesn't match get no content type of their own, so their traffic can't be separated out in GA4.
   - **Native Language AI:** live since 2026-11-18 and not mapped yet. Match `/revitalization/resources/native-language-ai/`. The `/ai` short link redirects there before the page loads, so it needs no row of its own.
   - **Language Rights:** add `/language-rights` (and its FAQs) when it launches, and `/language-rights/report/` when the first region releases (2.2).
@@ -289,7 +289,7 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Still to do together:** the Mailchimp tag ID and the donate URL, set as constants on each environment before 10 December.
 
-##### Marketing page first (spec, 2026-12-01, for approval)
+##### Marketing page first (spec, 2026-12-01; approved, page live 2026-12-04)
 
 **Decision:** publish `/language-rights/` now, with **no release imported**. The release schedule for report content is unchanged: 10 December imports the schedule-only release (schedule, hub, white paper), regions follow their dates.
 
@@ -299,9 +299,52 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 | 10 December | Schedule-only release imported: schedule 01–09 on the page, hub public with the schedule, white paper linked |
 | Each region's date | That region's release, as planned |
 
-**Steps now (production):** wt-rights active with no release; `WT_RIGHTS_MAILCHIMP_TAG` and `WT_RIGHTS_DONATE_URL` set; page template *Language Rights project*; content = localhost page 21196's content; publish; add `/language-rights` to GTM `content_type`. Check first on staging with its release removed.
+**Done 2026-12-04 (production):** [#817](https://github.com/wikitongues/wikitongues.org/pull/817) keeps the hub a 404 until a release is imported; wt-rights active with no release; page template *Language Rights project*; content = Kristen's copy without "Background and method" (it describes the white paper); published. Checked logged out: page 200, hub, region and country URLs 404, no schedule or white paper. Staging's page has the same template and copy, as a draft.
+
+**Still open from now:** `WT_RIGHTS_MAILCHIMP_TAG` on production (signups join the main list untagged until then); `/language-rights` in GTM `content_type`; a test signup. `WT_RIGHTS_DONATE_URL` is optional: unset, donate links go to `/donate/`.
+
+**10 December:** the exporter writes a schedule-only release (front matter, announcement, no region text); import it; upload the white paper; put "Background and method" back into the page content.
 
 **Open:** the hero has no deck until the release brings `front_matter.summary`; acceptable for eight days?
+
+##### Project page before the announcement (spec, 2026-12-05; approved and revised 2026-12-09)
+
+**Decision:** build Prototype A of [the marketing prototypes](https://claude.ai/artifact/K8EBZDoP8RNEVTJNjcs3NY) (private page; ask Frederico for access), with every new block an ACF field on the page so the team edits it in wp-admin. Frederico asked for it on 2026-12-09.
+
+**Glossary.** *Deck*: the line under the hero title. *Share card*: what a link shows on social media and in email (`og:` tags). *Signup button*: the link that opens the "Get release updates" Mailchimp dialog. *Contact sheet*: nine frames in a 3×3 grid, one per milestone. *Placeholder frame*: a frame typed in wp-admin, shown until the release has that milestone.
+
+**Rules**
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | Every new block is a field in the ACF group "Template: Language Rights project". An empty field hides its block, so the deploy changes nothing on the page | ACF JSON, template |
+| 2 | The deck is the page's Deck field; when it is empty, the release's `front_matter.summary`; with neither, no deck | Template |
+| 3 | The project page's signup buttons use the page's Signup label (empty: "Get release updates") and show as a red button. The hub, region pages and schedule keep the text link | `wt_rights_updates_button()` gains optional label and style arguments |
+| 4 | Blocks, in order: hero; Why (page content, up to three columns, up to four numbers); What comes next (the contact sheet and a second signup button); Who is behind it (a heading and intro, and people picked from the People post type: profile picture, name, leadership title); Questions (chosen FAQ posts); donate band. The full schedule stays on the hub only | Template |
+| 5 | The contact sheet stays on the page. Frame *n* shows milestone *n* from the imported release (number, date, name) when the release has it, else placeholder frame *n*. Frames are marked from release state: released regions and a past announcement are *done*; the first milestone not done is *next*; the rest *upcoming*. Before any release, the placeholders' own Marked flag applies. A released region's frame links to its region page. When the next milestone is 7 days away or less, its date reads "Today", "Tomorrow" or "In N days" before the date, counted in Eastern time, in the browser | Template, `wt_rights_sheet_frames()`, `rights.js` |
+| 6 | The jump links show only when there are three or more | `modules/rights/jumpnav.php` |
+| 7 | The share card uses the page's Metadata fields, which every page has already | Content, wp-admin |
+| 8 | Copy before 10 December may use scope, method, people and dates already public. Nothing from any country's report, and no release dates beyond 10 December | Content; Kristen approves |
+
+**Example cases**
+
+| State | Deck | Contact sheet | Jump links |
+|---|---|---|---|
+| Deployed, fields empty | Release summary or none (as now) | Hidden (no placeholders, no release) | As now, hidden if fewer than three |
+| 9 December, fields filled | The Deck field | Nine placeholders; 01 "10 Dec" marked | About, What comes next, Who, Questions, Support |
+| 10 December, release imported | The Deck field (clear it to use the release summary) | 01 done; 02 South and Central Asia, its date, *next*; 03–08 named and dated; 09 Global report | Adds White paper |
+| South and Central Asia released | Unchanged | 01–02 done; 03 *next* | Unchanged |
+| Region page, any state | Unchanged | — | Unchanged |
+
+**Display.** The contact sheet is a black strip with sprocket edges, as wide as its section (1200px); frames are 16:9 with large titles: upcoming frames dark, done frames brand blue, the next one parchment with a red outline. Columns, numbers and people stack on mobile; the sheet stays 3×3. The share image is 1200×630, under 1 MB.
+
+**Open questions**
+
+1. **Kristen:** the copy, the deck and the signup label (proposed: "Be the first to read each region"). Until she approves, the fields stay empty on production.
+2. Which scope numbers are public now (countries and places, regions, milestones)?
+3. Who is named under "Who is behind it", with their consent?
+
+**Out of scope.** The seven-region map and the "Next region" panel (10 December onward, separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
 ##### Open questions
 
@@ -328,6 +371,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-11-23 | Proposed, open for Kristen: no Treaty actions table; region pages list the treaties each nation is party to, from the existing Nations ↔ Treaties links, without action or date | Supersedes the row above if she agrees. Keeps her work to Changes and Publishing Docs; if she wants actions and dates, look at fetching them from the UN Treaty Collection before asking anyone to type them |
 | 2026-11-21 | Kristen, with Frederico, locks countries, following a pre-flight checklist | One owner for "ready", checked automatically where possible |
 | 2026-11-21 | Territory pages link to their Released report | Two-way discovery between the archive and the report |
+| 2026-12-04 | Project page published before the announcement, with no release; "Background and method" held back until 10 December | A marketing page now without exposing the white paper or changing the report schedule |
 | 2026-11-22 | Keep Kristen's research status names; add only Held, and map the rest in code | No renames to coordinate or retrain; nothing in Airtable moves |
 | 2026-11-22 | Build plan approved: see Steps. Simplified to WordPress post statuses for embargo, local export, no admin screen | Every goal met with the least machinery |
 | 2026-11-23 | Production stays dark until the release plan calls for it; `/rights` points to the project page | wt-rights is deployed but set up on production by hand: once it is active with a release imported, the hub shows names, dates and nations even while upcoming, so activating it is itself a release step. A short link to the hub would 404 until then |
@@ -338,6 +382,10 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-11-25 | Announcement day (10 December) is the first release step: a schedule-only release goes to production and the hub goes live with the schedule. Supersedes 2026-11-23's "production stays dark" for the schedule only; report text still waits for its region | The project page renders the schedule from release data, not hand-typed dates |
 | 2026-11-25 | The public schedule numbers milestones 01–09 with the announcement first; internal release numbers are unchanged | The new first milestone; release numbers are deploy IDs |
 | 2026-11-25 | The white paper is an open PDF; signup capture comes from "Get release updates" | Reach matters most on announcement day |
+| 2026-12-09 | Build the project page's pre-announcement blocks (Prototype A) as ACF fields, empty by default; the contact sheet is a 3×3 grid | The team edits copy in wp-admin without a deploy; an empty deploy changes nothing (Frederico) |
+| 2026-12-09 | The next milestone's date turns relative a week out, beside the absolute date; Eastern time; computed in the browser | Builds anticipation where it matters; the date stays for press and planning; a cached page never shows a stale count (Frederico) |
+| 2026-12-09 | "Who is behind it" picks People posts instead of typed names, and shows with its heading alone | One record per person; their photo and title stay current (Frederico) |
+| 2026-12-09 | The contact sheet stays after the announcement: placeholders first, filled and marked from release data as milestones are scheduled and released | It shows the sequence progressing; supersedes rule 5's "the schedule replaces it". The schedule list leaves the project page as a duplicate; the hub keeps it (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages
@@ -1165,7 +1213,7 @@ Set baselines for the language, territory, region and search pages, and monitor 
 
 - Move secrets from `wp-config.php` into a `.env` file (`vlucas/phpdotenv`), the separable part of the Bedrock evaluation.
 - An accessibility (ADA) evaluation.
-- **Editorial styles, left open by 7.8** (shipped; [content-styles.md](docs/content-styles.md#editorial-pages-shared-tokens)): move editorial sizes to rem with the mobile type shrink; one link colour (the report's `$rights-note` or `$blue()`); what red means in the brand; report button corners and heading sizes.
+- **Editorial styles, left open by 7.8** (shipped; [content-styles.md](docs/content-styles.md#editorial-pages-shared-tokens)): move editorial sizes to rem with the mobile type shrink; what red means in the brand; report button corners and heading sizes.
 - A deploy health check that covers more than the homepage.
 - Internationalization (long-term).
 - **Resource card ability dedupes on URL.** `wikitongues/add-resource-card` refuses any URL already on the Resources page. That one check does two jobs: making retries safe, and an unplanned "one card per URL" content rule. It wrongly refuses genuine cards that share a URL, and lets the same resource through under a variant URL. When a second write ability lands, give all write abilities a caller-supplied request ID for retries, and add content rules only where someone asks for them.

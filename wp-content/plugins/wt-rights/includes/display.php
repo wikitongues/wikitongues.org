@@ -214,10 +214,14 @@ function wt_rights_previous_report( WP_Post $post ): ?WP_Post {
  * The "Get release updates" trigger: a link to the newsletter that opens the
  * signup dialog when scripts run.
  *
- * @param string $region Region key, or 'synthesis'.
+ * @param string $region Region key, 'synthesis', or a placement such as 'project'.
+ * @param string $label  The link's words; empty for "Get release updates".
+ * @param bool   $button True for the filled button, false for the text link.
  */
-function wt_rights_updates_button( string $region ): string {
-	return '<a class="wt-rights__updates" href="' . esc_url( home_url( '/#signup' ) ) . '" data-rights-updates="' . esc_attr( $region ) . '">Get release updates</a>';
+function wt_rights_updates_button( string $region, string $label = '', bool $button = false ): string {
+	$label = '' !== trim( $label ) ? trim( $label ) : 'Get release updates';
+	$class = 'wt-rights__updates' . ( $button ? ' wt-rights__updates--button' : '' );
+	return '<a class="' . $class . '" href="' . esc_url( home_url( '/#signup' ) ) . '" data-rights-updates="' . esc_attr( $region ) . '">' . esc_html( $label ) . '</a>';
 }
 
 /**

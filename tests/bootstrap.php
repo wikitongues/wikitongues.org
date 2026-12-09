@@ -76,6 +76,7 @@ require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/language-blurb.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/donate-content.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/site-banner.php';
+require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/template/rights-project.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/taxonomies/form-990.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/cli/content-bundle-helpers.php';
 require_once __DIR__ . '/../wp-content/themes/blankslate-child/includes/cli/stamp-airtable-ids-helpers.php';
