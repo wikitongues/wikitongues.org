@@ -301,7 +301,7 @@
                 "class": "",
                 "id": ""
             },
-            "message": "Shown only until the release is imported; then the release schedule takes its place. Nine frames make the 3×3 contact sheet.",
+            "message": "Nine frames make the 3×3 contact sheet. They are placeholders: once a release is imported, each frame the release knows shows its milestone (number, date, name), and released regions turn blue and link to their page. \"Marked\" applies only before a release.",
             "new_lines": "wpautop",
             "esc_html": 0
         },
@@ -367,7 +367,7 @@
         },
         {
             "key": "field_wt_rp_frames",
-            "label": "Contact sheet frames",
+            "label": "Placeholder frames",
             "name": "rights_next_frames",
             "aria-label": "",
             "type": "repeater",
@@ -511,12 +511,12 @@
             "append": ""
         },
         {
-            "key": "field_wt_rp_people",
-            "label": "People",
-            "name": "rights_people",
+            "key": "field_wt_rp_people_intro",
+            "label": "Intro",
+            "name": "rights_people_intro",
             "aria-label": "",
-            "type": "repeater",
-            "instructions": "Only people who agreed to be named.",
+            "type": "textarea",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -524,83 +524,45 @@
                 "class": "",
                 "id": ""
             },
-            "layout": "table",
-            "pagination": 0,
-            "min": 0,
+            "default_value": "",
+            "maxlength": "",
+            "rows": 3,
+            "placeholder": "",
+            "new_lines": ""
+        },
+        {
+            "key": "field_wt_rp_people_posts",
+            "label": "People",
+            "name": "rights_people",
+            "aria-label": "",
+            "type": "relationship",
+            "instructions": "Pick from People; each card shows their profile picture, name and leadership title. Only people who agreed to be named.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "people"
+            ],
+            "post_status": [
+                "publish"
+            ],
+            "taxonomy": "",
+            "filters": [
+                "search",
+                "taxonomy"
+            ],
+            "return_format": "id",
+            "min": "",
             "max": 8,
-            "collapsed": "",
-            "button_label": "Add person",
-            "rows_per_page": 20,
-            "sub_fields": [
-                {
-                    "key": "field_wt_rp_person_photo",
-                    "label": "Photo",
-                    "name": "photo",
-                    "aria-label": "",
-                    "type": "image",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "20",
-                        "class": "",
-                        "id": ""
-                    },
-                    "return_format": "id",
-                    "library": "all",
-                    "min_width": "",
-                    "min_height": "",
-                    "min_size": "",
-                    "max_width": "",
-                    "max_height": "",
-                    "max_size": "",
-                    "mime_types": "",
-                    "preview_size": "thumbnail",
-                    "parent_repeater": "field_wt_rp_people"
-                },
-                {
-                    "key": "field_wt_rp_person_name",
-                    "label": "Name",
-                    "name": "name",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "40",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 60,
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_people"
-                },
-                {
-                    "key": "field_wt_rp_person_role",
-                    "label": "Role",
-                    "name": "role",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "40",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 80,
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_people"
-                }
-            ]
+            "elements": [
+                "featured_image"
+            ],
+            "bidirectional": 0,
+            "bidirectional_target": []
         },
         {
             "key": "field_wt_rp_tab_questions",
@@ -711,5 +673,5 @@
     "description": "Plan 2.2, project page before the announcement. Rendered by template-rights-project.php; an empty field hides its block.",
     "show_in_rest": 0,
     "display_title": "",
-    "modified": 1796813000
+    "modified": 1796814793
 }
