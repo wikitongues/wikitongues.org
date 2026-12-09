@@ -400,11 +400,35 @@ rights-link()
 			letter-spacing .08em
 
 		span
-			text--header($grey-65)
+			text--header($grey-25)
 			font-size 15px
 			line-height 1.25
 
-		&.is-marked
+		a
+			display flex
+			flex-direction column
+			justify-content space-between
+			height 100%
+			margin -10px
+			padding 10px
+			color inherit
+			text-decoration none
+
+			&:hover span
+				text-decoration underline
+
+		// Released: brand blue
+		&.is-done
+			background $blue()
+
+			small
+				color $blue(30)
+
+			span
+				color $parchment
+
+		// The next milestone: parchment, marked in red
+		&.is-next
 			background $parchment
 			outline 3px solid $red
 			outline-offset 3px

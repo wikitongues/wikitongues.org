@@ -311,7 +311,7 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Decision:** build Prototype A of [the marketing prototypes](https://claude.ai/artifact/K8EBZDoP8RNEVTJNjcs3NY) (private page; ask Frederico for access), with every new block an ACF field on the page so the team edits it in wp-admin. Frederico asked for it on 2026-12-09.
 
-**Glossary.** *Deck*: the line under the hero title. *Share card*: what a link shows on social media and in email (`og:` tags). *Signup button*: the link that opens the "Get release updates" Mailchimp dialog. *Contact sheet*: nine frames in a 3×3 grid, one per milestone; only the first is dated.
+**Glossary.** *Deck*: the line under the hero title. *Share card*: what a link shows on social media and in email (`og:` tags). *Signup button*: the link that opens the "Get release updates" Mailchimp dialog. *Contact sheet*: nine frames in a 3×3 grid, one per milestone. *Placeholder frame*: a frame typed in wp-admin, shown until the release has that milestone.
 
 **Rules**
 
@@ -320,8 +320,8 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 | 1 | Every new block is a field in the ACF group "Template: Language Rights project". An empty field hides its block, so the deploy changes nothing on the page | ACF JSON, template |
 | 2 | The deck is the page's Deck field; when it is empty, the release's `front_matter.summary`; with neither, no deck | Template |
 | 3 | The project page's signup buttons use the page's Signup label (empty: "Get release updates") and show as a red button. The hub, region pages and schedule keep the text link | `wt_rights_updates_button()` gains optional label and style arguments |
-| 4 | Blocks, in order: hero; Why (page content, up to three columns, up to four numbers); What comes next (the contact sheet and a second signup button); Who is behind it (people with photos); Questions (chosen FAQ posts); donate band; schedule | Template |
-| 5 | The contact sheet shows only while no release is imported. Once the schedule exists, it replaces the sheet | Template |
+| 4 | Blocks, in order: hero; Why (page content, up to three columns, up to four numbers); What comes next (the contact sheet and a second signup button); Who is behind it (people with photos); Questions (chosen FAQ posts); donate band. The full schedule stays on the hub only | Template |
+| 5 | The contact sheet stays on the page. Frame *n* shows milestone *n* from the imported release (number, date, name) when the release has it, else placeholder frame *n*. Frames are marked from release state: released regions and a past announcement are *done*; the first milestone not done is *next*; the rest *upcoming*. Before any release, the placeholders' own Marked flag applies. A released region's frame links to its region page | Template, `wt_rights_sheet_frames()` |
 | 6 | The jump links show only when there are three or more | `modules/rights/jumpnav.php` |
 | 7 | The share card uses the page's Metadata fields, which every page has already | Content, wp-admin |
 | 8 | Copy before 10 December may use scope, method, people and dates already public. Nothing from any country's report, and no release dates beyond 10 December | Content; Kristen approves |
@@ -330,12 +330,13 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 | State | Deck | Contact sheet | Jump links |
 |---|---|---|---|
-| Deployed, fields empty | Release summary or none (as now) | Hidden | As now, hidden if fewer than three |
-| 9 December, fields filled | The Deck field | Nine frames, 01 marked "10 Dec" | About, What comes next, Who, Questions, Support |
-| 10 December, release imported | The Deck field (clear it to use the release summary) | Hidden; the schedule shows | Adds White paper and Release schedule |
+| Deployed, fields empty | Release summary or none (as now) | Hidden (no placeholders, no release) | As now, hidden if fewer than three |
+| 9 December, fields filled | The Deck field | Nine placeholders; 01 "10 Dec" marked | About, What comes next, Who, Questions, Support |
+| 10 December, release imported | The Deck field (clear it to use the release summary) | 01 done; 02 South and Central Asia, its date, *next*; 03–08 named and dated; 09 Global report | Adds White paper |
+| South and Central Asia released | Unchanged | 01–02 done; 03 *next* | Unchanged |
 | Region page, any state | Unchanged | — | Unchanged |
 
-**Display.** The contact sheet is a black strip with sprocket edges; frames are 3:2, the marked one parchment with a red outline. Columns, numbers and people stack on mobile; the sheet stays 3×3. The share image is 1200×630, under 1 MB.
+**Display.** The contact sheet is a black strip with sprocket edges; frames are 3:2: upcoming frames dark, done frames brand blue, the next one parchment with a red outline. Columns, numbers and people stack on mobile; the sheet stays 3×3. The share image is 1200×630, under 1 MB.
 
 **Open questions**
 
@@ -382,6 +383,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-11-25 | The public schedule numbers milestones 01–09 with the announcement first; internal release numbers are unchanged | The new first milestone; release numbers are deploy IDs |
 | 2026-11-25 | The white paper is an open PDF; signup capture comes from "Get release updates" | Reach matters most on announcement day |
 | 2026-12-09 | Build the project page's pre-announcement blocks (Prototype A) as ACF fields, empty by default; the contact sheet is a 3×3 grid | The team edits copy in wp-admin without a deploy; an empty deploy changes nothing (Frederico) |
+| 2026-12-09 | The contact sheet stays after the announcement: placeholders first, filled and marked from release data as milestones are scheduled and released | It shows the sequence progressing; supersedes rule 5's "the schedule replaces it". The schedule list leaves the project page as a duplicate; the hub keeps it (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages

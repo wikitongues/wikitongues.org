@@ -301,7 +301,7 @@
                 "class": "",
                 "id": ""
             },
-            "message": "Shown only until the release is imported; then the release schedule takes its place. Nine frames make the 3×3 contact sheet.",
+            "message": "Nine frames make the 3×3 contact sheet. They are placeholders: once a release is imported, each frame the release knows shows its milestone (number, date, name), and released regions turn blue and link to their page. \"Marked\" applies only before a release.",
             "new_lines": "wpautop",
             "esc_html": 0
         },
@@ -367,7 +367,7 @@
         },
         {
             "key": "field_wt_rp_frames",
-            "label": "Contact sheet frames",
+            "label": "Placeholder frames",
             "name": "rights_next_frames",
             "aria-label": "",
             "type": "repeater",
@@ -711,5 +711,5 @@
     "description": "Plan 2.2, project page before the announcement. Rendered by template-rights-project.php; an empty field hides its block.",
     "show_in_rest": 0,
     "display_title": "",
-    "modified": 1796813000
+    "modified": 1796814477
 }

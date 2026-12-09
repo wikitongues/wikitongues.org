@@ -115,3 +115,97 @@ function wt_rights_project_clean( array $raw ): array {
 
 	return $clean;
 }
+
+/**
+ * The milestones the imported release knows, keyed by their schedule number:
+ * the announcement (01), each region, the Complete Edition. Empty before a
+ * release is imported.
+ *
+ * @param string $today Y-m-d, the site's date.
+ * @return array<int, array{date: string, title: string, done: bool, url: string}>
+ */
+function wt_rights_project_milestones( string $today ): array {
+	if ( ! function_exists( 'wt_rights_regions' ) ) {
+		return array();
+	}
+	$regions = wt_rights_regions();
+	if ( ! $regions ) {
+		return array();
+	}
+	$front = (array) wt_rights_front_matter();
+	$out   = array();
+
+	$announced = (string) ( $front['announcement']['release_date'] ?? '' );
+	if ( '' !== $announced ) {
+		$out[1] = array(
+			'date'  => $announced,
+			'title' => 'Announcement and white paper',
+			'done'  => $announced <= $today,
+			'url'   => '',
+		);
+	}
+	foreach ( $regions as $region ) {
+		$number         = wt_rights_milestone_number( (int) get_term_meta( $region->term_id, 'order', true ) );
+		$released       = \WT\Rights\Release_Status::RELEASED === wt_rights_region_status( $region->term_id );
+		$link           = $released ? get_term_link( $region ) : '';
+		$out[ $number ] = array(
+			'date'  => (string) get_term_meta( $region->term_id, 'release_date', true ),
+			'title' => $region->name,
+			'done'  => $released,
+			'url'   => is_string( $link ) ? $link : '',
+		);
+	}
+	$out[ wt_rights_milestone_total( count( $regions ) ) ] = array(
+		'date'  => (string) ( $front['synthesis']['release_date'] ?? '' ),
+		'title' => 'Global report',
+		'done'  => false, // The Complete Edition has no release status yet.
+		'url'   => '',
+	);
+	return $out;
+}
+
+/**
+ * The contact sheet's frames: frame n is milestone n from the release when the
+ * release has it, else placeholder frame n. With release data, done frames are
+ * marked done, the first frame not done is next and the rest upcoming; before
+ * any release, the placeholders' own Marked flag picks the next frame. A
+ * released region links to its region page.
+ *
+ * @param list<array{label: string, title: string, marked: bool}>                   $placeholders From wt_rights_project_clean().
+ * @param array<int, array{date: string, title: string, done: bool, url: string}> $milestones   From wt_rights_project_milestones().
+ * @return list<array{label: string, title: string, state: string, url: string}> State is done, next or upcoming.
+ */
+function wt_rights_sheet_frames( array $placeholders, array $milestones ): array {
+	$count = max( count( $placeholders ), $milestones ? max( array_keys( $milestones ) ) : 0 );
+	$next  = false;
+	$out   = array();
+	for ( $n = 1; $n <= $count; $n++ ) {
+		if ( isset( $milestones[ $n ] ) ) {
+			$milestone = $milestones[ $n ];
+			$date      = '' !== $milestone['date'] ? strtoupper( gmdate( 'j M Y', (int) strtotime( $milestone['date'] . ' 12:00:00 UTC' ) ) ) : '';
+			if ( $milestone['done'] ) {
+				$state = 'done';
+			} elseif ( ! $next ) {
+				$state = 'next';
+				$next  = true;
+			} else {
+				$state = 'upcoming';
+			}
+			$out[] = array(
+				'label' => sprintf( '%02d', $n ) . ( '' !== $date ? ' · ' . $date : '' ),
+				'title' => $milestone['title'],
+				'state' => $state,
+				'url'   => $milestone['url'],
+			);
+		} elseif ( isset( $placeholders[ $n - 1 ] ) ) {
+			$frame = $placeholders[ $n - 1 ];
+			$out[] = array(
+				'label' => $frame['label'],
+				'title' => $frame['title'],
+				'state' => ! $milestones && $frame['marked'] ? 'next' : 'upcoming',
+				'url'   => '',
+			);
+		}
+	}
+	return $out;
+}
