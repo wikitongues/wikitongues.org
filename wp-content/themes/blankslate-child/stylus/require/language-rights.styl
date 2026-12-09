@@ -4,12 +4,9 @@
 // Translated from the review prototype (Nov 2026): full-width sections with a
 // $content-wide inner column, a sticky "On this page" bar, bordered cards and
 // boxes. Colours, sizes and the editorial mixins come from global.styl
-// (plan.md 7.8). $rights-note is the report's own link colour until the site
-// decides between it and $blue().
+// (plan.md 7.8). Links and notes use the brand blue, $blue().
 
-$rights-note = #54479e
-
-rights-kicker(color = $rights-note)
+rights-kicker(color = $blue())
 	eyebrow(color)
 	margin 0 0 15px
 
@@ -17,7 +14,7 @@ rights-kicker(color = $rights-note)
 		text-decoration underline
 
 rights-link()
-	color $rights-note
+	color $blue()
 	text-decoration underline
 	text-underline-offset 3px
 	text-decoration-thickness 1px
@@ -114,7 +111,7 @@ rights-link()
 			font-size $type-lead !important
 
 	&__hero-link, &__back
-		text--strong($rights-note)
+		text--strong($blue())
 		font-size $type-small
 
 	&__back
@@ -269,7 +266,7 @@ rights-link()
 		font-size $type-small
 
 		a
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		details
@@ -277,7 +274,7 @@ rights-link()
 			margin 0
 
 		summary
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		ul
@@ -291,7 +288,7 @@ rights-link()
 				line-height 1.6
 
 	&__updates
-		text--strong($rights-note) !important
+		text--strong($blue()) !important
 		background none
 		border 0
 		padding 0
@@ -810,7 +807,7 @@ rights-link()
 		margin-top $space(2)
 
 		summary
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		table
@@ -860,7 +857,7 @@ rights-link()
 				font-size $type-label
 
 		a
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-body
 
 		.wt-rights__trend
@@ -961,7 +958,7 @@ rights-link()
 		margin $space(3) 0 0
 
 		> div
-			border-top 2px solid $rights-note
+			border-top 2px solid $blue()
 			padding 12px 0 4px
 
 		dt
@@ -1029,7 +1026,7 @@ rights-link()
 			border-top 1px solid $rule
 
 			summary
-				text--strong($rights-note)
+				text--strong($blue())
 				font-size $type-small
 
 			p
@@ -1106,7 +1103,7 @@ rights-link()
 		margin 12px 0 24px
 
 		summary
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-small
 
 		ol
@@ -1141,7 +1138,7 @@ rights-link()
 		gap $space(2)
 
 		a
-			color $rights-note
+			color $blue()
 			text-decoration none
 
 			&:hover
@@ -1152,7 +1149,7 @@ rights-link()
 			font-size 12px
 
 		strong
-			text--strong($rights-note)
+			text--strong($blue())
 			font-size $type-body
 
 		@media (max-width: $mobile)
