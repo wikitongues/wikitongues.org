@@ -6,7 +6,10 @@
  * matter has its date), the seven regional releases, the Complete Edition.
  * Dates come from the imported release, never typed into a page.
  *
- * @var array<string, mixed> $args `id` (section anchor), `heading`, `intro`.
+ * @var array<string, mixed> $args `id` (section anchor), `heading`, `intro`;
+ *      `signup` (a label: adds a signup link under the intro, its analytics
+ *      region `project-schedule`); `actions` (false: cards without buttons or
+ *      nation lists, as on the project page).
  */
 
 $wt_regions      = wt_rights_regions();
@@ -17,6 +20,8 @@ $wt_paper_url    = (string) ( $wt_announcement['paper_url'] ?? '' );
 $wt_synthesis    = (string) ( $wt_front['synthesis']['release_date'] ?? '' );
 $wt_date         = static fn( string $ymd ): string => wp_date( 'F j, Y', (int) strtotime( $ymd . ' 12:00:00' ) );
 $wt_number       = static fn( int $n ): string => sprintf( '%02d', $n );
+$wt_actions      = (bool) ( $args['actions'] ?? true );
+$wt_signup       = (string) ( $args['signup'] ?? '' );
 
 if ( ! $wt_regions ) {
 	return; // No release imported yet.
@@ -27,6 +32,9 @@ if ( ! $wt_regions ) {
 		<p class="wt-rights__kicker">Publication schedule</p>
 		<h2><?php echo esc_html( (string) ( $args['heading'] ?? 'Regional releases' ) ); ?></h2>
 		<p class="wt-rights__intro"><?php echo esc_html( (string) ( $args['intro'] ?? 'The report will roll out in seven regional installments. Browse the coverage below, or sign up for release announcements. Planned dates may change.' ) ); ?></p>
+		<?php if ( '' !== $wt_signup ) : ?>
+			<p class="wt-rights__schedule-signup"><?php echo wt_rights_updates_button( 'project-schedule', $wt_signup ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?></p>
+		<?php endif; ?>
 		<ol class="wt-rights__releases">
 			<?php if ( '' !== $wt_announced_on ) : ?>
 				<li class="wt-rights__release" id="release-announcement">
@@ -35,7 +43,7 @@ if ( ! $wt_regions ) {
 						<p class="wt-rights__kicker">Project announcement</p>
 						<h3>Project announcement and white paper</h3>
 						<p><?php echo esc_html( $wt_date( $wt_announced_on ) . ( '12-10' === substr( $wt_announced_on, 5 ) ? ' · Human Rights Day' : '' ) ); ?></p>
-						<?php if ( '' !== $wt_paper_url ) : ?>
+						<?php if ( $wt_actions && '' !== $wt_paper_url ) : ?>
 							<div class="wt-rights__release-actions">
 								<a href="<?php echo esc_url( $wt_paper_url ); ?>" data-rights-paper="schedule">Read the white paper →</a>
 							</div>
@@ -59,7 +67,7 @@ if ( ! $wt_regions ) {
 				} elseif ( $wt_readable ) {
 					$wt_label = \WT\Rights\Release_Status::EMBARGOED === $wt_status ? 'Embargoed · preview available' : 'Preview available';
 				} else {
-					$wt_label = 'Upcoming';
+					$wt_label = $wt_actions ? 'Upcoming' : 'Regional release';
 				}
 				?>
 				<li class="wt-rights__release" id="release-<?php echo esc_attr( $wt_region->slug ); ?>">
@@ -68,6 +76,7 @@ if ( ! $wt_regions ) {
 						<p class="wt-rights__kicker"><?php echo esc_html( $wt_label ); ?></p>
 						<h3><?php echo esc_html( $wt_region->name ); ?></h3>
 						<p><?php echo esc_html( wt_rights_release_line( $wt_region->term_id ) ); ?></p>
+						<?php if ( $wt_actions ) : ?>
 						<div class="wt-rights__release-actions">
 							<?php if ( $wt_readable ) : ?>
 								<a href="<?php echo esc_url( (string) get_term_link( $wt_region ) ); ?>"><?php echo esc_html( $wt_released ? 'Read the regional report →' : 'Open regional preview →' ); ?></a>
@@ -91,19 +100,22 @@ if ( ! $wt_regions ) {
 								</details>
 							<?php endif; ?>
 						</div>
+						<?php endif; ?>
 					</div>
 				</li>
 			<?php endforeach; ?>
 			<li class="wt-rights__release" id="release-synthesis">
 				<span class="wt-rights__release-index" aria-hidden="true"><?php echo esc_html( $wt_number( wt_rights_milestone_total( count( $wt_regions ) ) ) ); ?></span>
 				<div>
-					<p class="wt-rights__kicker">Upcoming · Complete edition</p>
+					<p class="wt-rights__kicker"><?php echo esc_html( $wt_actions ? 'Upcoming · Complete edition' : 'Complete edition' ); ?></p>
 					<h3>Global synthesis</h3>
 					<p><?php echo esc_html( '' !== $wt_synthesis ? 'Planned release ' . $wt_date( $wt_synthesis ) : 'Upcoming' ); ?></p>
-					<p>At launch, this page will include data for all five indicators and a summary of our findings, highlighting progress and concerns around the world.</p>
-					<div class="wt-rights__release-actions">
-						<?php echo wt_rights_updates_button( 'synthesis' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?>
-					</div>
+					<?php if ( $wt_actions ) : ?>
+						<p>At launch, this page will include data for all five indicators and a summary of our findings, highlighting progress and concerns around the world.</p>
+						<div class="wt-rights__release-actions">
+							<?php echo wt_rights_updates_button( 'synthesis' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?>
+						</div>
+					<?php endif; ?>
 				</div>
 			</li>
 		</ol>
