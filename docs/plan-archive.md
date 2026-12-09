@@ -10,6 +10,7 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 
 | Initiative | Shipped | PRs | Described in |
 |---|---|---|---|
+| Language Rights project page live before the announcement, with no release (plan 2.2, marketing page first) | 2026-12-04 | [#814], [#817] | [language-rights.md](language-rights.md) |
 | Site banner templates: a long `appeal` beside the one-line strip; dismissal lasts one visit (plan 1.5) | 2026-12-02 | [#808], [#810]–[#812] | [site-banner.md](site-banner.md) |
 | Maps, step 2: territory, region and continent maps; hover labels and clicks; claims on hover; map analytics (plan 3.2 closed) | 2026-11-23 – 28 | [#741], [#742], [#746]–[#750], [#752], [#763], [#775], [#776], [#778]–[#780] | [maps.md](maps.md) |
 | Site banner: a scheduled strip above the header, set by editors | 2026-11-28 | [#782]–[#786], [#788]–[#792] | [site-banner.md](site-banner.md) |
@@ -40,6 +41,18 @@ When something in the plan is done: remove it from `plan.md`, add a log entry he
 | Bedrock evaluated and declined | 2026-02-28 | — | This log |
 | Tests and static analysis (PHPCS, PHPUnit, PHPStan) | 2026-02-19 | [#428], [#432], [#435], [#438], [#441] | [testing-strategy.md](testing-strategy.md) |
 | CI and deployment pipeline | 2026-02-19 – 03-05 | [#423], [#425], [#503], [#511] | [deployment.md](deployment.md) |
+
+---
+
+## 2026-12-04 (Language Rights project page)
+
+### `/language-rights/` live before the announcement, with no release (plan 2.2)
+**PRs:** [#814] (spec), [#817] (the hub is a 404 until a release is imported). Deployed 2026-12-04; the page itself is content, published in wp-admin.
+
+- **Why.** A marketing page now, without exposing the white paper (10 December) or changing the release schedule for report content.
+- **What shows.** Kristen's project page: hero, Get release updates, "Language rights shape daily life", donate band. No schedule and no white paper link until the 10 December release; the hub, region and country URLs are 404s.
+- **Held back.** The copy's "Background and method" section, because it describes the white paper. It goes back on 10 December.
+- **Left open.** The Mailchimp tag constant on production, GTM `content_type`, a test signup.
 
 ---
 
@@ -1361,3 +1374,5 @@ Minor fix to SSH agent action version in deployment workflow.
 [#778]: https://github.com/wikitongues/wikitongues.org/pull/778
 [#779]: https://github.com/wikitongues/wikitongues.org/pull/779
 [#780]: https://github.com/wikitongues/wikitongues.org/pull/780
+[#814]: https://github.com/wikitongues/wikitongues.org/pull/814
+[#817]: https://github.com/wikitongues/wikitongues.org/pull/817
