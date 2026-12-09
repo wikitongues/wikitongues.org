@@ -7,8 +7,7 @@
  * one (default: sandbox). The sandbox was copied from production, so the
  * Reports table and its fields share IDs; Publishing Docs and Changes were
  * created in each base separately and differ. Archive Nation ID (a lookup
- * through Nation) is mapped in the sandbox only, until the real base has it:
- * a missing key reads as empty, so reports export without IDs.
+ * through Nation) was added separately too, so its field IDs differ.
  *
  * @package WT\Rights
  */
@@ -63,7 +62,7 @@ return array(
 				'report_link'    => 'fld3tir7GmJDDXSPh',
 				'region'         => 'fldsvUj3CILMG5HwY',
 				'nation'         => 'fld3DZkXaj1N1A1Lm',
-				'archive_nation' => '', // Not in the real base yet: fill in its lookup's field ID.
+				'archive_nation' => 'fldIiTpV1D2tkmlL0',
 				'i1'             => 'fldxJazLO6GJVpk9o',
 				'i2'             => 'fldSSx0HBZASYMBjy',
 				'i3'             => 'fldDQ3Sj3UEqtu0f0',

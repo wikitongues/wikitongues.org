@@ -191,7 +191,7 @@ One row per country or place.
 | Status quo ante | negative / neutral / positive |
 | Trending direction | negative / neutral / positive |
 | Credit line *(new)* | The researchers' names exactly as printed, e.g. "Kristen Tcherneshoff and Jane Doe". Empty means uncredited. The Author(s) select stays for internal tracking |
-| Archive Nation ID *(new, synced; a lookup through Nation)* | The Nation's record ID in the archive base, carried into this base by the Nations sync. Needed because a synced table gives its records new IDs; see [Links](#links-between-reports-and-territories). The exporter writes it on each report (`archive_nation_id`) and lists every row's ID per region (`nation_ids`), Completed or not. A row without one is left out, and `export` warns with its name. Built in the sandbox 2026-12-09 (`config/airtable.php`); the real base's field ID goes into the `production` map once it exists |
+| Archive Nation ID *(new, synced; a lookup through Nation)* | The Nation's record ID in the archive base, carried into this base by the Nations sync. Needed because a synced table gives its records new IDs; see [Links](#links-between-reports-and-territories). The exporter writes it on each report (`archive_nation_id`) and lists every row's ID per region (`nation_ids`), Completed or not. A row without one is left out, and `export` warns with its name. Built in both bases 2026-12-09 (`config/airtable.php`). All 219 rows have one; 15 of them (Guam, Aruba…) are Nations records Kristen added in Nov 2026 whose territory pages are still keyed on the old Territories records until the cutover in plan 2.2 |
 
 All indicator and rating fields are required for a Completed row.
 

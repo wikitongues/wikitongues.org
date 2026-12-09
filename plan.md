@@ -411,6 +411,25 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 Until then the exporter writes empty IDs, and the map and archive sections stay hidden.
 
+**Amended 2026-12-09: 15 coded places move to Nations (first slice of the [6.8](#68-language-geography-across-airtable-make-and-wordpress) cutover).** Kristen added Guam, Hong Kong, Macao, Greenland, French Polynesia, New Caledonia, Northern Mariana Islands, Åland, Aruba, Curaçao, Tokelau, Niue, Puerto Rico, Sint Maarten and the Faroe Islands to archive Nations (late Nov 2026): autonomous territories that set their own language laws, each with a report. 6.8 already moves every coded row from Territories into Nations as a new record, with one re-stamp of WordPress and no dual IDs. These 15 are that move, made early. WordPress follows; no workaround field in Airtable.
+
+| # | Rule | Where |
+|---|---|---|
+| 5 | Each of the 15 is one territory post, keyed on its **Nations** record ID, like every other nation | Territory posts, `_airtable_record_id` |
+| 6 | No Airtable change in this work. Retiring the old Territories records and moving their links to the Nations records goes to Kristen as a handoff | Handoff note |
+| 7 | One cutover, Make's Territories sync paused: re-stamp the 15 posts (dry run first, refresh prod → local first), re-key the shape table, rebuild the maps that use them, resume Make | WP-CLI, `shapes.json`, `maps/` |
+| 8 | A re-stamp is matched by the old record ID, never by title; a second run changes nothing | WP-CLI |
+| 9 | The 8 draft posts are published once they have a region | wp-admin |
+
+| Place | Post today | After |
+|---|---|---|
+| Afghanistan | Nations `recrY5jg8GmprukMo` | unchanged |
+| Guam | published, Territories `recguDPgV3cIXLO34` | Nations `recKn6IozoVV4Imye`; shape, map and gallery card follow |
+| Aruba | draft, no region, Territories `recLGe0TjX0LP0cXO` | Nations `recBWPllW9JQXu7ts`; needs a region (Caribbean) to publish |
+| Chamorro (language) | in Airtable, any origin or subdivision link to Guam's Territories record | stays until Kristen moves it to Guam's Nations record. In WordPress no language or fellow links any of the 15 posts today (checked locally 2026-12-09) |
+
+**Open.** (1) The other ~34 coded rows still in Territories: stay until the full 6.8 cutover. (2) Checked 2026-12-09: the 15 Nations records hold only a name and a continent; the ISO codes, language links, creators and oral histories are all still on the Territories records (detail in Kristen's handoff, kept outside the repo). WordPress posts keep their `iso_3166_code` meanwhile. (3) **Risk until Kristen's handoff is done:** an edit to one of the 15 old Territories records makes the Territories sync create a new draft post for it (it matches by record ID, and the post now carries the Nations ID). A draft is not public; `doctor`-style check after each sync, or delete it. (4) The posts keep their `nation` (the sovereign: Guam → United States); 6.8 derives it later.
+
 ##### Seven-region world map (spec, 2026-12-09; approved 2026-12-09)
 
 **Decision:** one world map of the seven regions, numbered in release order, as the index of Kristen's schedule on the project page and the hub. Not in the hero.
@@ -501,6 +520,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-09 | Prototype B adds no blocks; its substance goes into Kristen's composition as copy in existing fields, a next-milestone hero kicker and a "Next" mark in the schedule | Her composition is adopted; B is evidence for what it should say, not a second layout (Frederico) |
 | 2026-12-09 | No people block or FAQ list on the project page; the seven-region map is built; region pages get a spec | B's map and archive content are the substance her composition lacks (Frederico) |
 | 2026-12-09 | Nation IDs, world map and region-page specs approved; Archive Nation ID added in both sandboxes | Data first: the map and the archive links key on archive record IDs (Frederico) |
+| 2026-12-09 | The 15 coded places Kristen added to Nations become first-class: their posts move to the Nations IDs | 6.8 already moves coded rows to Nations; no dual IDs, no workaround field (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages
