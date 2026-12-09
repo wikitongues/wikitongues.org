@@ -1247,3 +1247,45 @@ rights-link()
 
 		.wt-rights
 			padding 0
+
+// The world map of the release regions, above the schedule (plan 2.2,
+// "Seven-region world map"). Upcoming regions in parchment, released ones in
+// their relief, the next one tinted red; numbered 02–08 in release order.
+.wt-rights__world
+	margin $space(4) 0 0
+
+	.wt-map__svg
+		aspect-ratio auto
+
+	.wt-map .grp .hl
+		fill var(--land)
+		stroke var(--land)
+
+	.wt-map .grp-label
+		font-family 'Graphik Web', sans-serif
+		font-weight 600
+		font-size 13px
+		fill $blue()
+		text-anchor middle
+		dominant-baseline middle
+		paint-order stroke
+		stroke var(--paper)
+		stroke-width 3px
+		stroke-linejoin round
+
+	for n in 1..7
+		&.is-released-{n} .wt-map .grp-{n} .hl
+			fill var(--relief)
+			stroke var(--relief)
+
+		&.is-next-{n} .wt-map .grp-{n} .hl
+			fill mix($red-text, #fbf7e8, 30%)
+			stroke mix($red-text, #fbf7e8, 30%)
+
+		&.is-next-{n} .wt-map .grp-label-{n}
+			fill $red-text
+			font-size 16px
+
+	@media (max-width: $mobile)
+		.wt-map .grp-label
+			font-size 11px

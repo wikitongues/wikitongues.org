@@ -68,4 +68,81 @@ class DisplayTest extends TestCase {
 
 		$this->assertSame( array( 'recA', 'recB' ), wt_rights_region_places( 7 ) );
 	}
+
+	/** Plan 2.2, "Seven-region world map": regions grouped by release order, numbered 02–08. */
+	public function test_the_world_set_groups_places_by_release_order() {
+		$set = wt_rights_world_set(
+			array(
+				2 => array( 'recEurope0000001' ),
+				1 => array( 'recAsia000000002', 'recAsia000000001' ),
+				3 => array(),
+			)
+		);
+
+		$this->assertSame( array( 'recAsia000000001', 'recAsia000000002', 'recEurope0000001' ), $set['places'] );
+		$this->assertSame( 'world', $set['view'] );
+		$this->assertSame(
+			array(
+				1 => '02',
+				2 => '03',
+			),
+			$set['frame']['labels']
+		);
+		$this->assertSame( 2, $set['groups']['recEurope0000001'] );
+		$this->assertSame( 1, $set['groups']['recAsia000000001'] );
+	}
+
+	public function test_no_world_map_with_fewer_than_two_regions_mapped() {
+		$this->assertNull(
+			wt_rights_world_set(
+				array(
+					1 => array( 'recAsia000000001' ),
+					2 => array(),
+				)
+			)
+		);
+		$this->assertNull( wt_rights_world_set( array() ) );
+	}
+
+	public function test_world_classes_mark_released_regions_and_the_next_one() {
+		$this->assertSame(
+			'is-next-1',
+			wt_rights_world_classes(
+				array(
+					1 => 'upcoming',
+					2 => 'upcoming',
+				)
+			)
+		);
+		$this->assertSame(
+			'is-released-1 is-next-2',
+			wt_rights_world_classes(
+				array(
+					2 => 'embargoed',
+					1 => 'released',
+				)
+			)
+		);
+		$this->assertSame(
+			'is-released-1 is-released-2',
+			wt_rights_world_classes(
+				array(
+					1 => 'released',
+					2 => 'released',
+				)
+			)
+		);
+	}
+
+	/** Plan 2.2, "Region pages before release": a released region points to the next. */
+	public function test_the_next_line_names_the_region_and_its_date() {
+		$this->assertSame( 'Next release: Europe · March 31, 2027', wt_rights_next_line( 'Europe', '2027-03-31' ) );
+		$this->assertSame( 'Next release: Europe', wt_rights_next_line( 'Europe', '' ) );
+	}
+
+	public function test_no_territories_without_nation_ids() {
+		WP_Mock::userFunction( 'get_term_meta' )->with( 7, 'nation_ids', true )->andReturn( '' );
+
+		$this->assertSame( array(), wt_rights_region_territories( 7 ) );
+	}
 }

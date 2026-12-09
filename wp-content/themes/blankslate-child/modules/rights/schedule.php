@@ -5,7 +5,8 @@
  * Milestones in order: the project announcement (01, when the release's front
  * matter has its date), the seven regional releases, the Complete Edition.
  * Dates come from the imported release, never typed into a page. The next
- * region's card is marked "Next release" (wt_rights_next_region()).
+ * region's card is marked "Next release" (wt_rights_next_region()). Above the
+ * cards, the world map of the regions once its set is built (wt_rights_world_map()).
  *
  * @var array<string, mixed> $args `id` (section anchor), `heading`, `intro`;
  *      `signup` (a label: adds a signup link under the intro, its analytics
@@ -37,6 +38,7 @@ if ( ! $wt_regions ) {
 		<?php if ( '' !== $wt_signup ) : ?>
 			<p class="wt-rights__schedule-signup"><?php echo wt_rights_updates_button( 'project-schedule', $wt_signup ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?></p>
 		<?php endif; ?>
+		<?php echo wt_rights_world_map(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wt-maps escapes its SVG; classes are escaped. ?>
 		<ol class="wt-rights__releases">
 			<?php if ( '' !== $wt_announced_on ) : ?>
 				<li class="wt-rights__release" id="release-announcement">

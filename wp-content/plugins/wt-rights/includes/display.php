@@ -84,15 +84,126 @@ function wt_rights_region_places( int $term_id ): array {
  * @return array<string, list<string>>
  */
 function wt_rights_map_sets( array $sets ): array {
+	$world = array();
 	foreach ( wt_rights_regions() as $region ) {
 		$places = wt_rights_region_places( $region->term_id );
 		if ( count( $places ) > 1 ) {
 			$sets[ 'Language rights region: ' . $region->name ] = $places;
 		}
+		$world[ (int) get_term_meta( $region->term_id, 'order', true ) ] = $places;
+	}
+	$set = wt_rights_world_set( $world );
+	if ( null !== $set ) {
+		$sets['Language rights: world'] = $set;
 	}
 	return $sets;
 }
 add_filter( 'wt_maps_extra_sets', 'wt_rights_map_sets' );
+
+/**
+ * The world map of the release regions (plan 2.2, "Seven-region world map"):
+ * every region's countries, grouped by release order and labelled with their
+ * milestone numbers (02–08), drawn on a world projection.
+ *
+ * @param array<int, list<string>> $regions Release order → place record IDs.
+ * @return array{places: list<string>, view: string, frame: array{world: bool, labels: array<int, string>}, groups: array<string, int>}|null
+ *         Null with fewer than two regions mapped.
+ */
+function wt_rights_world_set( array $regions ): ?array {
+	ksort( $regions );
+	$groups = array();
+	$labels = array();
+	foreach ( $regions as $order => $places ) {
+		if ( $order < 1 || array() === $places ) {
+			continue;
+		}
+		foreach ( $places as $place ) {
+			$groups[ (string) $place ] = $order;
+		}
+		$labels[ $order ] = sprintf( '%02d', wt_rights_milestone_number( $order ) );
+	}
+	if ( count( $labels ) < 2 ) {
+		return null;
+	}
+	ksort( $groups );
+	return array(
+		'places' => array_keys( $groups ),
+		'view'   => 'world',
+		'frame'  => array(
+			'world'  => true,
+			'labels' => $labels,
+		),
+		'groups' => $groups,
+	);
+}
+
+/**
+ * The world map's state classes: each region by release status, the next one
+ * marked. The SVG is built once; these classes on its wrapper do the rest.
+ *
+ * @param array<int, string> $statuses Release order → release status.
+ * @return string Space-separated classes: `is-released-2`, `is-next-3`.
+ */
+function wt_rights_world_classes( array $statuses ): string {
+	ksort( $statuses );
+	$classes = array();
+	foreach ( $statuses as $order => $status ) {
+		if ( \WT\Rights\Release_Status::RELEASED === $status ) {
+			$classes[] = 'is-released-' . $order;
+		}
+	}
+	$next = wt_rights_next_index( array_values( $statuses ) );
+	if ( null !== $next ) {
+		$classes[] = 'is-next-' . array_keys( $statuses )[ $next ];
+	}
+	return implode( ' ', $classes );
+}
+
+/**
+ * The world map of the release regions, for the schedule, or '' until its set
+ * is built (no nation IDs yet, or not rebuilt since).
+ */
+function wt_rights_world_map(): string {
+	$regions  = array();
+	$statuses = array();
+	$links    = array();
+	foreach ( wt_rights_regions() as $region ) {
+		$order              = (int) get_term_meta( $region->term_id, 'order', true );
+		$regions[ $order ]  = wt_rights_region_places( $region->term_id );
+		$statuses[ $order ] = wt_rights_region_status( $region->term_id );
+		$link               = get_term_link( $region );
+		$links[ $order ]    = array(
+			'n'      => $region->name,
+			'u'      => is_string( $link ) ? $link : '',
+			'places' => $regions[ $order ],
+		);
+	}
+	$set = wt_rights_world_set( $regions );
+	if ( null === $set || ! function_exists( 'wt_map_places' ) ) {
+		return '';
+	}
+	// Interaction groups by position: group n is release order n.
+	$groups = array();
+	for ( $n = 1; $n <= max( array_keys( $links ) ); $n++ ) {
+		$groups[] = $links[ $n ] ?? array(
+			'n'      => '',
+			'u'      => '',
+			'places' => array(),
+		);
+	}
+	$map = wt_map_places(
+		array(
+			'places' => $set['places'],
+			'view'   => 'world',
+			'title'  => 'The seven regions of the report, numbered in release order',
+			'groups' => $groups,
+		)
+	);
+	if ( '' === $map ) {
+		return '';
+	}
+	return '<div class="wt-rights__world ' . esc_attr( wt_rights_world_classes( $statuses ) ) . '">' . $map . '</div>';
+}
 
 /**
  * A region's map: its countries highlighted. '' until the reports carry their
