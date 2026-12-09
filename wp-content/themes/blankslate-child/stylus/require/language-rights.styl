@@ -307,210 +307,87 @@ rights-link()
 			&:hover
 				background $black
 
-	// Project page: why, numbers, contact sheet, people, questions
-	&__why
-		display grid
-		grid-template-columns repeat(3, minmax(0, 1fr))
-		gap $space(4)
-		margin-top $space(4)
+	// Project page (Kristen's launch prototype)
+	&--project &__hero
+		position relative
+		overflow hidden
 
-		h3
-			text--strong($black)
-			font-size $type-lead
-			line-height 1.3
-			margin $space(1) 0
+		&:after
+			content ''
+			position absolute
+			width min(48vw, 570px)
+			aspect-ratio 1
+			right -2vw
+			top 13%
+			border-radius 50%
+			background repeating-radial-gradient(circle at center, transparent 0 8px, rgba($blue(), .16) 57px 16px, transparent 26px 48px)
+			pointer-events none
+
+			@media (max-width: $mobile)
+				width 66vw
+				right -37vw
+				top 22%
+
+		.wt-rights__wrap
+			position relative
+			z-index 1
+
+	&__schedule-signup
+		margin 18px 0 0
+
+	&--project &__release .wt-rights__kicker
+		color $red-text
+
+	&__paper-intro
+		max-width 48rem
 
 		p
 			font-size $type-body
 			line-height 1.6
+			margin 0 0 18px
 
-		@media (max-width: $tablet)
-			grid-template-columns 1fr
-			gap $space(3)
+	&__paper
+		max-width 50rem
+		border-top 1.5px solid $black
 
-	&__why-label
-		eyebrow($red-text)
-		margin 0
-
-	&__figures
-		display grid
-		grid-template-columns repeat(auto-fit, minmax(180px, 1fr))
-		margin $space(4) 0 0
-		border-top 1px solid $black
-		border-bottom 1px solid $rule
-
-		div
-			padding 20px 24px 22px 0
-
-		dt
-			text--header($black)
-			font-size clamp(36px, 4vw, 48px)
-			line-height 1
-			margin-bottom $space(1)
-
-		dd
-			text--body($grey-65)
-			font-size $type-small
-			line-height 1.45
-			margin 0
-			max-width 26ch
-
-	// Nine frames, 3×3, on a black strip with sprocket edges
-	&__sheet
-		list-style none
-		display grid
-		grid-template-columns repeat(3, minmax(0, 1fr))
-		gap 12px
-		margin $space(4) 0 0
-		padding 30px 18px
-		background $black
-		position relative
-
-		&:before, &:after
-			content ''
-			position absolute
-			left 18px
-			right 18px
-			height 8px
-			background repeating-linear-gradient(90deg, $parchment 0 8px, transparent 8px 16px)
-			opacity .5
-
-		@media (max-width: $mobile)
-			gap $space(1)
-			padding 24px 12px
-
-		&:before
-			top 11px
-
-		&:after
-			bottom 11px
-
-	&__frame
-		aspect-ratio 16 / 9
-		background #1d1c1a
-		padding 16px
-		display flex
-		flex-direction column
-		justify-content space-between
-		box-sizing border-box
-
-		small
-			eyebrow($grey-50)
-			font-size $type-label
-			letter-spacing .08em
-
-		span
-			text--header($grey-25)
-			font-size clamp(15px, 2.2vw, 26px)
-			line-height 1.2
-
-		a
+		summary
 			display flex
-			flex-direction column
+			align-items center
 			justify-content space-between
-			height 100%
-			margin -16px
-			padding 16px
-			color inherit
-			text-decoration none
-
-			&:hover span
-				text-decoration underline
-
-		// Released: brand blue
-		&.is-done
-			background $blue()
-
-			small
-				color $blue(30)
-
-			span
-				color $parchment
-
-		// The next milestone: parchment, marked in red
-		&.is-next
-			background $parchment
-			outline 3px solid $red
-			outline-offset 3px
-
-			small
-				color $red-text
-
-			span
-				color $black
-
-		@media (max-width: $mobile)
-			aspect-ratio auto
-			min-height 76px
-			gap 6px
-			padding 8px
-
-			a
-				margin -8px
-				padding 8px
-
-			small
-				font-size 10px
-				letter-spacing .04em
-
-			span
-				font-size 12px
-
-	&__sheet-cta
-		margin $space(5) 0 0
-
-	&__people
-		list-style none
-		padding 0
-		margin $space(3) 0 0
-		display grid
-		grid-template-columns repeat(4, minmax(0, 1fr))
-		gap $space(3)
-
-		li
-			border-top 1px solid $black
-			padding-top 12px
-
-		img
-			display block
-			width 100%
-			max-width 180px
-			height auto
-			aspect-ratio 1
-			object-fit cover
-			margin-bottom 10px
-
-		strong
-			display block
-			text--strong($black)
-			font-size 15px
-
-		span
-			text--body($grey-65)
-			font-size $type-small
-
-		@media (max-width: $tablet)
-			grid-template-columns repeat(2, minmax(0, 1fr))
-
-	&__questions
-		list-style none
-		columns 2
-		column-gap 40px
-		padding 0
-		margin $space(3) 0 0
-
-		li
-			break-inside avoid
-			border-top 1px solid $rule
+			gap 20px
+			min-height 68px
 			padding 12px 0
-			font-size $type-body
-			line-height 1.45
+			cursor pointer
+			list-style none
+			text--header($black)
+			font-size clamp(24px, 3.2vw, 36px)
+			line-height 1.15
 
-		a
-			rights-link()
+			&::-webkit-details-marker
+				display none
 
-		@media (max-width: $mobile)
-			columns 1
+			&:after
+				content ''
+				flex none
+				width 10px
+				height 10px
+				border-right 2px solid $blue()
+				border-bottom 2px solid $blue()
+				transform rotate(45deg)
+				transition transform .18s
+
+			&:focus-visible
+				focus-ring($parchment)
+
+		&[open] summary:after
+			transform rotate(225deg)
+
+	&__paper-body
+		max-width 48rem
+		padding 0 0 24px
+
+	&__paper-pdf
+		text--strong($blue())
 
 	// Donate band
 	&__support

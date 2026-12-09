@@ -148,17 +148,18 @@ The hub shows no global findings before the Complete Edition (decision 2026-11-1
 
 ### The public schedule
 
-One component (`modules/rights/schedule.php`) renders the schedule on the hub; the project page shows the contact sheet instead. It numbers *milestones*, not releases: the project announcement is 01, each region its release order + 1 (South and Central Asia is 02), the Complete Edition 09; region pages read `02 / 09`. Release numbers (`2027.1`…) are internal and unchanged. The announcement row appears when the release's `front_matter.announcement.release_date` is set, with "Read the white paper" when `paper_url` is. The exporter doesn't write `announcement` yet: until it reads it from the front-matter Doc or the Publishing Docs table, add it to the release file by hand.
+One component (`modules/rights/schedule.php`) renders the schedule on the hub and at the foot of the project page (there with `actions => false`: no per-region buttons or nation lists, and a "Join the mailing list" link). It numbers *milestones*, not releases: the project announcement is 01, each region its release order + 1 (South and Central Asia is 02), the Complete Edition 09; region pages read `02 / 09`. Release numbers (`2027.1`…) are internal and unchanged. The announcement row appears when the release's `front_matter.announcement.release_date` is set, with "Read the white paper" when `paper_url` is. The exporter doesn't write `announcement` yet: until it reads it from the front-matter Doc or the Publishing Docs table, add it to the release file by hand.
 
 **The project page's own blocks** are fields in the ACF group "Template: Language Rights project" (`acf-json/group_wt_template_rights_project.json`), read through `wt_rights_project_fields()` in `includes/template/rights-project.php`. An empty field hides its block, so a deploy never changes the page by itself.
 
+The page follows Kristen's launch prototype: hero, Why this matters, Background and method, the donate band, the schedule.
+
 | Tab | Fields | Shows |
 |---|---|---|
-| Hero | Deck, Signup label | The deck (empty: the release summary); the words on the page's red signup buttons (empty: "Get release updates") |
-| Why | Kicker, Columns (≤3), Numbers (≤4) | After the page content, in the About section |
-| What comes next | Kicker, Heading, Intro, Placeholder frames (≤9, one Marked) | The 3×3 contact sheet and a second signup button. Frame *n* shows milestone *n* from the release when it has one (`wt_rights_sheet_frames()`): released regions blue and linked, the next milestone marked in red; else the placeholder. A week out, `rights.js` puts "Today", "Tomorrow" or "In N days" (Eastern time) before the next milestone's date |
-| Who is behind it | Kicker, Heading, Intro, People (picked from the People post type) | Shows when it has a heading or people. Each card reads the person's `profile_picture`, title and `leadership_title` (`wt_rights_project_person()`) |
-| Questions | Kicker, Heading, FAQs | Links to the chosen FAQ posts |
+| Hero | Deck, Signup label | The deck (empty: the release summary); the red signup button's words (empty: "Get release updates"). The ring pattern behind the hero is CSS |
+| Why this matters | Kicker, Heading | Above the page content |
+| Background and method | Kicker, Intro, White paper text | Only from the release's announcement date (`wt_rights_paper_is_out()`), and only with text or a `paper_url`: the intro, then "Read the white paper", a disclosure holding the text and the PDF link |
+| Publication schedule | Heading, Intro | The schedule's heading and intro; the schedule shows once a release is imported |
 
 The jump links show only when there are three or more (`modules/rights/jumpnav.php`).
 
@@ -346,9 +347,9 @@ The code only pushes to `window.dataLayer`; Google Tag Manager forwards to GA4, 
 | Data | Pushed | Where |
 |---|---|---|
 | `rights_page` (project, hub, region, report), `rights_region`, `rights_country`, `report_version`, `release_status`, `viewer_role` (press, admin or empty) | On report pages, before GTM loads | `wt-rights/includes/analytics.php`, through the `wt_head_before_analytics` action in `modules/page--head.php` |
-| `rights_updates_signup` with `rights_region` (`synthesis` for the Complete Edition card, `project` for the project page hero, `project-next` for the button under its contact sheet) | "Get release updates" clicked; it then opens the Mailchimp signup dialog | `wt-rights/assets/rights.js` |
+| `rights_updates_signup` with `rights_region` (`synthesis` for the Complete Edition card, `project` for the project page hero, `project-schedule` for its schedule's "Join the mailing list") | "Get release updates" clicked; it then opens the Mailchimp signup dialog | `wt-rights/assets/rights.js` |
 | `rights_updates_subscribed` | Mailchimp accepted the address (the dialog submits in the page, through Mailchimp's JSONP endpoint, so it must send every field the audience requires. Today that is only `EMAIL`: First Name was made optional in the audience on 2026-12-09. If the audience makes another field required again, the dialog's signups fail until it sends that field too) | `wt-rights/assets/rights.js` |
-| `rights_paper_click` with `cta_location` (`project`, `schedule`) | "Read the white paper" clicked | `wt-rights/assets/rights.js` |
+| `rights_paper_click` with `cta_location` (`project-open` for the project page disclosure, `project` for its PDF link, `schedule` on the hub) | "Read the white paper" clicked | `wt-rights/assets/rights.js` |
 | `donate_cta_click` | Donate links, by `data-cta-location`: `rights-report`, `rights-report-sidebar`, `rights-region`, `rights-hub`, `rights-project`. They go to `WT_RIGHTS_DONATE_URL` when set, else `/donate/` | The site's existing donate tracking |
 | The gateway's four funnel events | PDF downloads, with `post_type=rights_reports` and `download_source=rights-report` | The download gateway |
 

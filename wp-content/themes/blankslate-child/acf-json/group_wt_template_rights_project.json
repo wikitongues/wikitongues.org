@@ -46,7 +46,7 @@
             "name": "rights_signup_label",
             "aria-label": "",
             "type": "text",
-            "instructions": "The words on this page's signup buttons. Empty: \"Get release updates\".",
+            "instructions": "The hero button. Empty: \"Get release updates\".",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -62,7 +62,7 @@
         },
         {
             "key": "field_wt_rp_tab_why",
-            "label": "Why",
+            "label": "Why this matters",
             "name": "",
             "aria-label": "",
             "type": "tab",
@@ -77,24 +77,6 @@
             "placement": "top",
             "endpoint": 0,
             "selected": 0
-        },
-        {
-            "key": "field_wt_rp_why_note",
-            "label": "",
-            "name": "",
-            "aria-label": "",
-            "type": "message",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "message": "The section opens with the page content (the editor above). Columns and numbers follow it; empty ones are hidden.",
-            "new_lines": "wpautop",
-            "esc_html": 0
         },
         {
             "key": "field_wt_rp_why_kicker",
@@ -117,12 +99,12 @@
             "append": ""
         },
         {
-            "key": "field_wt_rp_why_columns",
-            "label": "Columns",
-            "name": "rights_why_columns",
+            "key": "field_wt_rp_why_heading",
+            "label": "Heading",
+            "name": "rights_why_heading",
             "aria-label": "",
-            "type": "repeater",
-            "instructions": "",
+            "type": "text",
+            "instructions": "The page content (main editor) is the text under it.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -130,148 +112,15 @@
                 "class": "",
                 "id": ""
             },
-            "layout": "table",
-            "pagination": 0,
-            "min": 0,
-            "max": 3,
-            "collapsed": "",
-            "button_label": "Add column",
-            "rows_per_page": 20,
-            "sub_fields": [
-                {
-                    "key": "field_wt_rp_why_col_label",
-                    "label": "Label",
-                    "name": "label",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "20",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 30,
-                    "placeholder": "THE STAKES",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_why_columns"
-                },
-                {
-                    "key": "field_wt_rp_why_col_title",
-                    "label": "Title",
-                    "name": "title",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "30",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 60,
-                    "placeholder": "",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_why_columns"
-                },
-                {
-                    "key": "field_wt_rp_why_col_text",
-                    "label": "Text",
-                    "name": "text",
-                    "aria-label": "",
-                    "type": "textarea",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "50",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": "",
-                    "rows": 4,
-                    "placeholder": "",
-                    "new_lines": "",
-                    "parent_repeater": "field_wt_rp_why_columns"
-                }
-            ]
+            "default_value": "",
+            "maxlength": 40,
+            "placeholder": "Why this report",
+            "prepend": "",
+            "append": ""
         },
         {
-            "key": "field_wt_rp_stats",
-            "label": "Numbers",
-            "name": "rights_stats",
-            "aria-label": "",
-            "type": "repeater",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "layout": "table",
-            "pagination": 0,
-            "min": 0,
-            "max": 4,
-            "collapsed": "",
-            "button_label": "Add number",
-            "rows_per_page": 20,
-            "sub_fields": [
-                {
-                    "key": "field_wt_rp_stat_value",
-                    "label": "Number",
-                    "name": "value",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "25",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 12,
-                    "placeholder": "204",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_stats"
-                },
-                {
-                    "key": "field_wt_rp_stat_label",
-                    "label": "Label",
-                    "name": "label",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "75",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 60,
-                    "placeholder": "countries and places assessed",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_stats"
-                }
-            ]
-        },
-        {
-            "key": "field_wt_rp_tab_next",
-            "label": "What comes next",
+            "key": "field_wt_rp_tab_paper",
+            "label": "Background and method",
             "name": "",
             "aria-label": "",
             "type": "tab",
@@ -288,30 +137,12 @@
             "selected": 0
         },
         {
-            "key": "field_wt_rp_next_note",
-            "label": "",
-            "name": "",
-            "aria-label": "",
-            "type": "message",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "message": "Nine frames make the 3×3 contact sheet. They are placeholders: once a release is imported, each frame the release knows shows its milestone (number, date, name), and released regions turn blue and link to their page. \"Marked\" applies only before a release.",
-            "new_lines": "wpautop",
-            "esc_html": 0
-        },
-        {
-            "key": "field_wt_rp_next_kicker",
+            "key": "field_wt_rp_paper_kicker",
             "label": "Kicker",
-            "name": "rights_next_kicker",
+            "name": "rights_paper_kicker",
             "aria-label": "",
             "type": "text",
-            "instructions": "",
+            "instructions": "This block shows only from the release's announcement date (10 December), whatever is filled in here.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -321,17 +152,75 @@
             },
             "default_value": "",
             "maxlength": 40,
-            "placeholder": "What comes next",
+            "placeholder": "Why this report",
             "prepend": "",
             "append": ""
         },
         {
-            "key": "field_wt_rp_next_heading",
+            "key": "field_wt_rp_paper_intro",
+            "label": "Intro",
+            "name": "rights_paper_intro",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "One paragraph per line.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "rows": 3,
+            "placeholder": "",
+            "new_lines": ""
+        },
+        {
+            "key": "field_wt_rp_paper_text",
+            "label": "White paper text",
+            "name": "rights_paper_text",
+            "aria-label": "",
+            "type": "wysiwyg",
+            "instructions": "Shown under \"Read the white paper\". The PDF link comes from the release.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "tabs": "all",
+            "toolbar": "basic",
+            "media_upload": 0,
+            "delay": 0
+        },
+        {
+            "key": "field_wt_rp_tab_schedule",
+            "label": "Publication schedule",
+            "name": "",
+            "aria-label": "",
+            "type": "tab",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "placement": "top",
+            "endpoint": 0,
+            "selected": 0
+        },
+        {
+            "key": "field_wt_rp_schedule_heading",
             "label": "Heading",
-            "name": "rights_next_heading",
+            "name": "rights_schedule_heading",
             "aria-label": "",
             "type": "text",
-            "instructions": "",
+            "instructions": "Shows once a release is imported. Empty: \"Regional releases\".",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -346,9 +235,9 @@
             "append": ""
         },
         {
-            "key": "field_wt_rp_next_intro",
+            "key": "field_wt_rp_schedule_intro",
             "label": "Intro",
-            "name": "rights_next_intro",
+            "name": "rights_schedule_intro",
             "aria-label": "",
             "type": "textarea",
             "instructions": "",
@@ -364,294 +253,6 @@
             "rows": 3,
             "placeholder": "",
             "new_lines": ""
-        },
-        {
-            "key": "field_wt_rp_frames",
-            "label": "Placeholder frames",
-            "name": "rights_next_frames",
-            "aria-label": "",
-            "type": "repeater",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "layout": "table",
-            "pagination": 0,
-            "min": 0,
-            "max": 9,
-            "collapsed": "",
-            "button_label": "Add frame",
-            "rows_per_page": 20,
-            "sub_fields": [
-                {
-                    "key": "field_wt_rp_frame_label",
-                    "label": "Label",
-                    "name": "label",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "25",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 20,
-                    "placeholder": "01 · 10 DEC",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_frames"
-                },
-                {
-                    "key": "field_wt_rp_frame_title",
-                    "label": "Title",
-                    "name": "title",
-                    "aria-label": "",
-                    "type": "text",
-                    "instructions": "",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "55",
-                        "class": "",
-                        "id": ""
-                    },
-                    "default_value": "",
-                    "maxlength": 60,
-                    "placeholder": "Announcement and white paper",
-                    "prepend": "",
-                    "append": "",
-                    "parent_repeater": "field_wt_rp_frames"
-                },
-                {
-                    "key": "field_wt_rp_frame_marked",
-                    "label": "Marked",
-                    "name": "marked",
-                    "aria-label": "",
-                    "type": "true_false",
-                    "instructions": "The frame in focus.",
-                    "required": 0,
-                    "conditional_logic": 0,
-                    "wrapper": {
-                        "width": "20",
-                        "class": "",
-                        "id": ""
-                    },
-                    "message": "",
-                    "default_value": 0,
-                    "ui": 1,
-                    "ui_on_text": "",
-                    "ui_off_text": "",
-                    "parent_repeater": "field_wt_rp_frames"
-                }
-            ]
-        },
-        {
-            "key": "field_wt_rp_tab_people",
-            "label": "Who is behind it",
-            "name": "",
-            "aria-label": "",
-            "type": "tab",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "placement": "top",
-            "endpoint": 0,
-            "selected": 0
-        },
-        {
-            "key": "field_wt_rp_people_kicker",
-            "label": "Kicker",
-            "name": "rights_people_kicker",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "maxlength": 40,
-            "placeholder": "Who is behind it",
-            "prepend": "",
-            "append": ""
-        },
-        {
-            "key": "field_wt_rp_people_heading",
-            "label": "Heading",
-            "name": "rights_people_heading",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "maxlength": 80,
-            "placeholder": "Researched by Wikitongues.",
-            "prepend": "",
-            "append": ""
-        },
-        {
-            "key": "field_wt_rp_people_intro",
-            "label": "Intro",
-            "name": "rights_people_intro",
-            "aria-label": "",
-            "type": "textarea",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "maxlength": "",
-            "rows": 3,
-            "placeholder": "",
-            "new_lines": ""
-        },
-        {
-            "key": "field_wt_rp_people_posts",
-            "label": "People",
-            "name": "rights_people",
-            "aria-label": "",
-            "type": "relationship",
-            "instructions": "Pick from People; each card shows their profile picture, name and leadership title. Only people who agreed to be named.",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "post_type": [
-                "people"
-            ],
-            "post_status": [
-                "publish"
-            ],
-            "taxonomy": "",
-            "filters": [
-                "search",
-                "taxonomy"
-            ],
-            "return_format": "id",
-            "min": "",
-            "max": 8,
-            "elements": [
-                "featured_image"
-            ],
-            "bidirectional": 0,
-            "bidirectional_target": []
-        },
-        {
-            "key": "field_wt_rp_tab_questions",
-            "label": "Questions",
-            "name": "",
-            "aria-label": "",
-            "type": "tab",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "placement": "top",
-            "endpoint": 0,
-            "selected": 0
-        },
-        {
-            "key": "field_wt_rp_faq_kicker",
-            "label": "Kicker",
-            "name": "rights_faq_kicker",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "maxlength": 40,
-            "placeholder": "Questions",
-            "prepend": "",
-            "append": ""
-        },
-        {
-            "key": "field_wt_rp_faq_heading",
-            "label": "Heading",
-            "name": "rights_faq_heading",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "maxlength": 80,
-            "placeholder": "How the report works",
-            "prepend": "",
-            "append": ""
-        },
-        {
-            "key": "field_wt_rp_faqs",
-            "label": "FAQs",
-            "name": "rights_faqs",
-            "aria-label": "",
-            "type": "relationship",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "post_type": [
-                "faq"
-            ],
-            "post_status": [
-                "publish"
-            ],
-            "taxonomy": "",
-            "filters": [
-                "search"
-            ],
-            "return_format": "id",
-            "min": "",
-            "max": "",
-            "elements": "",
-            "bidirectional": 0,
-            "bidirectional_target": []
         }
     ],
     "location": [
@@ -670,8 +271,8 @@
     "instruction_placement": "label",
     "hide_on_screen": "",
     "active": true,
-    "description": "Plan 2.2, project page before the announcement. Rendered by template-rights-project.php; an empty field hides its block.",
+    "description": "Plan 2.2, the project page. Rendered by template-rights-project.php; an empty field hides its block.",
     "show_in_rest": 0,
     "display_title": "",
-    "modified": 1796814793
+    "modified": 1796830390
 }
