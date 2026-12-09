@@ -309,42 +309,39 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 ##### Project page before the announcement (spec, 2026-12-05; approved and revised 2026-12-09)
 
-**Decision:** build Prototype A of [the marketing prototypes](https://claude.ai/artifact/K8EBZDoP8RNEVTJNjcs3NY) (private page; ask Frederico for access), with every new block an ACF field on the page so the team edits it in wp-admin. Frederico asked for it on 2026-12-09.
+**Decision:** match Kristen's launch prototype (`/launch/` on her review site; ask Frederico for the link): hero, Why this matters, Background and method, Support, Publication schedule. Every block's copy is an ACF field on the page so the team edits it in wp-admin. Frederico asked for it on 2026-12-09; it replaces the Prototype A blocks (contact sheet, columns, numbers, people, questions).
 
-**Glossary.** *Deck*: the line under the hero title. *Share card*: what a link shows on social media and in email (`og:` tags). *Signup button*: the link that opens the "Get release updates" Mailchimp dialog. *Contact sheet*: nine frames in a 3×3 grid, one per milestone. *Placeholder frame*: a frame typed in wp-admin, shown until the release has that milestone.
+**Glossary.** *Deck*: the line under the hero title. *Share card*: what a link shows on social media and in email (`og:` tags). *Signup button*: the link that opens the "Get release updates" Mailchimp dialog. *White paper block*: "Background and method", an intro and a "Read the white paper" disclosure holding the paper's text and its PDF link. *Schedule*: the publication schedule module, the same one the hub shows.
 
 **Rules**
 
 | # | Rule | Where |
 |---|---|---|
-| 1 | Every new block is a field in the ACF group "Template: Language Rights project". An empty field hides its block, so the deploy changes nothing on the page | ACF JSON, template |
+| 1 | Every block's copy is a field in the ACF group "Template: Language Rights project". An empty field hides its block | ACF JSON, template |
 | 2 | The deck is the page's Deck field; when it is empty, the release's `front_matter.summary`; with neither, no deck | Template |
-| 3 | The project page's signup buttons use the page's Signup label (empty: "Get release updates") and show as a red button. The hub, region pages and schedule keep the text link | `wt_rights_updates_button()` gains optional label and style arguments |
-| 4 | Blocks, in order: hero; Why (page content, up to three columns, up to four numbers); What comes next (the contact sheet and a second signup button); Who is behind it (a heading and intro, and people picked from the People post type: profile picture, name, leadership title); Questions (chosen FAQ posts); donate band. The full schedule stays on the hub only | Template |
-| 5 | The contact sheet stays on the page. Frame *n* shows milestone *n* from the imported release (number, date, name) when the release has it, else placeholder frame *n*. Frames are marked from release state: released regions and a past announcement are *done*; the first milestone not done is *next*; the rest *upcoming*. Before any release, the placeholders' own Marked flag applies. A released region's frame links to its region page. When the next milestone is 7 days away or less, its date reads "Today", "Tomorrow" or "In N days" before the date, counted in Eastern time, in the browser | Template, `wt_rights_sheet_frames()`, `rights.js` |
-| 6 | The jump links show only when there are three or more | `modules/rights/jumpnav.php` |
-| 7 | The share card uses the page's Metadata fields, which every page has already | Content, wp-admin |
-| 8 | Copy before 10 December may use scope, method, people and dates already public. Nothing from any country's report, and no release dates beyond 10 December | Content; Kristen approves |
+| 3 | The hero's signup is a red button labelled by the page's Signup label (empty: "Get release updates"). The hero carries the ring pattern from the prototype, in brand blue | Template, Stylus |
+| 4 | Blocks, in order: hero; Why this matters (kicker, heading, page content); Background and method; donate band; Publication schedule | Template |
+| 5 | The white paper block shows when it has text or the release has `paper_url`. Its disclosure holds the White paper text field, then the PDF link: the file picked in the page's White paper PDF field, else the release's `paper_url` | Template |
+| 6 | The schedule is `modules/rights/schedule.php`, with the page's heading and intro and a "Join the mailing list" link; on this page its cards carry no per-region buttons or nation lists. It shows only once a release is imported | Template, module arguments |
+| 7 | The jump links show only when there are three or more | `modules/rights/jumpnav.php` |
+| 8 | Copy may use scope, method, people and dates already public. Nothing from any country's report | Content; Kristen approves |
 
 **Example cases**
 
-| State | Deck | Contact sheet | Jump links |
-|---|---|---|---|
-| Deployed, fields empty | Release summary or none (as now) | Hidden (no placeholders, no release) | As now, hidden if fewer than three |
-| 9 December, fields filled | The Deck field | Nine placeholders; 01 "10 Dec" marked | About, What comes next, Who, Questions, Support |
-| 10 December, release imported | The Deck field (clear it to use the release summary) | 01 done; 02 South and Central Asia, its date, *next*; 03–08 named and dated; 09 Global report | Adds White paper |
-| South and Central Asia released | Unchanged | 01–02 done; 03 *next* | Unchanged |
-| Region page, any state | Unchanged | — | Unchanged |
+| State | Why | White paper block | Schedule | Jump links |
+|---|---|---|---|---|
+| Today, production, no release | Shown | Shown once its text is filled in | Hidden | Why, Support (hidden: fewer than three) |
+| 9 December, staging, release with announcement 10 Dec | Shown | Shown; PDF link once `paper_url` is set | 01–09, announcement first | Why, Support, Schedule |
+| 10 December, release imported | Shown | Shown; PDF link once `paper_url` is set | 01–09 | Why, White paper, Support, Schedule |
+| South and Central Asia released | Unchanged | Unchanged | 02 reads Released | Unchanged |
 
-**Display.** The contact sheet is a black strip with sprocket edges, as wide as its section (1200px); frames are 16:9 with large titles: upcoming frames dark, done frames brand blue, the next one parchment with a red outline. Columns, numbers and people stack on mobile; the sheet stays 3×3. The share image is 1200×630, under 1 MB.
+**Display.** As the prototype: the schedule is a two-column grid of cards (one column on mobile); the white paper disclosure is a ruled row with a large serif label and a chevron. The share image is 1200×630, under 1 MB.
 
 **Open questions**
 
-1. **Kristen:** the copy, the deck and the signup label (proposed: "Be the first to read each region"). Until she approves, the fields stay empty on production.
-2. Which scope numbers are public now (countries and places, regions, milestones)?
-3. Who is named under "Who is behind it", with their consent?
+1. **Kristen:** the copy and the white paper text, pasted into the page's fields.
 
-**Out of scope.** The seven-region map and the "Next region" panel (10 December onward, separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
+**Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
 ##### Open questions
 
@@ -386,6 +383,8 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-09 | The next milestone's date turns relative a week out, beside the absolute date; Eastern time; computed in the browser | Builds anticipation where it matters; the date stays for press and planning; a cached page never shows a stale count (Frederico) |
 | 2026-12-09 | "Who is behind it" picks People posts instead of typed names, and shows with its heading alone | One record per person; their photo and title stay current (Frederico) |
 | 2026-12-09 | The contact sheet stays after the announcement: placeholders first, filled and marked from release data as milestones are scheduled and released | It shows the sequence progressing; supersedes rule 5's "the schedule replaces it". The schedule list leaves the project page as a duplicate; the hub keeps it (Frederico) |
+| 2026-12-09 | The project page follows Kristen's launch prototype: Why, Background and method (the white paper), Support, the schedule. The contact sheet, columns, numbers, people and questions leave the page | One design the team signed off; supersedes the Prototype A rows above (Frederico) |
+| 2026-12-09 | The white paper block shows as soon as its text is filled in, not from 10 December | Supersedes 2026-12-04's hold on "Background and method" (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages
