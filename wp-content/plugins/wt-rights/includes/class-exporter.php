@@ -23,7 +23,7 @@ namespace WT\Rights;
  * Builds a release.
  *
  * @phpstan-import-type Problem from Doc_Parser
- * @phpstan-type Row array{record_id: string, name: string, status: string, region: string, report_link: string, nation_id: string, answers: array<string, string>}
+ * @phpstan-type Row array{record_id: string, name: string, status: string, region: string, report_link: string, nation_id: string, archive_id?: string, answers: array<string, string>}
  */
 final class Exporter {
 
@@ -89,6 +89,7 @@ final class Exporter {
 			'region'      => $value( 'region' ),
 			'report_link' => $value( 'report_link' ),
 			'nation_id'   => $value( 'nation' ),
+			'archive_id'  => $value( 'archive_nation' ),
 			'answers'     => $answers,
 		);
 	}
@@ -156,7 +157,7 @@ final class Exporter {
 	 * @param list<Row>                 $rows     Every Reports row.
 	 * @param array<string, mixed>|null $previous The previous release, or null.
 	 * @param array<string, mixed>      $options  See above.
-	 * @return array{release: array<string, mixed>, countries: list<array{name: string, region: string, status: string, outcome: string, problems: list<Problem>}>, errors: int}
+	 * @return array{release: array<string, mixed>, countries: list<array{name: string, region: string, status: string, outcome: string, problems: list<Problem>}>, errors: int, unlinked: list<string>}
 	 */
 	public function build( array $rows, ?array $previous, array $options ): array {
 		$validator = new Validator( $this->structure );
@@ -178,11 +179,18 @@ final class Exporter {
 		$forthcoming = array();
 		$slugs       = array_fill_keys( array_column( $this->structure['regions'], 'key' ), 'region' );
 
-		$nations = array();
+		$nations    = array();
+		$nation_ids = array();
+		$unlinked   = array();
 		foreach ( $rows as $row ) {
 			$key = $region_of[ Doc_Parser::fold( $row['region'] ) ] ?? '';
 			if ( '' !== $key && '' !== $row['name'] ) {
 				$nations[ $key ][] = $row['name'];
+			}
+			if ( '' !== $key && '' !== ( $row['archive_id'] ?? '' ) ) {
+				$nation_ids[ $key ][] = (string) $row['archive_id'];
+			} elseif ( '' !== $key && '' !== $row['name'] ) {
+				$unlinked[] = $row['name']; // No map shape or territory link; never an error.
 			}
 		}
 
@@ -250,7 +258,9 @@ final class Exporter {
 			$included = in_array( $region['key'], $regions, true );
 			$entries  = $included ? ( $reports[ $region['key'] ] ?? array() ) : array();
 			$names    = $nations[ $region['key'] ] ?? array();
+			$ids      = array_values( array_unique( $nation_ids[ $region['key'] ] ?? array() ) );
 			sort( $names );
+			sort( $ids );
 			$release['regions'][] = array(
 				'key'          => $region['key'],
 				'name'         => $region['name'],
@@ -258,6 +268,7 @@ final class Exporter {
 				'release_date' => (string) ( $options['release_dates'][ $region['key'] ] ?? '' ),
 				'included'     => $included,
 				'nations'      => array_values( array_unique( $names ) ),
+				'nation_ids'   => $ids,
 				'reports'      => array_column( $entries, 'record_id' ),
 				'forthcoming'  => $included ? ( $forthcoming[ $region['key'] ] ?? array() ) : array(),
 			);
@@ -272,6 +283,7 @@ final class Exporter {
 			'release'   => $release,
 			'countries' => $countries,
 			'errors'    => $errors,
+			'unlinked'  => $unlinked,
 		);
 	}
 
@@ -336,18 +348,19 @@ final class Exporter {
 		}
 
 		return array(
-			'record_id' => $row['record_id'],
-			'nation_id' => $row['nation_id'],
-			'slug'      => $slug,
-			'name'      => $row['name'],
-			'region'    => $region,
-			'draft'     => false,
-			'doc_id'    => $doc_id,
-			'version'   => $next['version'],
-			'hash'      => $hash,
-			'answers'   => $row['answers'],
-			'content'   => $content,
-			'changelog' => $changelog,
+			'record_id'         => $row['record_id'],
+			'nation_id'         => $row['nation_id'],
+			'archive_nation_id' => (string) ( $row['archive_id'] ?? '' ),
+			'slug'              => $slug,
+			'name'              => $row['name'],
+			'region'            => $region,
+			'draft'             => false,
+			'doc_id'            => $doc_id,
+			'version'           => $next['version'],
+			'hash'              => $hash,
+			'answers'           => $row['answers'],
+			'content'           => $content,
+			'changelog'         => $changelog,
 		);
 	}
 

@@ -4,7 +4,9 @@
  *
  * Milestones in order: the project announcement (01, when the release's front
  * matter has its date), the seven regional releases, the Complete Edition.
- * Dates come from the imported release, never typed into a page.
+ * Dates come from the imported release, never typed into a page. The next
+ * region's card is marked "Next release" (wt_rights_next_region()). Above the
+ * cards, the world map of the regions once its set is built (wt_rights_world_map()).
  *
  * @var array<string, mixed> $args `id` (section anchor), `heading`, `intro`;
  *      `signup` (a label: adds a signup link under the intro, its analytics
@@ -22,6 +24,7 @@ $wt_date         = static fn( string $ymd ): string => wp_date( 'F j, Y', (int) 
 $wt_number       = static fn( int $n ): string => sprintf( '%02d', $n );
 $wt_actions      = (bool) ( $args['actions'] ?? true );
 $wt_signup       = (string) ( $args['signup'] ?? '' );
+$wt_next         = wt_rights_next_region();
 
 if ( ! $wt_regions ) {
 	return; // No release imported yet.
@@ -35,6 +38,7 @@ if ( ! $wt_regions ) {
 		<?php if ( '' !== $wt_signup ) : ?>
 			<p class="wt-rights__schedule-signup"><?php echo wt_rights_updates_button( 'project-schedule', $wt_signup ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?></p>
 		<?php endif; ?>
+		<?php echo wt_rights_world_map(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wt-maps escapes its SVG; classes are escaped. ?>
 		<ol class="wt-rights__releases">
 			<?php if ( '' !== $wt_announced_on ) : ?>
 				<li class="wt-rights__release" id="release-announcement">
@@ -69,8 +73,12 @@ if ( ! $wt_regions ) {
 				} else {
 					$wt_label = $wt_actions ? 'Upcoming' : 'Regional release';
 				}
+				$wt_is_next = $wt_next && $wt_next->term_id === $wt_region->term_id;
+				if ( $wt_is_next && ! $wt_readable ) {
+					$wt_label = 'Next release';
+				}
 				?>
-				<li class="wt-rights__release" id="release-<?php echo esc_attr( $wt_region->slug ); ?>">
+				<li class="wt-rights__release<?php echo $wt_is_next ? ' wt-rights__release--next' : ''; ?>" id="release-<?php echo esc_attr( $wt_region->slug ); ?>">
 					<span class="wt-rights__release-index" aria-hidden="true"><?php echo esc_html( $wt_number( wt_rights_milestone_number( $wt_order ) ) ); ?></span>
 					<div>
 						<p class="wt-rights__kicker"><?php echo esc_html( $wt_label ); ?></p>

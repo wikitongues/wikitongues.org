@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import * as d3 from 'd3-geo';
-import { choose, maxStretch, W, H } from './projection.mjs';
+import { choose, chooseWorld, maxStretch, W, H } from './projection.mjs';
 import { CACHE, STAGE, FRAMES, readJson, writeJson, readFrames, onlyKeys } from './common.mjs';
 import { neAreas, shapedAreas, isSelf as isSelfFor, contestedAreas, CLAIMS_FILE } from './contested.mjs';
 import { readClaims } from './claims-table.mjs';
@@ -230,7 +230,8 @@ function render(key, placeIds) {
   const ix = fine ? idx10 : idx;
   const base = fine ? countries10 : countries;
 
-  const { proj, spec } = choose(frame, center, fopt.roll ?? 0);
+  // `world` (the Language Rights regions map): the whole world, not a fit.
+  const { proj, spec } = fopt.world ? chooseWorld(fopt.lon0) : choose(frame, center, fopt.roll ?? 0);
   if (fopt.crop) {
     // Scale the kept rectangle up to the whole frame: screen' = (screen - corner) × z.
     const [x0, y0, x1] = fopt.crop, z = 1 / (x1 - x0), [tx, ty] = proj.translate();
@@ -239,8 +240,10 @@ function render(key, placeIds) {
   }
   proj.clipExtent([[0, 0], [W, H]]);
   // Drop points closer than TOL px to the last kept one, rings under MIN_RING px,
-  // then Douglas–Peucker at EPS px: sidebar resolution.
-  const TOL = 0.3, MIN_RING = 1.5, EPS = 0.6;
+  // then Douglas–Peucker at EPS px: sidebar resolution. A world map (`world`)
+  // draws every country at a fifth of continent scale, so it thins harder to
+  // stay near the page-weight budget.
+  const TOL = fopt.world ? 0.5 : 0.3, MIN_RING = 1.5, EPS = fopt.world ? 1.0 : 0.6;
   const thin = (sink) => {
     let lx, ly, first, buf;
     return {
@@ -343,6 +346,30 @@ function render(key, placeIds) {
     return pathEl(f, 'hl', ` data-place="${id}"`);
   }).join(''));
 
+  // A group's label (`frame.labels`, group number → text: the Language Rights
+  // world map numbers its regions 02–08), at `frame.label_at[n]` ([lon, lat])
+  // or the area-weighted centre of its members' main bodies.
+  const groupLabels = (nums, members) => {
+    const labels = fopt.labels ?? null;
+    if (!labels) return '';
+    const at = fopt.label_at ?? {};
+    return `<g class="grp-labels" aria-hidden="true">${nums.filter((n) => labels[n] !== undefined).map((n) => {
+      let ll = at[n] ?? null;
+      if (!ll) {
+        let wx = 0, wy = 0, wz = 0, wt = 0;
+        for (const { refs } of members(n)) {
+          const body = geomFor(refs, idx).flatMap(framingParts)[0];
+          if (!body) continue;
+          const a = d3.geoArea(body), [lon, lat] = d3.geoCentroid(body);
+          const phi = (lat * Math.PI) / 180, lam = (lon * Math.PI) / 180;
+          wx += a * Math.cos(phi) * Math.cos(lam); wy += a * Math.cos(phi) * Math.sin(lam); wz += a * Math.sin(phi); wt += a;
+        }
+        if (wt > 0) ll = [(Math.atan2(wy, wx) * 180) / Math.PI, (Math.atan2(wz, Math.hypot(wx, wy)) * 180) / Math.PI];
+      }
+      const xy = ll ? proj(ll) : null;
+      return xy ? `<text class="grp-label grp-label-${n}" data-group="${n}" x="${xy[0].toFixed(1)}" y="${xy[1].toFixed(1)}">${esc(labels[n])}</text>` : '';
+    }).join('')}</g>`;
+  };
   let highlight = hlParts.join(''), groupDefs = '', groupHalos = '', groupEdges = '';
   if (groups) {
     const nums = [...new Set(Object.values(groups))].sort((a, b) => a - b);
@@ -351,7 +378,8 @@ function render(key, placeIds) {
     // hidden and the page can outline the group on hover.
     highlight = nums.map((n) => `<g${outlined ? ` class="grp grp-${n}"` : ''} id="grp-${n}-${key}">${hl.map(({ id }, i) => (groups[id] === n ? hlParts[i] : '')).join('')}</g>`).join('')
       + hl.map(({ id }, i) => (groups[id] === undefined ? hlParts[i] : '')).join('')
-      + `<g class="dots">${nums.map((n) => `<use href="#dots-${n}-${key}"/>`).join('')}</g>`;
+      + `<g class="dots">${nums.map((n) => `<use href="#dots-${n}-${key}"/>`).join('')}</g>`
+      + groupLabels(nums, members);
     groupDefs = nums.map((n) => `<g id="dots-${n}-${key}">${members(n).map(({ id }) => dotsBy[id] ?? '').join('')}</g>`).join('')
       // The halo: grown, blurred and thresholded to a rounded field, with a thin edge.
       + `<filter id="gh-${key}" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${W + 40}" height="${H + 40}">`
@@ -433,7 +461,9 @@ function render(key, placeIds) {
       const segs = tree(groupPts(n));
       return segs.length ? `<g stroke="#000" stroke-width=".6" stroke-linecap="round">${segs.map(([a, b]) => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`).join('')}</g>` : '';
     };
-    const islands = nums.filter((n) => {
+    // No halos on a world map: a release region such as East Asia and Pacific
+    // spans an ocean, and a halo across it would read as land.
+    const islands = fopt.world ? [] : nums.filter((n) => {
       const m = members(n), span = hullArea(m.flatMap(({ id }) => ptsBy[id] ?? []));
       return span > 0 && m.reduce((t, { id }) => t + (areaBy[id] ?? 0), 0) < 0.15 * span;
     });
