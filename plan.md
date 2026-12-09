@@ -307,6 +307,44 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Open:** the hero has no deck until the release brings `front_matter.summary`; acceptable for eight days?
 
+##### Project page before the announcement (spec, 2026-12-05; approved and revised 2026-12-09)
+
+**Decision:** build Prototype A of [the marketing prototypes](https://claude.ai/artifact/K8EBZDoP8RNEVTJNjcs3NY) (private page; ask Frederico for access), with every new block an ACF field on the page so the team edits it in wp-admin. Frederico asked for it on 2026-12-09.
+
+**Glossary.** *Deck*: the line under the hero title. *Share card*: what a link shows on social media and in email (`og:` tags). *Signup button*: the link that opens the "Get release updates" Mailchimp dialog. *Contact sheet*: nine frames in a 3×3 grid, one per milestone; only the first is dated.
+
+**Rules**
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | Every new block is a field in the ACF group "Template: Language Rights project". An empty field hides its block, so the deploy changes nothing on the page | ACF JSON, template |
+| 2 | The deck is the page's Deck field; when it is empty, the release's `front_matter.summary`; with neither, no deck | Template |
+| 3 | The project page's signup buttons use the page's Signup label (empty: "Get release updates") and show as a red button. The hub, region pages and schedule keep the text link | `wt_rights_updates_button()` gains optional label and style arguments |
+| 4 | Blocks, in order: hero; Why (page content, up to three columns, up to four numbers); What comes next (the contact sheet and a second signup button); Who is behind it (people with photos); Questions (chosen FAQ posts); donate band; schedule | Template |
+| 5 | The contact sheet shows only while no release is imported. Once the schedule exists, it replaces the sheet | Template |
+| 6 | The jump links show only when there are three or more | `modules/rights/jumpnav.php` |
+| 7 | The share card uses the page's Metadata fields, which every page has already | Content, wp-admin |
+| 8 | Copy before 10 December may use scope, method, people and dates already public. Nothing from any country's report, and no release dates beyond 10 December | Content; Kristen approves |
+
+**Example cases**
+
+| State | Deck | Contact sheet | Jump links |
+|---|---|---|---|
+| Deployed, fields empty | Release summary or none (as now) | Hidden | As now, hidden if fewer than three |
+| 9 December, fields filled | The Deck field | Nine frames, 01 marked "10 Dec" | About, What comes next, Who, Questions, Support |
+| 10 December, release imported | The Deck field (clear it to use the release summary) | Hidden; the schedule shows | Adds White paper and Release schedule |
+| Region page, any state | Unchanged | — | Unchanged |
+
+**Display.** The contact sheet is a black strip with sprocket edges; frames are 3:2, the marked one parchment with a red outline. Columns, numbers and people stack on mobile; the sheet stays 3×3. The share image is 1200×630, under 1 MB.
+
+**Open questions**
+
+1. **Kristen:** the copy, the deck and the signup label (proposed: "Be the first to read each region"). Until she approves, the fields stay empty on production.
+2. Which scope numbers are public now (countries and places, regions, milestones)?
+3. Who is named under "Who is behind it", with their consent?
+
+**Out of scope.** The seven-region map and the "Next region" panel (10 December onward, separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
+
 ##### Open questions
 
 1. **Kristen:** approve the editorial contract, the Held status and the Changes table in [docs/language-rights.md](docs/language-rights.md).
@@ -343,6 +381,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-11-25 | Announcement day (10 December) is the first release step: a schedule-only release goes to production and the hub goes live with the schedule. Supersedes 2026-11-23's "production stays dark" for the schedule only; report text still waits for its region | The project page renders the schedule from release data, not hand-typed dates |
 | 2026-11-25 | The public schedule numbers milestones 01–09 with the announcement first; internal release numbers are unchanged | The new first milestone; release numbers are deploy IDs |
 | 2026-11-25 | The white paper is an open PDF; signup capture comes from "Get release updates" | Reach matters most on announcement day |
+| 2026-12-09 | Build the project page's pre-announcement blocks (Prototype A) as ACF fields, empty by default; the contact sheet is a 3×3 grid | The team edits copy in wp-admin without a deploy; an empty deploy changes nothing (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages

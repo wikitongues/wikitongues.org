@@ -150,6 +150,18 @@ The hub shows no global findings before the Complete Edition (decision 2026-11-1
 
 One component (`modules/rights/schedule.php`) renders the schedule on the project page and the hub. It numbers *milestones*, not releases: the project announcement is 01, each region its release order + 1 (South and Central Asia is 02), the Complete Edition 09; region pages read `02 / 09`. Release numbers (`2027.1`…) are internal and unchanged. The announcement row appears when the release's `front_matter.announcement.release_date` is set, with "Read the white paper" when `paper_url` is. The exporter doesn't write `announcement` yet: until it reads it from the front-matter Doc or the Publishing Docs table, add it to the release file by hand.
 
+**The project page's own blocks** are fields in the ACF group "Template: Language Rights project" (`acf-json/group_wt_template_rights_project.json`), read through `wt_rights_project_fields()` in `includes/template/rights-project.php`. An empty field hides its block, so a deploy never changes the page by itself.
+
+| Tab | Fields | Shows |
+|---|---|---|
+| Hero | Deck, Signup label | The deck (empty: the release summary); the words on the page's red signup buttons (empty: "Get release updates") |
+| Why | Kicker, Columns (≤3), Numbers (≤4) | After the page content, in the About section |
+| What comes next | Kicker, Heading, Intro, Contact sheet frames (≤9, one Marked) | The 3×3 contact sheet and a second signup button, only while no release is imported; the schedule replaces it |
+| Who is behind it | Kicker, Heading, People (photo, name, role) | Only people who agreed to be named |
+| Questions | Kicker, Heading, FAQs | Links to the chosen FAQ posts |
+
+The jump links show only when there are three or more (`modules/rights/jumpnav.php`).
+
 **Announcement day (10 December) is a release step** (decision 2026-11-25): import a release with the schedule, front matter and announcement but no report text, so the project page and the hub show the schedule. The white paper is an open PDF in the media library, not a gated download.
 
 ## Editorial contract
@@ -334,7 +346,7 @@ The code only pushes to `window.dataLayer`; Google Tag Manager forwards to GA4, 
 | Data | Pushed | Where |
 |---|---|---|
 | `rights_page` (project, hub, region, report), `rights_region`, `rights_country`, `report_version`, `release_status`, `viewer_role` (press, admin or empty) | On report pages, before GTM loads | `wt-rights/includes/analytics.php`, through the `wt_head_before_analytics` action in `modules/page--head.php` |
-| `rights_updates_signup` with `rights_region` (`synthesis` for the Complete Edition card, `project` for the project page hero) | "Get release updates" clicked; it then opens the Mailchimp signup dialog | `wt-rights/assets/rights.js` |
+| `rights_updates_signup` with `rights_region` (`synthesis` for the Complete Edition card, `project` for the project page hero, `project-next` for the button under its contact sheet) | "Get release updates" clicked; it then opens the Mailchimp signup dialog | `wt-rights/assets/rights.js` |
 | `rights_updates_subscribed` | Mailchimp accepted the address (the dialog submits in the page, through Mailchimp's JSONP endpoint) | `wt-rights/assets/rights.js` |
 | `rights_paper_click` with `cta_location` (`project`, `schedule`) | "Read the white paper" clicked | `wt-rights/assets/rights.js` |
 | `donate_cta_click` | Donate links, by `data-cta-location`: `rights-report`, `rights-report-sidebar`, `rights-region`, `rights-hub`, `rights-project`. They go to `WT_RIGHTS_DONATE_URL` when set, else `/donate/` | The site's existing donate tracking |
