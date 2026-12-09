@@ -163,6 +163,13 @@ The page follows Kristen's launch prototype: hero, Why this matters, Background 
 
 The jump links show only when there are three or more (`modules/rights/jumpnav.php`).
 
+**The next region** (plan 2.2, "Prototype B layered"; no fields). `wt_rights_next_region()` is the first region, in release order, that is not Released; embargoed and previewed regions still count. Two things follow it, both from the imported release:
+
+| Where | Shows |
+|---|---|
+| Hero kicker (`wt_rights_project_kicker()`) | "Project announcement · December 10, 2026" through announcement day; then "Next release · {region} · {date}"; once all seven are released, "Complete edition · {date}". No release: "Wikitongues · First edition". Days turn over in Eastern time; a cached page lags by its cache lifetime |
+| Schedule card (hub and project page) | The next region's card reads "Next release", with a red top rule. A region press or admins can read keeps its preview label |
+
 **Announcement day (10 December) is a release step** (decision 2026-11-25): import a release with the schedule, front matter and announcement but no report text, so the project page and the hub show the schedule. The white paper is an open PDF in the media library, not a gated download.
 
 ## Editorial contract

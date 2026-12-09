@@ -50,3 +50,35 @@ function wt_rights_project_clean( array $raw ): array {
 	}
 	return $clean;
 }
+
+/**
+ * The hero kicker (plan 2.2, "Prototype B layered"): the announcement through
+ * its day, then the next regional release, then the Complete Edition. Days
+ * turn over in Eastern time.
+ *
+ * @param string $announced_on The announcement date (Y-m-d), '' with no release.
+ * @param string $today        Today in Eastern time (Y-m-d).
+ * @param string $next_name    The next region's name, '' once all are released.
+ * @param string $next_date    Its planned release date (Y-m-d), or ''.
+ * @param string $synthesis    The Complete Edition's date (Y-m-d), or ''.
+ */
+function wt_rights_project_kicker( string $announced_on, string $today, string $next_name, string $next_date, string $synthesis ): string {
+	$date = static fn( string $ymd ): string => gmdate( 'F j, Y', (int) strtotime( $ymd . ' 12:00:00 UTC' ) );
+	if ( '' === $announced_on ) {
+		return 'Wikitongues · First edition';
+	}
+	if ( $today <= $announced_on ) {
+		return 'Project announcement · ' . $date( $announced_on );
+	}
+	if ( '' !== $next_name ) {
+		return 'Next release · ' . $next_name . ( '' !== $next_date ? ' · ' . $date( $next_date ) : '' );
+	}
+	return 'Complete edition' . ( '' !== $synthesis ? ' · ' . $date( $synthesis ) : '' );
+}
+
+/**
+ * Today's date in Eastern time, as the site banner counts days.
+ */
+function wt_rights_today_eastern(): string {
+	return ( new DateTimeImmutable( 'now', new DateTimeZone( 'America/New_York' ) ) )->format( 'Y-m-d' );
+}

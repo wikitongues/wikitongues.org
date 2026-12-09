@@ -253,6 +253,13 @@ rights-link()
 		@media (max-width: $mobile)
 			padding $space(2)
 
+		// The next region (plan 2.2, "Prototype B layered"): a red top rule and kicker.
+		&--next
+			border-top 6px solid $red-text
+
+			.wt-rights__kicker
+				color $red-text
+
 	&__release-index
 		text--header($red-text)
 		font-size 44px

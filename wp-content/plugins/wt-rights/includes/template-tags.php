@@ -437,3 +437,29 @@ function wt_rights_release_line( int $term_id ): string {
 	}
 	return '' !== $when ? 'Planned release ' . $when : 'Upcoming';
 }
+
+/**
+ * Which region is next (plan 2.2, "Prototype B layered"): the first, in
+ * release order, that is not Released. Embargoed and previewed regions still
+ * count as next.
+ *
+ * @param list<string> $statuses Release statuses, in release order.
+ * @return int|null Its position in $statuses; null once all are released.
+ */
+function wt_rights_next_index( array $statuses ): ?int {
+	foreach ( array_values( $statuses ) as $i => $status ) {
+		if ( \WT\Rights\Release_Status::RELEASED !== $status ) {
+			return $i;
+		}
+	}
+	return null;
+}
+
+/**
+ * The next region to be released, or null once all seven are.
+ */
+function wt_rights_next_region(): ?WP_Term {
+	$regions = wt_rights_regions();
+	$i       = wt_rights_next_index( array_map( static fn( WP_Term $r ): string => wt_rights_region_status( $r->term_id ), $regions ) );
+	return null === $i ? null : $regions[ $i ];
+}
