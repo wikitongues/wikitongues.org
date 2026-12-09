@@ -1,12 +1,13 @@
 <?php
 /**
- * The sticky "On this page" bar on Language Rights report pages.
+ * The sticky "On this page" bar on Language Rights report pages. Hidden with
+ * fewer than three links: two links are not worth a sticky bar.
  *
  * @var array<string, mixed> $args `links`: anchor ID → label.
  */
 
 $wt_links = (array) ( $args['links'] ?? array() );
-if ( ! $wt_links ) {
+if ( count( $wt_links ) < 3 ) {
 	return;
 }
 ?>
