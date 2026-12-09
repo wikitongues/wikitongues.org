@@ -256,6 +256,8 @@ If a match is found the post is updated; if not, a new post is created. After ev
 
 **Stamping posts the sync doesn't create.** Nations are not synced, so their territory posts get their Airtable record IDs once, from an export: `wp wt stamp-airtable-ids --file=<json> [--post-type=territories] [--execute]`, where the file is `[{"id": "rec…", "name": "<primary field>"}]`. It matches by exact title, never overwrites, reports conflicts, unmatched names and posts left unstamped, and plans nothing on a second run. It is a scripted DB write, so it follows the refresh-first order in `CLAUDE.md`. All 204 Nations match (run on every environment 2026-11-18). The territory pages for ISO-coded places (Guam, Greenland, Hong Kong and others) come from the Territories table instead, through `/sync/territories`.
 
+**Moving posts to a replacement record.** When an Airtable record is replaced by a new one, `wp wt restamp-airtable-ids --file=<json> [--execute]` moves `_airtable_record_id` from the old ID to the new one: `[{"from": "rec…", "to": "rec…", "name": "Guam"}]`. Matched by the old ID only, never by title; dry run by default; a second run reports every move done; a post holding both IDs, or neither, is reported and left alone. First use, December 2026: the 15 coded places Kristen added to Nations (Guam, Hong Kong, Aruba…), whose posts move off their Territories records (`includes/cli/data/coded-places-2026-12.json`, plan 2.2). Until their Territories records are retired, an edit to one makes the Territories sync create a new draft post for it.
+
 **Current field maps by CPT:**
 
 | CPT | Scalar fields | post_object fields |

@@ -58,6 +58,8 @@ It is keyed on **Airtable record IDs**, never names. Every place carries one in 
 }
 ```
 
+**When a place's record is replaced** (December 2026: 15 coded places moved from Territories to Nations, plan 2.2), the table is re-keyed in the same PR as the rebuilt maps, and on each environment the posts are moved with `wp wt restamp-airtable-ids` right after the deploy. Between the deploy and the re-stamp, those places draw no map.
+
 **Shape references** are `layer:CODE`:
 
 | Layer | Natural Earth file | Code field | Examples |
