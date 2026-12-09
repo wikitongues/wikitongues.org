@@ -157,7 +157,7 @@ One component (`modules/rights/schedule.php`) renders the schedule on the hub; t
 | Hero | Deck, Signup label | The deck (empty: the release summary); the words on the page's red signup buttons (empty: "Get release updates") |
 | Why | Kicker, Columns (≤3), Numbers (≤4) | After the page content, in the About section |
 | What comes next | Kicker, Heading, Intro, Placeholder frames (≤9, one Marked) | The 3×3 contact sheet and a second signup button. Frame *n* shows milestone *n* from the release when it has one (`wt_rights_sheet_frames()`): released regions blue and linked, the next milestone marked in red; else the placeholder |
-| Who is behind it | Kicker, Heading, People (photo, name, role) | Only people who agreed to be named |
+| Who is behind it | Kicker, Heading, Intro, People (picked from the People post type) | Shows when it has a heading or people. Each card reads the person's `profile_picture`, title and `leadership_title` (`wt_rights_project_person()`) |
 | Questions | Kicker, Heading, FAQs | Links to the chosen FAQ posts |
 
 The jump links show only when there are three or more (`modules/rights/jumpnav.php`).

@@ -30,7 +30,7 @@ if ( '' !== $wt_paper_url ) {
 if ( $wt_frames ) {
 	$wt_toc['next'] = 'What comes next';
 }
-if ( $wt_page['people'] ) {
+if ( '' !== $wt_page['people_heading'] || $wt_page['people'] ) {
 	$wt_toc['people'] = 'Who is behind it';
 }
 if ( $wt_page['faqs'] ) {
@@ -124,28 +124,34 @@ $wt_heading = static function ( string $kicker, string $heading ): void {
 						</li>
 					<?php endforeach; ?>
 				</ol>
-				<p class="wt-rights__sheet-cta"><?php echo wt_rights_updates_button( 'project-next', $wt_page['signup_label'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?></p>
+				<div class="wt-rights__sheet-cta"><?php echo wt_rights_updates_button( 'project-next', $wt_page['signup_label'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?></div>
 			</div>
 		</section>
 	<?php endif; ?>
 
-	<?php if ( $wt_page['people'] ) : ?>
+	<?php if ( '' !== $wt_page['people_heading'] || $wt_page['people'] ) : ?>
 		<section id="people" class="wt-rights__section">
 			<div class="wt-rights__wrap">
 				<?php $wt_heading( $wt_page['people_kicker'], $wt_page['people_heading'] ); ?>
-				<ul class="wt-rights__people">
-					<?php foreach ( $wt_page['people'] as $wt_person ) : ?>
-						<li>
-							<?php if ( $wt_person['photo'] ) : ?>
-								<?php echo wp_get_attachment_image( $wt_person['photo'], 'medium', false, array( 'alt' => '' ) ); ?>
-							<?php endif; ?>
-							<strong><?php echo esc_html( $wt_person['name'] ); ?></strong>
-							<?php if ( '' !== $wt_person['role'] ) : ?>
-								<span><?php echo esc_html( $wt_person['role'] ); ?></span>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
+				<?php if ( '' !== $wt_page['people_intro'] ) : ?>
+					<p class="wt-rights__intro"><?php echo esc_html( $wt_page['people_intro'] ); ?></p>
+				<?php endif; ?>
+				<?php if ( $wt_page['people'] ) : ?>
+					<ul class="wt-rights__people">
+						<?php foreach ( $wt_page['people'] as $wt_person_id ) : ?>
+							<?php $wt_person = wt_rights_project_person( $wt_person_id ); ?>
+							<li>
+								<?php if ( $wt_person['photo'] ) : ?>
+									<?php echo wp_get_attachment_image( $wt_person['photo'], 'medium', false, array( 'alt' => '' ) ); ?>
+								<?php endif; ?>
+								<strong><?php echo esc_html( $wt_person['name'] ); ?></strong>
+								<?php if ( '' !== $wt_person['role'] ) : ?>
+									<span><?php echo esc_html( $wt_person['role'] ); ?></span>
+								<?php endif; ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
 			</div>
 		</section>
 	<?php endif; ?>

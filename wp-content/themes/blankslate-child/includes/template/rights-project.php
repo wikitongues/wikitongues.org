@@ -15,6 +15,7 @@ const WT_RIGHTS_PROJECT_TEXT = array(
 	'next_intro'     => 'rights_next_intro',
 	'people_kicker'  => 'rights_people_kicker',
 	'people_heading' => 'rights_people_heading',
+	'people_intro'   => 'rights_people_intro',
 	'faq_kicker'     => 'rights_faq_kicker',
 	'faq_heading'    => 'rights_faq_heading',
 );
@@ -44,7 +45,7 @@ function wt_rights_project_fields( int $post_id ): array {
  * block.
  *
  * @param array<string, mixed> $raw Field name → value, as ACF returns it.
- * @return array{deck: string, signup_label: string, why_kicker: string, next_kicker: string, next_heading: string, next_intro: string, people_kicker: string, people_heading: string, faq_kicker: string, faq_heading: string, columns: list<array{label: string, title: string, text: string}>, stats: list<array{value: string, label: string}>, frames: list<array{label: string, title: string, marked: bool}>, people: list<array{photo: int, name: string, role: string}>, faqs: list<int>}
+ * @return array{deck: string, signup_label: string, why_kicker: string, next_kicker: string, next_heading: string, next_intro: string, people_kicker: string, people_heading: string, people_intro: string, faq_kicker: string, faq_heading: string, columns: list<array{label: string, title: string, text: string}>, stats: list<array{value: string, label: string}>, frames: list<array{label: string, title: string, marked: bool}>, people: list<int>, faqs: list<int>}
  */
 function wt_rights_project_clean( array $raw ): array {
 	$str  = static fn( $value ): string => is_scalar( $value ) ? trim( (string) $value ) : '';
@@ -93,25 +94,17 @@ function wt_rights_project_clean( array $raw ): array {
 		);
 	}
 
-	$clean['people'] = array();
-	foreach ( is_array( $raw['rights_people'] ?? null ) ? $raw['rights_people'] : array() as $person ) {
-		if ( ! is_array( $person ) || '' === $str( $person['name'] ?? '' ) ) {
-			continue;
+	$ids             = static function ( $value ): array {
+		$out = array();
+		foreach ( is_array( $value ) ? $value : array() as $id ) {
+			if ( is_numeric( $id ) && (int) $id > 0 ) {
+				$out[] = (int) $id;
+			}
 		}
-		$clean['people'][] = array(
-			'photo' => is_numeric( $person['photo'] ?? null ) ? (int) $person['photo'] : 0,
-			'name'  => $str( $person['name'] ),
-			'role'  => $str( $person['role'] ?? '' ),
-		);
-	}
-
-	$clean['faqs'] = array();
-	foreach ( is_array( $raw['rights_faqs'] ?? null ) ? $raw['rights_faqs'] : array() as $faq ) {
-		$id = is_numeric( $faq ) ? (int) $faq : 0;
-		if ( $id > 0 ) {
-			$clean['faqs'][] = $id;
-		}
-	}
+		return $out;
+	};
+	$clean['people'] = $ids( $raw['rights_people'] ?? null );
+	$clean['faqs']   = $ids( $raw['rights_faqs'] ?? null );
 
 	return $clean;
 }
@@ -208,4 +201,21 @@ function wt_rights_sheet_frames( array $placeholders, array $milestones ): array
 		}
 	}
 	return $out;
+}
+
+/**
+ * A People post as the project page's card shows it: profile picture, name
+ * and leadership title, the fields the People template uses.
+ *
+ * @param int $post_id A People post.
+ * @return array{name: string, role: string, photo: int}
+ */
+function wt_rights_project_person( int $post_id ): array {
+	$picture = function_exists( 'get_field' ) ? get_field( 'profile_picture', $post_id ) : null;
+	$photo   = is_array( $picture ) ? (int) ( $picture['ID'] ?? $picture['id'] ?? 0 ) : ( is_numeric( $picture ) ? (int) $picture : 0 );
+	return array(
+		'name'  => get_the_title( $post_id ),
+		'role'  => function_exists( 'get_field' ) ? trim( (string) get_field( 'leadership_title', $post_id ) ) : '',
+		'photo' => $photo,
+	);
 }

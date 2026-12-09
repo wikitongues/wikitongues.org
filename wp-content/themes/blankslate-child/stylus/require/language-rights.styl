@@ -363,32 +363,35 @@ rights-link()
 		list-style none
 		display grid
 		grid-template-columns repeat(3, minmax(0, 1fr))
-		gap $space(1)
-		max-width 600px
+		gap 12px
 		margin $space(4) 0 0
-		padding 22px 14px
+		padding 30px 18px
 		background $black
 		position relative
 
 		&:before, &:after
 			content ''
 			position absolute
-			left 14px
-			right 14px
-			height 6px
+			left 18px
+			right 18px
+			height 8px
 			background repeating-linear-gradient(90deg, $parchment 0 8px, transparent 8px 16px)
 			opacity .5
 
+		@media (max-width: $mobile)
+			gap $space(1)
+			padding 24px 12px
+
 		&:before
-			top 8px
+			top 11px
 
 		&:after
-			bottom 8px
+			bottom 11px
 
 	&__frame
-		aspect-ratio 3 / 2
+		aspect-ratio 16 / 9
 		background #1d1c1a
-		padding 10px
+		padding 16px
 		display flex
 		flex-direction column
 		justify-content space-between
@@ -396,21 +399,21 @@ rights-link()
 
 		small
 			eyebrow($grey-50)
-			font-size 11px
+			font-size $type-label
 			letter-spacing .08em
 
 		span
 			text--header($grey-25)
-			font-size 15px
-			line-height 1.25
+			font-size clamp(15px, 2.2vw, 26px)
+			line-height 1.2
 
 		a
 			display flex
 			flex-direction column
 			justify-content space-between
 			height 100%
-			margin -10px
-			padding 10px
+			margin -16px
+			padding 16px
 			color inherit
 			text-decoration none
 
@@ -445,11 +448,19 @@ rights-link()
 			gap 6px
 			padding 8px
 
+			a
+				margin -8px
+				padding 8px
+
+			small
+				font-size 10px
+				letter-spacing .04em
+
 			span
 				font-size 12px
 
 	&__sheet-cta
-		margin $space(3) 0 0
+		margin $space(5) 0 0
 
 	&__people
 		list-style none
@@ -467,6 +478,7 @@ rights-link()
 			display block
 			width 100%
 			max-width 180px
+			height auto
 			aspect-ratio 1
 			object-fit cover
 			margin-bottom 10px

@@ -320,7 +320,7 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 | 1 | Every new block is a field in the ACF group "Template: Language Rights project". An empty field hides its block, so the deploy changes nothing on the page | ACF JSON, template |
 | 2 | The deck is the page's Deck field; when it is empty, the release's `front_matter.summary`; with neither, no deck | Template |
 | 3 | The project page's signup buttons use the page's Signup label (empty: "Get release updates") and show as a red button. The hub, region pages and schedule keep the text link | `wt_rights_updates_button()` gains optional label and style arguments |
-| 4 | Blocks, in order: hero; Why (page content, up to three columns, up to four numbers); What comes next (the contact sheet and a second signup button); Who is behind it (people with photos); Questions (chosen FAQ posts); donate band. The full schedule stays on the hub only | Template |
+| 4 | Blocks, in order: hero; Why (page content, up to three columns, up to four numbers); What comes next (the contact sheet and a second signup button); Who is behind it (a heading and intro, and people picked from the People post type: profile picture, name, leadership title); Questions (chosen FAQ posts); donate band. The full schedule stays on the hub only | Template |
 | 5 | The contact sheet stays on the page. Frame *n* shows milestone *n* from the imported release (number, date, name) when the release has it, else placeholder frame *n*. Frames are marked from release state: released regions and a past announcement are *done*; the first milestone not done is *next*; the rest *upcoming*. Before any release, the placeholders' own Marked flag applies. A released region's frame links to its region page | Template, `wt_rights_sheet_frames()` |
 | 6 | The jump links show only when there are three or more | `modules/rights/jumpnav.php` |
 | 7 | The share card uses the page's Metadata fields, which every page has already | Content, wp-admin |
@@ -336,7 +336,7 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 | South and Central Asia released | Unchanged | 01–02 done; 03 *next* | Unchanged |
 | Region page, any state | Unchanged | — | Unchanged |
 
-**Display.** The contact sheet is a black strip with sprocket edges; frames are 3:2: upcoming frames dark, done frames brand blue, the next one parchment with a red outline. Columns, numbers and people stack on mobile; the sheet stays 3×3. The share image is 1200×630, under 1 MB.
+**Display.** The contact sheet is a black strip with sprocket edges, as wide as its section (1200px); frames are 16:9 with large titles: upcoming frames dark, done frames brand blue, the next one parchment with a red outline. Columns, numbers and people stack on mobile; the sheet stays 3×3. The share image is 1200×630, under 1 MB.
 
 **Open questions**
 
@@ -383,6 +383,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-11-25 | The public schedule numbers milestones 01–09 with the announcement first; internal release numbers are unchanged | The new first milestone; release numbers are deploy IDs |
 | 2026-11-25 | The white paper is an open PDF; signup capture comes from "Get release updates" | Reach matters most on announcement day |
 | 2026-12-09 | Build the project page's pre-announcement blocks (Prototype A) as ACF fields, empty by default; the contact sheet is a 3×3 grid | The team edits copy in wp-admin without a deploy; an empty deploy changes nothing (Frederico) |
+| 2026-12-09 | "Who is behind it" picks People posts instead of typed names, and shows with its heading alone | One record per person; their photo and title stay current (Frederico) |
 | 2026-12-09 | The contact sheet stays after the announcement: placeholders first, filled and marked from release data as milestones are scheduled and released | It shows the sequence progressing; supersedes rule 5's "the schedule replaces it". The schedule list leaves the project page as a duplicate; the hub keeps it (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 

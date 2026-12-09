@@ -94,35 +94,15 @@ class RightsProjectTest extends TestCase {
 		$this->assertFalse( $page['frames'][1]['marked'] );
 	}
 
-	public function test_people_need_a_name_and_faqs_an_id() {
+	public function test_people_and_faqs_are_post_ids() {
 		$page = wt_rights_project_clean(
 			array(
-				'rights_people' => array(
-					array(
-						'photo' => '17',
-						'name'  => 'Kristen',
-						'role'  => 'Research lead',
-					),
-					array(
-						'photo' => 18,
-						'name'  => '',
-						'role'  => 'Unnamed',
-					),
-				),
+				'rights_people' => array( 12, '13', 'nope', 0 ),
 				'rights_faqs'   => array( 7, '8', 'nope', 0 ),
 			)
 		);
 
-		$this->assertSame(
-			array(
-				array(
-					'photo' => 17,
-					'name'  => 'Kristen',
-					'role'  => 'Research lead',
-				),
-			),
-			$page['people']
-		);
+		$this->assertSame( array( 12, 13 ), $page['people'] );
 		$this->assertSame( array( 7, 8 ), $page['faqs'] );
 	}
 
