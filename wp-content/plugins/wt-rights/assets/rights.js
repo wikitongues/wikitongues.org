@@ -7,7 +7,8 @@
  * - "Read the white paper" pushes rights_paper_click.
  * - The dialog's form signs up in the page, through Mailchimp's JSONP
  *   endpoint, and pushes rights_updates_subscribed on success. If Mailchimp
- *   can't be reached, the next submit posts the form in a new tab as before.
+ *   can't be reached, or asks for a CAPTCHA (result "redirect"), the next
+ *   submit posts the form in a new tab, to Mailchimp's own page.
  * - The sticky "On this page" bar sits under the site's sticky masthead.
  * - On the project page's contact sheet, the next milestone's date gains
  *   "Today", "Tomorrow" or "In N days" when it is a week away or less,
@@ -83,6 +84,14 @@
 				status.classList.toggle( 'is-error', ! ok );
 			}
 			window[ callback ] = function ( response ) {
+				if ( response && 'redirect' === response.result ) {
+					// Mailchimp wants a CAPTCHA, which only its own page can show.
+					// The next press posts the form there, in a new tab; a press
+					// is needed because browsers block tabs opened from a callback.
+					inPage = false;
+					done( 'One more step: press Sign up again to finish on Mailchimp’s page, which checks you’re not a robot.', true );
+					return;
+				}
 				var ok = response && 'success' === response.result;
 				if ( ok ) {
 					window.dataLayer = window.dataLayer || [];
