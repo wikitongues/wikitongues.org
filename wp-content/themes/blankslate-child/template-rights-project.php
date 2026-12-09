@@ -116,7 +116,11 @@ $wt_heading = static function ( string $kicker, string $heading ): void {
 							<?php if ( '' !== $wt_frame['url'] ) : ?>
 								<a href="<?php echo esc_url( $wt_frame['url'] ); ?>">
 							<?php endif; ?>
-							<small><?php echo esc_html( $wt_frame['label'] ); ?></small>
+							<?php if ( 'next' === $wt_frame['state'] && '' !== $wt_frame['date'] ) : ?>
+								<small data-rights-date="<?php echo esc_attr( $wt_frame['date'] ); ?>" data-rights-number="<?php echo esc_attr( $wt_frame['number'] ); ?>"><?php echo esc_html( $wt_frame['label'] ); ?></small>
+							<?php else : ?>
+								<small><?php echo esc_html( $wt_frame['label'] ); ?></small>
+							<?php endif; ?>
 							<span><?php echo esc_html( $wt_frame['title'] ); ?></span>
 							<?php if ( '' !== $wt_frame['url'] ) : ?>
 								</a>

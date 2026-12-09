@@ -166,7 +166,7 @@ function wt_rights_project_milestones( string $today ): array {
  *
  * @param list<array{label: string, title: string, marked: bool}>                   $placeholders From wt_rights_project_clean().
  * @param array<int, array{date: string, title: string, done: bool, url: string}> $milestones   From wt_rights_project_milestones().
- * @return list<array{label: string, title: string, state: string, url: string}> State is done, next or upcoming.
+ * @return list<array{label: string, title: string, state: string, url: string, number: string, date: string}> State is done, next or upcoming; number and date (Y-m-d) only for release milestones, for the relative date.
  */
 function wt_rights_sheet_frames( array $placeholders, array $milestones ): array {
 	$count = max( count( $placeholders ), $milestones ? max( array_keys( $milestones ) ) : 0 );
@@ -185,18 +185,22 @@ function wt_rights_sheet_frames( array $placeholders, array $milestones ): array
 				$state = 'upcoming';
 			}
 			$out[] = array(
-				'label' => sprintf( '%02d', $n ) . ( '' !== $date ? ' · ' . $date : '' ),
-				'title' => $milestone['title'],
-				'state' => $state,
-				'url'   => $milestone['url'],
+				'label'  => sprintf( '%02d', $n ) . ( '' !== $date ? ' · ' . $date : '' ),
+				'title'  => $milestone['title'],
+				'state'  => $state,
+				'url'    => $milestone['url'],
+				'number' => sprintf( '%02d', $n ),
+				'date'   => '' !== $date ? $milestone['date'] : '',
 			);
 		} elseif ( isset( $placeholders[ $n - 1 ] ) ) {
 			$frame = $placeholders[ $n - 1 ];
 			$out[] = array(
-				'label' => $frame['label'],
-				'title' => $frame['title'],
-				'state' => ! $milestones && $frame['marked'] ? 'next' : 'upcoming',
-				'url'   => '',
+				'label'  => $frame['label'],
+				'title'  => $frame['title'],
+				'state'  => ! $milestones && $frame['marked'] ? 'next' : 'upcoming',
+				'url'    => '',
+				'number' => '',
+				'date'   => '',
 			);
 		}
 	}

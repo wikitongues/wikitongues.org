@@ -194,7 +194,7 @@ class RightsProjectTest extends TestCase {
 		$frames = wt_rights_sheet_frames( $this->placeholders(), array() );
 
 		$this->assertCount( 9, $frames );
-		$this->assertSame( array( '01 · 10 DEC', 'Announcement and white paper', 'next', '' ), array_values( $frames[0] ) );
+		$this->assertSame( array( '01 · 10 DEC', 'Announcement and white paper', 'next', '', '', '' ), array_values( $frames[0] ) );
 		$this->assertSame( 'Region', $frames[1]['title'] );
 		$this->assertSame( 'upcoming', $frames[1]['state'] );
 	}
@@ -207,7 +207,7 @@ class RightsProjectTest extends TestCase {
 		$frames = wt_rights_sheet_frames( $this->placeholders(), $this->milestones() );
 
 		$this->assertSame( 'done', $frames[0]['state'] );
-		$this->assertSame( array( '02 · 12 JAN 2027', 'South and Central Asia', 'next', '' ), array_values( $frames[1] ) );
+		$this->assertSame( array( '02 · 12 JAN 2027', 'South and Central Asia', 'next', '', '02', '2027-01-12' ), array_values( $frames[1] ) );
 		$this->assertSame( 'upcoming', $frames[2]['state'] );
 		$this->assertSame( '09 · 25 AUG 2027', $frames[8]['label'] );
 	}
