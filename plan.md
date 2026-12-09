@@ -1209,7 +1209,7 @@ Set baselines for the language, territory, region and search pages, and monitor 
 
 - Move secrets from `wp-config.php` into a `.env` file (`vlucas/phpdotenv`), the separable part of the Bedrock evaluation.
 - An accessibility (ADA) evaluation.
-- **Editorial styles, left open by 7.8** (shipped; [content-styles.md](docs/content-styles.md#editorial-pages-shared-tokens)): move editorial sizes to rem with the mobile type shrink; one link colour (the report's `$rights-note` or `$blue()`); what red means in the brand; report button corners and heading sizes.
+- **Editorial styles, left open by 7.8** (shipped; [content-styles.md](docs/content-styles.md#editorial-pages-shared-tokens)): move editorial sizes to rem with the mobile type shrink; what red means in the brand; report button corners and heading sizes.
 - A deploy health check that covers more than the homepage.
 - Internationalization (long-term).
 - **Resource card ability dedupes on URL.** `wikitongues/add-resource-card` refuses any URL already on the Resources page. That one check does two jobs: making retries safe, and an unplanned "one card per URL" content rule. It wrongly refuses genuine cards that share a URL, and lets the same resource through under a variant URL. When a second write ability lands, give all write abilities a caller-supplied request ID for retries, and add content rules only where someone asks for them.
