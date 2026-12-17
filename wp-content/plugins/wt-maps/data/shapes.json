@@ -14,6 +14,12 @@
 				"countries:AFG"
 			]
 		},
+		"rec99Nk5D3B2Poaml": {
+			"name": "Åland",
+			"shapes": [
+				"countries:ALD"
+			]
+		},
 		"recNOdQNktfrbycLW": {
 			"name": "Albania",
 			"shapes": [
@@ -54,6 +60,12 @@
 			"name": "Armenia",
 			"shapes": [
 				"countries:ARM"
+			]
+		},
+		"recBWPllW9JQXu7ts": {
+			"name": "Aruba",
+			"shapes": [
+				"countries:ABW"
 			]
 		},
 		"recx4k8KCf8MASWlf": {
@@ -260,6 +272,12 @@
 				"countries:CUB"
 			]
 		},
+		"recDGULqJ6zpqPIZP": {
+			"name": "Curaçao",
+			"shapes": [
+				"countries:CUW"
+			]
+		},
 		"rec7nz8fxMlng0hqv": {
 			"name": "Cyprus",
 			"shapes": [
@@ -357,6 +375,12 @@
 				"countries:ETH"
 			]
 		},
+		"recqvQEnY7ktcYLmw": {
+			"name": "Faroe Islands",
+			"shapes": [
+				"countries:FRO"
+			]
+		},
 		"recCKPB1XdRcXo0b4": {
 			"name": "Federated States of Micronesia",
 			"shapes": [
@@ -388,7 +412,7 @@
 				"units:GUF"
 			]
 		},
-		"recxJZFYc5RSOFGP6": {
+		"recb269X6wtVpV24i": {
 			"name": "French Polynesia",
 			"shapes": [
 				"countries:PYF"
@@ -430,7 +454,7 @@
 				"countries:GRC"
 			]
 		},
-		"rect3iLm7jS9D3CHn": {
+		"recZMHGG8NNlkAdSo": {
 			"name": "Greenland",
 			"shapes": [
 				"units:GRL"
@@ -448,7 +472,7 @@
 				"units:GLP"
 			]
 		},
-		"recguDPgV3cIXLO34": {
+		"recKn6IozoVV4Imye": {
 			"name": "Guam",
 			"shapes": [
 				"units:GUM"
@@ -497,7 +521,7 @@
 				"countries:HND"
 			]
 		},
-		"rectUHIEtLwdm988j": {
+		"recuzhtNlKyzr0jpk": {
 			"name": "Hong Kong",
 			"shapes": [
 				"units:HKG"
@@ -667,7 +691,7 @@
 				"countries:LUX"
 			]
 		},
-		"recnWq5GJEVfX0EKI": {
+		"recPyDXUa6ZgSLlS5": {
 			"name": "Macao",
 			"shapes": [
 				"units:MAC"
@@ -813,7 +837,7 @@
 				"countries:NLD"
 			]
 		},
-		"recUTOrAESGE64Hlg": {
+		"reccPntLD5g0BNXD8": {
 			"name": "New Caledonia",
 			"shapes": [
 				"countries:NCL"
@@ -843,6 +867,12 @@
 				"countries:NGA"
 			]
 		},
+		"recU6wi9wzVpjzc5E": {
+			"name": "Niue",
+			"shapes": [
+				"countries:NIU"
+			]
+		},
 		"recsS9sFgLue0jBha": {
 			"name": "North Korea",
 			"shapes": [
@@ -862,7 +892,7 @@
 			],
 			"note": "Recognized only by Turkey"
 		},
-		"rec8BH6e7SD1A1J5I": {
+		"rec7HakdFOFCxFOQx": {
 			"name": "Northern Mariana Islands",
 			"shapes": [
 				"units:MNP"
@@ -940,6 +970,12 @@
 			"name": "Portugal",
 			"shapes": [
 				"countries:PRT"
+			]
+		},
+		"recYOjzBojMHeZfdZ": {
+			"name": "Puerto Rico",
+			"shapes": [
+				"countries:PRI"
 			]
 		},
 		"rec7GI8wWDm0Nd7p3": {
@@ -1042,6 +1078,12 @@
 			"name": "Singapore",
 			"shapes": [
 				"countries:SGP"
+			]
+		},
+		"reciBRbH7itWMjQr0": {
+			"name": "Sint Maarten",
+			"shapes": [
+				"countries:SXM"
 			]
 		},
 		"reciwzgNNDj2oo6Qt": {
@@ -1184,6 +1226,12 @@
 			"name": "Togo",
 			"shapes": [
 				"countries:TGO"
+			]
+		},
+		"recPrbGdQXSF6qVfw": {
+			"name": "Tokelau",
+			"shapes": [
+				"units:TKL"
 			]
 		},
 		"recmcEaQRUhE2DkOj": {
@@ -1338,14 +1386,14 @@
 		"recJ2dV8jRjLb0V1E": {
 			"name": "Chamorro",
 			"places": [
-				"recguDPgV3cIXLO34",
-				"rec8BH6e7SD1A1J5I"
+				"recKn6IozoVV4Imye",
+				"rec7HakdFOFCxFOQx"
 			]
 		},
 		"recQ3IjPtLCuF1RlW": {
 			"name": "Carolinian",
 			"places": [
-				"rec8BH6e7SD1A1J5I"
+				"rec7HakdFOFCxFOQx"
 			]
 		}
 	}

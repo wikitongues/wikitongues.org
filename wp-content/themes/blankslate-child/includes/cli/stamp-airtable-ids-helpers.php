@@ -82,3 +82,39 @@ function wt_plan_airtable_id_stamps( array $records, array $posts ): array {
 
 	return $plan;
 }
+
+/**
+ * Plan moving posts from one Airtable record ID to another, for a record that
+ * was replaced in Airtable (plan 2.2: the 15 coded places Kristen added to
+ * Nations replace their Territories records).
+ *
+ * Matched by the old ID only, never by title. A move whose new ID is already
+ * on a post, with the old ID on none, is done: a second run plans nothing. Both
+ * IDs on posts, or neither, is reported and left alone.
+ *
+ * @param list<array{from: string, to: string, name: string}> $moves   Old ID → new ID; name is a label.
+ * @param array<string, int>                                  $holders Record ID → post ID, for every stamped post.
+ * @return array{restamp: array<int, string>, already: int, conflicts: list<string>, missing: list<string>}
+ */
+function wt_plan_airtable_id_restamps( array $moves, array $holders ): array {
+	$plan = array(
+		'restamp'   => array(),
+		'already'   => 0,
+		'conflicts' => array(),
+		'missing'   => array(),
+	);
+	foreach ( $moves as $move ) {
+		$from = $holders[ $move['from'] ] ?? null;
+		$to   = $holders[ $move['to'] ] ?? null;
+		if ( null !== $from && null !== $to ) {
+			$plan['conflicts'][] = sprintf( '%s: %s is on post %d and %s on post %d', $move['name'], $move['from'], $from, $move['to'], $to );
+		} elseif ( null !== $to ) {
+			++$plan['already'];
+		} elseif ( null !== $from ) {
+			$plan['restamp'][ $from ] = $move['to'];
+		} else {
+			$plan['missing'][] = sprintf( '%s: no post holds %s or %s', $move['name'], $move['from'], $move['to'] );
+		}
+	}
+	return $plan;
+}
