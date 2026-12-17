@@ -6,7 +6,8 @@
  * its own map. WT_RIGHTS_AIRTABLE_BASE picks
  * one (default: sandbox). The sandbox was copied from production, so the
  * Reports table and its fields share IDs; Publishing Docs and Changes were
- * created in each base separately and differ.
+ * created in each base separately and differ. Archive Nation ID (a lookup
+ * through Nation) was added separately too, so its field IDs differ.
  *
  * @package WT\Rights
  */
@@ -17,18 +18,19 @@ return array(
 		'reports'    => array(
 			'table'  => 'tblHkzxWQ9AaC5WOP',
 			'fields' => array(
-				'name'        => 'fldnfQE4OlLxvNhX6',
-				'status'      => 'fldvUkdmnysqT8aYd',
-				'report_link' => 'fld3tir7GmJDDXSPh',
-				'region'      => 'fldsvUj3CILMG5HwY',
-				'nation'      => 'fld3DZkXaj1N1A1Lm',
-				'i1'          => 'fldxJazLO6GJVpk9o',
-				'i2'          => 'fldSSx0HBZASYMBjy',
-				'i3'          => 'fldDQ3Sj3UEqtu0f0',
-				'i4'          => 'fldu1wsUQ8Q6ioeGW',
-				'i5'          => 'fldOs6bUsl51ifXhR',
-				'ante'        => 'fld90a6GSjxqfb35p',
-				'trend'       => 'fld5X0Mgz3KcZYoWq',
+				'name'           => 'fldnfQE4OlLxvNhX6',
+				'status'         => 'fldvUkdmnysqT8aYd',
+				'report_link'    => 'fld3tir7GmJDDXSPh',
+				'region'         => 'fldsvUj3CILMG5HwY',
+				'nation'         => 'fld3DZkXaj1N1A1Lm',
+				'archive_nation' => 'fldp8X1BoJhviImNN',
+				'i1'             => 'fldxJazLO6GJVpk9o',
+				'i2'             => 'fldSSx0HBZASYMBjy',
+				'i3'             => 'fldDQ3Sj3UEqtu0f0',
+				'i4'             => 'fldu1wsUQ8Q6ioeGW',
+				'i5'             => 'fldOs6bUsl51ifXhR',
+				'ante'           => 'fld90a6GSjxqfb35p',
+				'trend'          => 'fld5X0Mgz3KcZYoWq',
 			),
 		),
 		'publishing' => array(
@@ -55,18 +57,19 @@ return array(
 		'reports'    => array(
 			'table'  => 'tblHkzxWQ9AaC5WOP',
 			'fields' => array(
-				'name'        => 'fldnfQE4OlLxvNhX6',
-				'status'      => 'fldvUkdmnysqT8aYd',
-				'report_link' => 'fld3tir7GmJDDXSPh',
-				'region'      => 'fldsvUj3CILMG5HwY',
-				'nation'      => 'fld3DZkXaj1N1A1Lm',
-				'i1'          => 'fldxJazLO6GJVpk9o',
-				'i2'          => 'fldSSx0HBZASYMBjy',
-				'i3'          => 'fldDQ3Sj3UEqtu0f0',
-				'i4'          => 'fldu1wsUQ8Q6ioeGW',
-				'i5'          => 'fldOs6bUsl51ifXhR',
-				'ante'        => 'fld90a6GSjxqfb35p',
-				'trend'       => 'fld5X0Mgz3KcZYoWq',
+				'name'           => 'fldnfQE4OlLxvNhX6',
+				'status'         => 'fldvUkdmnysqT8aYd',
+				'report_link'    => 'fld3tir7GmJDDXSPh',
+				'region'         => 'fldsvUj3CILMG5HwY',
+				'nation'         => 'fld3DZkXaj1N1A1Lm',
+				'archive_nation' => 'fldIiTpV1D2tkmlL0',
+				'i1'             => 'fldxJazLO6GJVpk9o',
+				'i2'             => 'fldSSx0HBZASYMBjy',
+				'i3'             => 'fldDQ3Sj3UEqtu0f0',
+				'i4'             => 'fldu1wsUQ8Q6ioeGW',
+				'i5'             => 'fldOs6bUsl51ifXhR',
+				'ante'           => 'fld90a6GSjxqfb35p',
+				'trend'          => 'fld5X0Mgz3KcZYoWq',
 			),
 		),
 		'publishing' => array(

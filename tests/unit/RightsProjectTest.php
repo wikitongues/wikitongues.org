@@ -71,4 +71,37 @@ class RightsProjectTest extends TestCase {
 		$this->assertStringContainsString( 'data-rights-updates="project"', $link );
 		$this->assertStringContainsString( '>Be the first to read each region<', $link );
 	}
+
+	/** Prototype B layered: the hero kicker moves from the announcement to the next region. */
+	public function test_kicker_before_any_release() {
+		$this->assertSame( 'Wikitongues · First edition', wt_rights_project_kicker( '', '2026-12-09', '', '', '' ) );
+	}
+
+	public function test_kicker_names_the_announcement_through_its_day() {
+		$this->assertSame( 'Project announcement · December 10, 2026', wt_rights_project_kicker( '2026-12-10', '2026-12-09', 'South and Central Asia', '2027-02-19', '2027-08-25' ) );
+		$this->assertSame( 'Project announcement · December 10, 2026', wt_rights_project_kicker( '2026-12-10', '2026-12-10', 'South and Central Asia', '2027-02-19', '2027-08-25' ) );
+	}
+
+	public function test_kicker_names_the_next_region_after_the_announcement() {
+		$this->assertSame( 'Next release · South and Central Asia · February 19, 2027', wt_rights_project_kicker( '2026-12-10', '2026-12-11', 'South and Central Asia', '2027-02-19', '2027-08-25' ) );
+		$this->assertSame( 'Next release · Europe', wt_rights_project_kicker( '2026-12-10', '2027-02-20', 'Europe', '', '' ) );
+	}
+
+	public function test_kicker_names_the_complete_edition_once_all_are_released() {
+		$this->assertSame( 'Complete edition · August 25, 2027', wt_rights_project_kicker( '2026-12-10', '2027-08-05', '', '', '2027-08-25' ) );
+	}
+
+	public function test_next_region_is_the_first_not_released() {
+		$this->assertSame( 0, wt_rights_next_index( array( 'upcoming', 'upcoming' ) ) );
+		$this->assertSame( 1, wt_rights_next_index( array( 'released', 'upcoming', 'upcoming' ) ) );
+	}
+
+	public function test_an_embargoed_region_is_still_next() {
+		$this->assertSame( 0, wt_rights_next_index( array( 'embargoed', 'upcoming' ) ) );
+	}
+
+	public function test_no_next_region_once_all_are_released() {
+		$this->assertNull( wt_rights_next_index( array( 'released', 'released' ) ) );
+		$this->assertNull( wt_rights_next_index( array() ) );
+	}
 }

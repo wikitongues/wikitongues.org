@@ -437,3 +437,72 @@ function wt_rights_release_line( int $term_id ): string {
 	}
 	return '' !== $when ? 'Planned release ' . $when : 'Upcoming';
 }
+
+/**
+ * Which region is next (plan 2.2, "Prototype B layered"): the first, in
+ * release order, that is not Released. Embargoed and previewed regions still
+ * count as next.
+ *
+ * @param list<string> $statuses Release statuses, in release order.
+ * @return int|null Its position in $statuses; null once all are released.
+ */
+function wt_rights_next_index( array $statuses ): ?int {
+	foreach ( array_values( $statuses ) as $i => $status ) {
+		if ( \WT\Rights\Release_Status::RELEASED !== $status ) {
+			return $i;
+		}
+	}
+	return null;
+}
+
+/**
+ * The next region to be released, or null once all seven are.
+ */
+function wt_rights_next_region(): ?WP_Term {
+	$regions = wt_rights_regions();
+	$i       = wt_rights_next_index( array_map( static fn( WP_Term $r ): string => wt_rights_region_status( $r->term_id ), $regions ) );
+	return null === $i ? null : $regions[ $i ];
+}
+
+/**
+ * A region's published territory pages, matched on the release's
+ * `nation_ids` (archive Nation record IDs), never on names (plan 2.2, "Region
+ * pages before release").
+ *
+ * @param int $term_id A region term.
+ * @return list<int> Territory post IDs, by title.
+ */
+function wt_rights_region_territories( int $term_id ): array {
+	$ids = json_decode( (string) get_term_meta( $term_id, 'nation_ids', true ), true );
+	if ( ! is_array( $ids ) || ! $ids ) {
+		return array();
+	}
+	$posts = get_posts(
+		array(
+			'post_type'   => 'territories',
+			'post_status' => 'publish',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+			'orderby'     => 'title',
+			'order'       => 'ASC',
+			'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one region's IDs.
+				array(
+					'key'     => '_airtable_record_id',
+					'value'   => array_values( array_map( 'strval', $ids ) ),
+					'compare' => 'IN',
+				),
+			),
+		)
+	);
+	return array_values( array_map( 'intval', $posts ) );
+}
+
+/**
+ * The line that points a released region's readers to the next one.
+ *
+ * @param string $name The next region's name.
+ * @param string $date Its planned release date (Y-m-d), or ''.
+ */
+function wt_rights_next_line( string $name, string $date ): string {
+	return 'Next release: ' . $name . ( '' !== $date ? ' · ' . gmdate( 'F j, Y', (int) strtotime( $date . ' 12:00:00 UTC' ) ) : '' );
+}

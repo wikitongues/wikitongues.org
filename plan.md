@@ -343,6 +343,138 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
+##### Prototype B layered into Kristen's composition (spec, 2026-12-09; approved 2026-12-09)
+
+**Decision needed:** Kristen's launch composition is the page (hero, Why, Background and method, Support, schedule). Prototype B, the marketing memo of 2026-12-05, adds no blocks to it. Its substance goes into her blocks: copy into fields that already exist, and two release-driven changes to her hero and schedule.
+
+**What B adds that her composition lacks**
+
+| B substance | Lands in her block | How |
+|---|---|---|
+| Only findings wait for release; scope, method, sequence and archive are marketing material | All blocks | Already rule 8 above. No change |
+| Lead with the claim ("the first worldwide assessment…") | Hero deck | Deck field (copy) |
+| Say what the reader gets ("Be the first to read each region's report") | Hero button | Signup label field (copy) |
+| A share card with an image and the project's own description | Page head | Global: Metadata fields (copy) |
+| Scope as proof: 204 countries and places, 7 regions, 9 milestones | Why, or Background intro | Copy; Kristen decides which numbers go public |
+| The next date, in the hero | Hero kicker | **Code:** after the announcement, the kicker names the next milestone |
+| The countdown: which region comes next | Schedule | **Code:** the next region's card is marked "Next" |
+
+**Rules**
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | *Next region* is the first region by `order` that is not Released. Embargoed or previewed still counts as next | `wt_rights_next_region()` |
+| 2 | Hero kicker: "Project announcement · {date}" through announcement day; after it, "Next release · {region} · {date}"; once all seven are released, "Complete edition · {date}" | Template |
+| 3 | The schedule card of the next region gets the kicker "Next release" and the red accent; other cards are unchanged | `modules/rights/schedule.php`, Stylus |
+| 4 | Both come from the imported release. No new fields: nothing for the team to fill, nothing to forget to update | — |
+| 5 | The day boundary is Eastern time, as for the banner. A cached page may lag the switch by its cache lifetime | Template |
+
+**Example cases**
+
+| Date, state | Hero kicker | Schedule |
+|---|---|---|
+| 9 Dec, 2027.1-schedule | Project announcement · December 10, 2026 | 02 South and Central Asia marked Next |
+| 11 Dec, same release | Next release · South and Central Asia · February 19, 2027 | Same |
+| Staging demo, South and Central Asia embargoed | Same as 11 Dec | Same; no report text |
+| 19 Feb, South and Central Asia Released | Next release · Europe · March 31, 2027 | 02 reads Released; 03 Europe marked Next |
+| No release imported | Wikitongues · First edition (today's fallback) | No schedule |
+
+**Display.** No new blocks or layout. Her card gains a red top rule and a red kicker, the same treatment as the hero button. Checked at desktop and at 480px.
+
+**Left out of B, with reasons (Frederico to confirm)**
+
+1. *A people block, and a Questions list linking the FAQs.* Neither is in her composition; #829 removed both. Leave them out.
+2. *The seven-region map* (hero image, share card, schedule index). Needs each region's nation record IDs in the schedule release (exporter work). Its own spec; when built, it slots into her schedule as an index, not into the hero.
+3. *Archive languages and oral histories on region pages before release; a released region pointing to the next one.* These are region pages, not her composition. Its own spec.
+4. *Jump links from four links.* Keep rule 7 (three).
+
+**Out of scope.** Writing the copy (Kristen, or a draft from us for her to edit: open in B); weekly social posts; press embargo flow.
+
+##### Release data: nation IDs (spec, 2026-12-09; approved 2026-12-09)
+
+*Needed by both specs below. Data before display.*
+
+**Gap.** The release names each region's nations but carries no IDs, and the exporter doesn't read the **Archive Nation ID** field ([docs](docs/language-rights.md), rule 7 above) at all. So a schedule-only release, production's 2027.1-schedule included, can draw no map and link to no territory.
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | The exporter reads Archive Nation ID from each Reports row and writes it as `archive_nation_id` on each report | `class-exporter.php` |
+| 2 | Each region in the release lists `nation_ids`: the Archive Nation IDs of every row in it, Completed or not, sorted. A row without one is left out; `export` warns with its name, never an error | Exporter, CLI |
+| 3 | The import stores `nation_ids` as region term meta, absolute state, like `nations` | `class-importer.php` |
+| 4 | Ship as patch `2027.1.1-schedule`: the same schedule plus IDs. A second import is a no-op | Release |
+
+**Checked 2026-12-09: the field does not exist.** The sandbox Reports table links to a rights-base Nation that carries no archive ID. So the first step is in Airtable, before any code:
+
+1. Archive base, Nations: a formula field `Archive Nation ID` = `RECORD_ID()`. This adds a field to the real archive base, so it needs your approval.
+2. Add that field to the Nations sync into the rights base (the sandbox first, then `appNepprRJAcVGnsL`).
+3. Reports: a lookup field `Archive Nation ID` through Nation.
+
+Until then the exporter writes empty IDs, and the map and archive sections stay hidden.
+
+**Amended 2026-12-09: 15 coded places move to Nations (first slice of the [6.8](#68-language-geography-across-airtable-make-and-wordpress) cutover).** Kristen added Guam, Hong Kong, Macao, Greenland, French Polynesia, New Caledonia, Northern Mariana Islands, Åland, Aruba, Curaçao, Tokelau, Niue, Puerto Rico, Sint Maarten and the Faroe Islands to archive Nations (late Nov 2026): autonomous territories that set their own language laws, each with a report. 6.8 already moves every coded row from Territories into Nations as a new record, with one re-stamp of WordPress and no dual IDs. These 15 are that move, made early. WordPress follows; no workaround field in Airtable.
+
+| # | Rule | Where |
+|---|---|---|
+| 5 | Each of the 15 is one territory post, keyed on its **Nations** record ID, like every other nation | Territory posts, `_airtable_record_id` |
+| 6 | No Airtable change in this work. Retiring the old Territories records and moving their links to the Nations records goes to Kristen as a handoff | Handoff note |
+| 7 | One cutover, Make's Territories sync paused: re-stamp the 15 posts (dry run first, refresh prod → local first), re-key the shape table, rebuild the maps that use them, resume Make | WP-CLI, `shapes.json`, `maps/` |
+| 8 | A re-stamp is matched by the old record ID, never by title; a second run changes nothing | WP-CLI |
+| 9 | The 8 draft posts are published once they have a region | wp-admin |
+
+| Place | Post today | After |
+|---|---|---|
+| Afghanistan | Nations `recrY5jg8GmprukMo` | unchanged |
+| Guam | published, Territories `recguDPgV3cIXLO34` | Nations `recKn6IozoVV4Imye`; shape, map and gallery card follow |
+| Aruba | draft, no region, Territories `recLGe0TjX0LP0cXO` | Nations `recBWPllW9JQXu7ts`; needs a region (Caribbean) to publish |
+| Chamorro (language) | in Airtable, any origin or subdivision link to Guam's Territories record | stays until Kristen moves it to Guam's Nations record. In WordPress no language or fellow links any of the 15 posts today (checked locally 2026-12-09) |
+
+**Open.** (1) The other ~34 coded rows still in Territories: stay until the full 6.8 cutover. (2) Checked 2026-12-09: the 15 Nations records hold only a name and a continent; the ISO codes, language links, creators and oral histories are all still on the Territories records (detail in Kristen's handoff, kept outside the repo). WordPress posts keep their `iso_3166_code` meanwhile. (3) **Risk until Kristen's handoff is done:** an edit to one of the 15 old Territories records makes the Territories sync create a new draft post for it (it matches by record ID, and the post now carries the Nations ID). A draft is not public; `doctor`-style check after each sync, or delete it. (4) The posts keep their `nation` (the sovereign: Guam → United States); 6.8 derives it later.
+
+##### Seven-region world map (spec, 2026-12-09; approved 2026-12-09)
+
+**Decision:** one world map of the seven regions, numbered in release order, as the index of Kristen's schedule on the project page and the hub. Not in the hero.
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | One wt-maps set, "Language rights: world": every region's `nation_ids`, grouped by region (`groups`, as continent maps are), registered through `wt_maps_extra_sets` | `display.php` |
+| 2 | A world projection (Equal Earth), added to the build as `frame.world`; the azimuthal locator is wrong for a whole world ([maps.md](docs/maps.md), Projection). Thinned harder and without island halos (a region spans an ocean) | `build/projection.mjs`, `render.mjs` |
+| 3 | Group state is set at render, from region status: upcoming in parchment, Released in its relief, the next region tinted red with a larger red number. The SVG is built once; classes on its wrapper change (`wt_rights_world_classes()`). One mesh draws every region border, so a red outline for one region isn't possible; the tint replaces it | Stylus |
+| 4 | Each group carries its milestone number (02–08), placed by the build at the area-weighted centre of its countries (`frame.labels`, `frame.label_at` to override), and links to its region page | Build, interaction JSON |
+| 5 | Shown above the schedule cards when the set is built; missing (no IDs, not yet built) → no map, schedule unchanged | `schedule.php` |
+
+| State | Map |
+|---|---|
+| 2027.1-schedule (no IDs) | Hidden |
+| 2027.1.1-schedule imported, set built | Seven grey groups; South and Central Asia outlined red |
+| South and Central Asia released | It fills blue; Europe outlined red |
+| A row without an ID | Its country is drawn as plain land; the export warning names it |
+
+**Display.** Full width of the schedule at desktop; at 480px the map stays (no labels under 10px; numbers only). No grain, sepia or sprocket holes.
+
+**Open.** The share card: export this map as a 1200×630 PNG once, uploaded by hand to Global: Metadata? *Recommended; automated renders out of scope.*
+
+##### Region pages before release (spec, 2026-12-09; approved 2026-12-09)
+
+**Decision:** before its release, a region page shows what the archive already holds for that region; once released, it points readers to the next region. Nothing from any country's report.
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | Before release, a "From the archive" section: a gallery of the region's territory pages, matched on `nation_ids`, never by name (`wt_rights_region_territories()`). Each territory page holds its languages and recordings. The report's names (*Naoero*) stay in the nations list above | `taxonomy-rights_region.php`, wt-gallery |
+| 2 | No section without IDs. A languages gallery across up to 40 territories was dropped for now: one origin query per territory, and the territory cards reach the same pages | Template |
+| 3 | The section leaves the page at release; the report takes its place | Template |
+| 4 | A released region's page ends with "Next release: {region} · {date}" and the signup, from `wt_rights_next_region()` | Template |
+
+| State | Region page |
+|---|---|
+| South and Central Asia, upcoming, IDs imported | Date line, nations list, its map, and its territory pages under "From the archive" |
+| Same, no IDs (today) | As today: date line and plain nations list; no archive section |
+| South and Central Asia released | The report; at the end, "Next release: Europe · March 31, 2027" |
+| Europe embargoed, read by press | The report in full; no archive section |
+
+**Later.** A languages gallery across the region, once measured on production data.
+
+**Out of scope for all three.** Weekly social posts; press embargo flow; the Complete Edition's global page.
+
 ##### Open questions
 
 1. **Kristen:** approve the editorial contract, the Held status and the Changes table in [docs/language-rights.md](docs/language-rights.md).
@@ -385,6 +517,10 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-09 | The contact sheet stays after the announcement: placeholders first, filled and marked from release data as milestones are scheduled and released | It shows the sequence progressing; supersedes rule 5's "the schedule replaces it". The schedule list leaves the project page as a duplicate; the hub keeps it (Frederico) |
 | 2026-12-09 | The project page follows Kristen's launch prototype: Why, Background and method (the white paper), Support, the schedule. The contact sheet, columns, numbers, people and questions leave the page | One design the team signed off; supersedes the Prototype A rows above (Frederico) |
 | 2026-12-09 | The white paper block shows as soon as its text is filled in, not from 10 December | Supersedes 2026-12-04's hold on "Background and method" (Frederico) |
+| 2026-12-09 | Prototype B adds no blocks; its substance goes into Kristen's composition as copy in existing fields, a next-milestone hero kicker and a "Next" mark in the schedule | Her composition is adopted; B is evidence for what it should say, not a second layout (Frederico) |
+| 2026-12-09 | No people block or FAQ list on the project page; the seven-region map is built; region pages get a spec | B's map and archive content are the substance her composition lacks (Frederico) |
+| 2026-12-09 | Nation IDs, world map and region-page specs approved; Archive Nation ID added in both sandboxes | Data first: the map and the archive links key on archive record IDs (Frederico) |
+| 2026-12-09 | The 15 coded places Kristen added to Nations become first-class: their posts move to the Nations IDs | 6.8 already moves coded rows to Nations; no dual IDs, no workaround field (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages

@@ -163,6 +163,13 @@ The page follows Kristen's launch prototype: hero, Why this matters, Background 
 
 The jump links show only when there are three or more (`modules/rights/jumpnav.php`).
 
+**The next region** (plan 2.2, "Prototype B layered"; no fields). `wt_rights_next_region()` is the first region, in release order, that is not Released; embargoed and previewed regions still count. Two things follow it, both from the imported release:
+
+| Where | Shows |
+|---|---|
+| Hero kicker (`wt_rights_project_kicker()`) | "Project announcement · December 10, 2026" through announcement day; then "Next release · {region} · {date}"; once all seven are released, "Complete edition · {date}". No release: "Wikitongues · First edition". Days turn over in Eastern time; a cached page lags by its cache lifetime |
+| Schedule card (hub and project page) | The next region's card reads "Next release", with a red top rule. A region press or admins can read keeps its preview label |
+
 **Announcement day (10 December) is a release step** (decision 2026-11-25): import a release with the schedule, front matter and announcement but no report text, so the project page and the hub show the schedule. The white paper is an open PDF in the media library, not a gated download.
 
 ## Editorial contract
@@ -184,7 +191,7 @@ One row per country or place.
 | Status quo ante | negative / neutral / positive |
 | Trending direction | negative / neutral / positive |
 | Credit line *(new)* | The researchers' names exactly as printed, e.g. "Kristen Tcherneshoff and Jane Doe". Empty means uncredited. The Author(s) select stays for internal tracking |
-| Archive Nation ID *(new, synced)* | The Nation's record ID in the archive base, carried into this base by the Nations sync. Needed because a synced table gives its records new IDs; see [Links](#links-between-reports-and-territories) |
+| Archive Nation ID *(new, synced; a lookup through Nation)* | The Nation's record ID in the archive base, carried into this base by the Nations sync. Needed because a synced table gives its records new IDs; see [Links](#links-between-reports-and-territories). The exporter writes it on each report (`archive_nation_id`) and lists every row's ID per region (`nation_ids`), Completed or not. A row without one is left out, and `export` warns with its name. Built in both bases 2026-12-09 (`config/airtable.php`). All 219 rows have one; 15 of them (Guam, Aruba…) are Nations records Kristen added in Nov 2026 whose territory pages are still keyed on the old Territories records until the cutover in plan 2.2 |
 
 All indicator and rating fields are required for a Completed row.
 
@@ -334,7 +341,9 @@ It reads and reports; it never edits. The exporter's own checks remain the gate.
 
 ## Links between reports and territories
 
-**Maps.** Region and country pages draw their maps with wt-maps (docs/maps.md), from the reports' Archive Nation IDs. A country uses its territory's map. Each region with two or more mapped countries adds a map set through the `wt_maps_extra_sets` filter, so `wp wt-maps export` and `doctor` include it; build it with `node build.mjs --only=<key>` and commit `maps/`. A region or report without IDs shows no map.
+**Maps.** Region and country pages draw their maps with wt-maps (docs/maps.md), from the region's `nation_ids` (term meta, written by the import), else the reports' Archive Nation IDs. The schedule (hub and project page) shows a **world map of the regions** above its cards (`wt_rights_world_map()`): the set "Language rights: world" groups every region's IDs by release order, numbered 02–08, on the build's world projection; classes on its wrapper colour upcoming regions parchment, released ones in relief and the next one red (`wt_rights_world_classes()`). It shows once its set is built: after an import that brings new IDs, run `wp wt-maps export`, then `node build.mjs --only=<key>` (the key `doctor` lists), and commit `maps/`.
+
+**Region pages before release** add "From the archive": a gallery of the region's territory pages, matched on `nation_ids` (`wt_rights_region_territories()`), hidden without IDs. A released region ends with "Next release: {region} · {date}" and its signup (`wt_rights_next_line()`). A country uses its territory's map. Each region with two or more mapped countries adds a map set through the `wt_maps_extra_sets` filter, so `wp wt-maps export` and `doctor` include it; build it with `node build.mjs --only=<key>` and commit `maps/`. A region or report without IDs shows no map.
 
 - **Report → territory.** Each country report links to its territory page (`/territories/{region}/{territory}/`). Plan 6.8 may turn some non-ISO places (Abkhazia, Transnistria) into subdivisions without pages; their reports then link to the parent territory, or to nothing.
 - **Territory → report.** Each territory page with a Released report shows a block linking to it, with the headline sentence and the five answers. An Upcoming or Embargoed report shows nothing.
