@@ -12,6 +12,20 @@ export const CONIC_ABOVE_DEG = Number(process.env.CONIC_ABOVE ?? Infinity);
 export const CLIP_DEG = 100;
 
 export function fromSpec(s) {
+  if (s.type === 'equalEarth') {
+    // The whole world (frame `world`: the Language Rights regions map). Equal
+    // Earth's invert returns points past its outline too, so a pixel off the
+    // map, whose round trip misses, is off the globe (null) for the rasters.
+    const p = d3.geoEqualEarth().rotate(s.rotate ?? [0, 0]).scale(s.scale).translate(s.translate);
+    const invert = p.invert;
+    p.invert = (xy) => {
+      const ll = invert(xy);
+      if (!ll || Math.abs(ll[0]) > 180 || Math.abs(ll[1]) > 90) return null;
+      const back = p(ll);
+      return back && Math.hypot(back[0] - xy[0], back[1] - xy[1]) < 0.5 ? ll : null;
+    };
+    return p;
+  }
   if (s.type === 'conic') {
     return d3.geoConicEqualArea().parallels(s.parallels).rotate(s.rotate).center(s.center)
       .scale(s.scale).translate(s.translate);
@@ -77,4 +91,18 @@ export function maxStretch(proj) {
     worst = Math.max(worst, s1 / s2 - 1);
   }
   return worst * 100;
+}
+
+/**
+ * The whole world on Equal Earth, for a set whose frame is `world`: equal-area
+ * like the locators, but a world map, not a centred one ([maps.md], Projection).
+ * Fitted to the land from 56°S to 84°N, so Antarctica, which no region holds,
+ * stays off the bottom edge.
+ */
+export function chooseWorld(lon0 = 11) {
+  const band = { type: 'Feature', geometry: { type: 'MultiPoint', coordinates: [] } };
+  for (let lon = -180; lon <= 180; lon += 5) band.geometry.coordinates.push([lon, -56], [lon, 84]);
+  const proj = d3.geoEqualEarth().rotate([-lon0, 0]).fitExtent([[4, 4], [W - 4, H - 4]], band);
+  const spec = { type: 'equalEarth', rotate: proj.rotate(), scale: proj.scale(), translate: proj.translate(), cornerDeg: 180 };
+  return { proj, spec };
 }

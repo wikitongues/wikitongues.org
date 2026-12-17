@@ -102,6 +102,34 @@ if ( $wt_readable ) {
 				<p><?php echo wt_rights_updates_button( $wt_region->slug ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?></p>
 			</div>
 		</section>
+		<?php
+		// What the archive already holds for these countries, until the report
+		// takes its place (plan 2.2, "Region pages before release"). Matched on
+		// the release's nation IDs; hidden without them.
+		$wt_territories = wt_rights_region_territories( $wt_region->term_id );
+		if ( $wt_territories && function_exists( 'create_gallery_instance' ) ) :
+			?>
+			<section class="wt-rights__section wt-rights__section--wash wt-rights__archive" id="archive">
+				<div class="wt-rights__wrap">
+					<p class="wt-rights__kicker">From the archive</p>
+					<?php
+					echo create_gallery_instance( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wt-gallery escapes its output.
+						wt_gallery_params(
+							array(
+								'title'          => 'Languages and oral histories from ' . $wt_region->name,
+								'subtitle'       => 'Already in the Wikitongues archive: open a country to see its languages and recordings.',
+								'post_type'      => 'territories',
+								'columns'        => 3,
+								'posts_per_page' => 9,
+								'selected_posts' => implode( ',', $wt_territories ),
+								'display_blank'  => 'false',
+							)
+						)
+					);
+					?>
+				</div>
+			</section>
+		<?php endif; ?>
 	<?php else : ?>
 		<?php if ( $wt_overview || $wt_cards ) : ?>
 			<section id="findings" class="wt-rights__section wt-rights__section--wash">
@@ -234,6 +262,20 @@ if ( $wt_readable ) {
 						<li class="wt-rights__forthcoming"><span><?php echo esc_html( (string) $wt_country['name'] ); ?></span> <em>Report forthcoming</em></li>
 					<?php endforeach; ?>
 				</ol>
+			</div>
+		</section>
+	<?php endif; ?>
+
+	<?php
+	// A released region points its readers to the next one.
+	$wt_next = \WT\Rights\Release_Status::RELEASED === wt_rights_region_status( $wt_region->term_id ) ? wt_rights_next_region() : null;
+	if ( $wt_next ) :
+		?>
+		<section class="wt-rights__section wt-rights__next" id="next">
+			<div class="wt-rights__wrap">
+				<p class="wt-rights__kicker"><?php echo esc_html( wt_rights_next_line( $wt_next->name, (string) get_term_meta( $wt_next->term_id, 'release_date', true ) ) ); ?></p>
+				<h2><a href="<?php echo esc_url( (string) get_term_link( $wt_next ) ); ?>"><?php echo esc_html( $wt_next->name ); ?></a></h2>
+				<p><?php echo wt_rights_updates_button( $wt_next->slug ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the function. ?></p>
 			</div>
 		</section>
 	<?php endif; ?>

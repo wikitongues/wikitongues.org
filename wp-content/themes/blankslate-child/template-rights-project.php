@@ -10,8 +10,8 @@
  *
  * Each block's copy is edited in the ACF group "Template: Language Rights
  * project"; an empty field hides its block. The white paper PDF is picked
- * there too (else the release's paper_url); the announcement date and the
- * schedule come from the imported release.
+ * there too (else the release's paper_url); the hero kicker (the announcement,
+ * then the next region) and the schedule come from the imported release.
  */
 get_header();
 
@@ -25,6 +25,14 @@ $wt_paper_file   = (int) $wt_page['paper_file'] > 0 ? (string) wp_get_attachment
 $wt_paper_pdf    = '' !== $wt_paper_file ? $wt_paper_file : $wt_paper_url;
 $wt_paper_out    = '' !== $wt_page['paper_text'] || '' !== $wt_paper_pdf;
 $wt_has_schedule = (bool) wt_rights_regions();
+$wt_next         = wt_rights_next_region();
+$wt_kicker       = wt_rights_project_kicker(
+	$wt_announced_on,
+	wt_rights_today_eastern(),
+	$wt_next ? $wt_next->name : '',
+	$wt_next ? (string) get_term_meta( $wt_next->term_id, 'release_date', true ) : '',
+	(string) ( $wt_front['synthesis']['release_date'] ?? '' )
+);
 
 $wt_toc = array( 'why' => 'Why this matters' );
 if ( $wt_paper_out ) {
@@ -38,7 +46,7 @@ if ( $wt_has_schedule ) {
 <main class="wt-rights wt-rights--project">
 	<header class="wt-rights__hero">
 		<div class="wt-rights__wrap">
-			<p class="wt-rights__kicker"><?php echo esc_html( '' !== $wt_announced_on ? 'Project announcement · ' . wp_date( 'F j, Y', (int) strtotime( $wt_announced_on . ' 12:00:00' ) ) : 'Wikitongues · First edition' ); ?></p>
+			<p class="wt-rights__kicker"><?php echo esc_html( $wt_kicker ); ?></p>
 			<h1>The Global State of Language Rights</h1>
 			<?php if ( '' !== $wt_deck ) : ?>
 				<p class="wt-rights__deck"><?php echo esc_html( $wt_deck ); ?></p>

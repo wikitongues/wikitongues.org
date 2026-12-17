@@ -128,7 +128,7 @@ function wt_rights_build( array $assoc_args ): array {
 	try {
 		$airtable = \WT\Rights\Airtable::from_env( \WT\Rights\Http::wordpress() );
 		$google   = \WT\Rights\Google_Docs::from_env( \WT\Rights\Http::wordpress() );
-		$records  = $airtable->records( $config['base'], $config['reports']['table'], array_values( $config['reports']['fields'] ) );
+		$records  = $airtable->records( $config['base'], $config['reports']['table'], array_values( array_filter( $config['reports']['fields'] ) ) );
 		$publish  = $airtable->records( $config['base'], $config['publishing']['table'], array_values( $config['publishing']['fields'] ) );
 		$changes  = $airtable->records( $config['base'], $config['changes']['table'], array_values( $config['changes']['fields'] ) );
 	} catch ( \Throwable $e ) {
@@ -166,7 +166,7 @@ function wt_rights_build( array $assoc_args ): array {
 /**
  * Prints the per-country table and a summary.
  *
- * @param array{release: array<string, mixed>, countries: list<array<string, mixed>>, errors: int} $result From wt_rights_build().
+ * @param array{release: array<string, mixed>, countries: list<array<string, mixed>>, errors: int, unlinked?: list<string>} $result From wt_rights_build().
  * @param bool                                                                                     $all    Show countries with no problems too.
  */
 function wt_rights_print_result( array $result, bool $all ): void {
@@ -194,6 +194,10 @@ function wt_rights_print_result( array $result, bool $all ): void {
 		$parts[] = $count . ' ' . $outcome;
 	}
 	WP_CLI::log( implode( ', ', $parts ) . '. ' . $result['errors'] . ' errors.' );
+	$unlinked = (array) ( $result['unlinked'] ?? array() );
+	if ( $unlinked ) {
+		WP_CLI::warning( count( $unlinked ) . ' countries have no Archive Nation ID, so no map shape or territory link: ' . implode( ', ', $unlinked ) . '.' );
+	}
 }
 
 /**
