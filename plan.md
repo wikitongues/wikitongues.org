@@ -369,7 +369,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | 2 | The table drives the text: picking a language or a row makes that version active, and the text swaps on the page. The text is embedded in the document page and has no page of its own. The active version is written to the URL hash (`#spa-1.0`), so a shared link opens it; the document keeps one canonical URL, and an unknown hash falls back to `selected_file` |
 | 2a | Editions are document-wide. A new language entry either joins an existing edition (it renders that edition in another language) or opens the next edition in the document's history, whatever its language. (document, edition) is what associates versions across languages; no other link is stored |
 | 3 | Semver: a correction (a typo or a broken link) is a minor bump within one language, edited in place on the same post; its previous state stays in revisions. Spanish 1.1 and English 1.0 are both edition 1. A change of substance opens a new edition, made as a new post, with `selected_file` moved to it if appropriate. A bump fixes the text and the PDFs alike when both carry the error |
-| 4 | The table shows one row per version, marking any row whose edition is older than the document's newest as "Earlier edition"; with a download for each format and a "Read" link when the version has text. It sorts by semver (`version_compare`), not by number |
+| 4 | The table shows one row per version, marking rows in the document's newest edition "Latest" (earlier ones carry no mark); with a download for each format and a "Read" link when the version has text. It sorts by semver (`version_compare`), not by number |
 | 5 | The text is never gated. A version's gate policy covers all of its files |
 | 6 | Download links name the version and the file's format. The gateway's resolver, its tokens and its event rows gain a format; a link without one gets the version's first file (old shape still accepted) |
 | 7 | Migration: version posts that differ only by format merge into the lowest post ID (the toolkit's 17297, 17298 and 17299 → 17297). The merged-away posts are trashed with `_merged_into`, so their download history still resolves. Keyed on post IDs, dry-run by default; a second run makes 0 changes. Refresh from production first |
@@ -384,7 +384,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | White paper at launch | `eng` 1.0: Letter PDF + text, policy None | Banner (PDF) · text · table: one row, Download + Read |
 | Typo found after launch | Same post, now `eng` 1.1 | 1.1 text; 1.0 is in revisions, not in the table |
 | Spanish PDF, no text | + `spa` 1.0 (joins edition 1): A4 PDF | Picking Spanish → "This version has no web text. Read 1.1 in English →" |
-| A Spanish-only revision | + `spa` 2.0 (new edition 2): PDF + text; English has no 2 yet | Spanish 2.0 text; English 1.1 is marked "Earlier edition" |
+| A Spanish-only revision | + `spa` 2.0 (new edition 2): PDF + text; English has no 2 yet | Spanish 2.0 text, marked "Latest"; English 1.1 has no mark |
 | Shared link `…/white-paper/#spa-2.0` | As above | Opens with Spanish 2.0 active |
 | Corrected edition | + `eng` 2.0; `selected_file` → 2.0 | 2.0 text; 1.1 row stays in the table |
 | Language Sustainability Toolkit after migration | `eng` 2.0: A4, Letter and Mobile, no text | One row with three downloads; the module hides, or isn't placed |
@@ -394,9 +394,9 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | Part | Shows |
 |---|---|
 | Header | Kicker, title, intro, and one call to action: *Download PDF* for the selected version, naming it (*Download PDF · English 2.0*), with a secondary button only when it has more formats. It never changes with the visitor's pick |
-| Reading bar | "Reading English 2.0 · Edition 2", the Earlier or Newest edition mark, and "N other versions ↓", which jumps to the table. When the active version isn't the selected one, "PDF of this version in the table ↓" |
+| Reading bar | "Reading English 2.0 · Edition 2", a "Latest" mark when the version is in the newest edition, and "N other versions ↓", which jumps to the table. When the active version isn't the selected one, "PDF of this version in the table ↓" |
 | Text | The *Document text* module: the active version's text in `.wt_prose`, 760px, centred, drop cap on the first paragraph; or the rule 1 affordance |
-| Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Earlier edition chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
+| Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Latest chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
 | No text anywhere | The module renders nothing; the page is today's: header, table |
 | Phones | Same order: text, then the table; the table scrolls sideways in its box |
 | Many languages (over about 6) | Public: the language buttons become a typeahead picker; picking a language filters the table to its versions, and with none picked the table shows each language's newest version, with "Show all versions" for the rest. Admin: the edition grid turns to one row per language and one column per edition, with a language filter and two views: in the latest edition, missing from it. The data model doesn't change |
@@ -597,6 +597,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-18 | A document's text lives on its version, not the document; the page shows only the active version's text, with an affordance to the nearest version that has one | The document composes the page; the version is the content (Frederico) |
 | 2026-12-18 | Editions (major numbers) are shared across a document's languages; minors are per language; the active version goes in the URL hash; the text is not searched for now | No language is canonical, so the document's history is the source of truth (Frederico) |
 | 2026-12-18 | The versions table sits below the text | Readers come to read one version; switching is rare, text-less documents keep today's page, and phones get the text first (Frederico) |
+| 2026-12-18 | Mark the newest edition "Latest" instead of marking earlier ones | One mark on the current rows reads faster than a mark on every old one (Frederico) |
 | 2026-12-18 | The Banner row is the document's anchor and never follows the visitor's pick; its call to action stays a download for now, naming its version | The page anchors the document as a concept: a fixed header keeps the mental map reliable. A giving-led header is the longer-term direction; kept simple for now (Frederico) |
 
 #### 2.3 Language and territory pages
