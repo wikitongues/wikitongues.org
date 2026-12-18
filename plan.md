@@ -388,6 +388,17 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | Corrected edition | + `eng` 2.0; `selected_file` → 2.0 | 2.0 text; 1.1 row stays in the table |
 | Language Sustainability Toolkit after migration | `eng` 2.0: A4, Letter and Mobile, no text | One row with three downloads; the module hides, or isn't placed |
 
+**Display** (decided 2026-12-18; mockups on the design canvas *Document versions: look dev and admin wireframes*)
+
+| Part | Shows |
+|---|---|
+| Header | Kicker, title, intro; download buttons for the **active** version's PDFs (one per format) |
+| Reading bar | "Reading English 2.0 · Edition 2", the Earlier or Newest edition mark, and "N other versions ↓", which jumps to the table |
+| Text | The *Document text* module: the active version's text in `.wt_prose`, 760px, centred, drop cap on the first paragraph; or the rule 1 affordance |
+| Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Earlier edition chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
+| No text anywhere | The module renders nothing; the page is today's: header, table |
+| Phones | Same order: text, then the table; the table scrolls sideways in its box |
+
 **Steps** (one PR each)
 1. Version model: the `files` repeater, `text`, semver, revisions, the admin label, the gateway's format, and the migration (rule 7).
 2. Display: the module, the table driving the active version, the affordance and the submenu removal.
@@ -583,6 +594,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-18 | The white paper may live at `/documents/{slug}/`; documents lose the Revitalization submenu | A document is the paper's container; the submenu misplaced non-revitalization documents (Frederico) |
 | 2026-12-18 | A document's text lives on its version, not the document; the page shows only the active version's text, with an affordance to the nearest version that has one | The document composes the page; the version is the content (Frederico) |
 | 2026-12-18 | Editions (major numbers) are shared across a document's languages; minors are per language; the active version goes in the URL hash; the text is not searched for now | No language is canonical, so the document's history is the source of truth (Frederico) |
+| 2026-12-18 | The versions table sits below the text; the header's downloads follow the active version | Readers come to read one version; switching is rare, text-less documents keep today's page, and phones get the text first (Frederico) |
 
 #### 2.3 Language and territory pages
 
