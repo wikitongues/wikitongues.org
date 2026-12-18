@@ -369,7 +369,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | 2 | The table drives the text: picking a language or a row makes that version active, and the text swaps on the page. The text is embedded in the document page and has no page of its own. The active version is written to the URL hash (`#spa-1.0`), so a shared link opens it; the document keeps one canonical URL, and an unknown hash falls back to `selected_file` |
 | 2a | Editions are document-wide. A new language entry either joins an existing edition (it renders that edition in another language) or opens the next edition in the document's history, whatever its language. (document, edition) is what associates versions across languages; no other link is stored |
 | 3 | Semver: a correction (a typo or a broken link) is a minor bump within one language, edited in place on the same post; its previous state stays in revisions. Spanish 1.1 and English 1.0 are both edition 1. A change of substance opens a new edition, made as a new post, with `selected_file` moved to it if appropriate. A bump fixes the text and the PDFs alike when both carry the error |
-| 4 | The table shows one row per version, with a download for each format and a "Read" link when the version has text. It sorts by semver (`version_compare`), not by number |
+| 4 | The table shows one row per version, marking any row whose edition is older than the document's newest as "Earlier edition"; with a download for each format and a "Read" link when the version has text. It sorts by semver (`version_compare`), not by number |
 | 5 | The text is never gated. A version's gate policy covers all of its files |
 | 6 | Download links name the version and the file's format. The gateway's resolver, its tokens and its event rows gain a format; a link without one gets the version's first file (old shape still accepted) |
 | 7 | Migration: version posts that differ only by format merge into the lowest post ID (the toolkit's 17297, 17298 and 17299 → 17297). The merged-away posts are trashed with `_merged_into`, so their download history still resolves. Keyed on post IDs, dry-run by default; a second run makes 0 changes. Refresh from production first |
@@ -383,7 +383,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | White paper at launch | `eng` 1.0: Letter PDF + text, policy None | Banner (PDF) · text · table: one row, Download + Read |
 | Typo found after launch | Same post, now `eng` 1.1 | 1.1 text; 1.0 is in revisions, not in the table |
 | Spanish PDF, no text | + `spa` 1.0 (joins edition 1): A4 PDF | Picking Spanish → "This version has no web text. Read 1.1 in English →" |
-| A Spanish-only revision | + `spa` 2.0 (new edition 2): PDF + text; English has no 2 yet | Spanish 2.0 text; the English table shows editions 1 only |
+| A Spanish-only revision | + `spa` 2.0 (new edition 2): PDF + text; English has no 2 yet | Spanish 2.0 text; English 1.1 is marked "Earlier edition" |
 | Shared link `…/white-paper/#spa-2.0` | As above | Opens with Spanish 2.0 active |
 | Corrected edition | + `eng` 2.0; `selected_file` → 2.0 | 2.0 text; 1.1 row stays in the table |
 | Language Sustainability Toolkit after migration | `eng` 2.0: A4, Letter and Mobile, no text | One row with three downloads; the module hides, or isn't placed |
@@ -397,7 +397,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 **Open questions**
 
-1. When a new edition opens in one language, should the table mark the other languages' latest versions as "earlier edition"?
+None open.
 
 **Out of scope.** Searching the text (WordPress search and typeahead don't index it; decided 2026-12-18), using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), Prototype C, the documents archive.
 
