@@ -54,7 +54,8 @@ class GateController {
 			(string) ( $request->get_param( '_hp' ) ?? '' ),
 			$_COOKIE,
 			$_SERVER,
-			(string) ( $request->get_param( '_passthrough' ) ?? '' )
+			(string) ( $request->get_param( '_passthrough' ) ?? '' ),
+			DownloadController::sanitize_file_format( $request->get_param( 'file_format' ) )
 		);
 
 		if ( is_wp_error( $result ) ) {
@@ -79,6 +80,8 @@ class GateController {
 	 * @param string               $honeypot         Hidden spam-trap field value.
 	 * @param array<string,mixed>  $cookies          Cookie values (injected for testing).
 	 * @param array<string,mixed>  $server           Server vars (injected for testing).
+	 * @param string               $passthrough      Signed gateway_gated cookie, for a returning visitor.
+	 * @param string|null          $file_format      Format of one file within the resource; null for its first file.
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function submit(
@@ -90,7 +93,8 @@ class GateController {
 		string $honeypot,
 		array $cookies = array(),
 		array $server = array(),
-		string $passthrough = ''
+		string $passthrough = '',
+		?string $file_format = null
 	): array|\WP_Error {
 
 		// Honeypot — bots fill hidden fields; silently succeed.
@@ -111,7 +115,7 @@ class GateController {
 		// Passthrough — returning visitor with gateway_gated cookie skips the form.
 		// Bypasses rate limiting: passthrough is cookie-gated and low-risk.
 		if ( '' !== $passthrough ) {
-			return $this->handle_passthrough( $passthrough, $post_id, $cookies );
+			return $this->handle_passthrough( $passthrough, $post_id, $cookies, $file_format );
 		}
 
 		// Rate limiting by IP hash — applies to new form submissions only.
@@ -157,7 +161,7 @@ class GateController {
 
 		// Create one-time download token tied to this person.
 		$visitor_id    = VisitorId::from_cookies( $cookies );
-		$token         = TokenRepository::create( $post_id, TokenRepository::TTL_DEFAULT, $visitor_id, $person_id );
+		$token         = TokenRepository::create( $post_id, TokenRepository::TTL_DEFAULT, $visitor_id, $person_id, $file_format );
 		$person_cookie = PersonCookie::sign( $person_id );
 
 		return array(
@@ -177,9 +181,10 @@ class GateController {
 	 * @param string              $passthrough Signed cookie value from gateway_gated.
 	 * @param int                 $post_id     Post ID of the resource.
 	 * @param array<string,mixed> $cookies     Cookie values.
+	 * @param string|null         $file_format Format of one file within the resource.
 	 * @return array<string,mixed>|\WP_Error
 	 */
-	private function handle_passthrough( string $passthrough, int $post_id, array $cookies ): array|\WP_Error {
+	private function handle_passthrough( string $passthrough, int $post_id, array $cookies, ?string $file_format = null ): array|\WP_Error {
 		$person_id = PersonCookie::verify( $passthrough );
 
 		if ( false === $person_id ) {
@@ -193,7 +198,7 @@ class GateController {
 		}
 
 		$visitor_id    = VisitorId::from_cookies( $cookies );
-		$token         = TokenRepository::create( $post_id, TokenRepository::TTL_DEFAULT, $visitor_id, (int) $person->id );
+		$token         = TokenRepository::create( $post_id, TokenRepository::TTL_DEFAULT, $visitor_id, (int) $person->id, $file_format );
 		$person_cookie = PersonCookie::sign( (int) $person->id );
 
 		$answered = IntakeRepository::get_answered_keys(

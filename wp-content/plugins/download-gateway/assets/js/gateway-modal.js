@@ -179,6 +179,9 @@
 	var currentLanguageSlug   = null;
 	var currentDownloadSource = '';
 
+	// Format of one file within a document version (A4, Letter…); '' = its first file.
+	var currentFileFormat     = '';
+
 	// Element focused before the modal opened — restored when it closes.
 	var lastFocusedElement  = null;
 
@@ -431,6 +434,7 @@
 
 		var body = new URLSearchParams( {
 			post_id:          currentPostId,
+			file_format:      currentFileFormat,
 			name:             name,
 			email:            email,
 			consent_download: consent ? '1' : '0',
@@ -754,6 +758,7 @@
 	function doSilentPassthrough( postId, policy, personCookie, directUrl, postType, isExternal, intakeSet, intakeAlways ) {
 		var body = new URLSearchParams( {
 			post_id:      postId,
+			file_format:  currentFileFormat,
 			_passthrough: personCookie,
 			nonce:        gatewaySettings.nonce,
 			_hp:          '',
@@ -844,6 +849,7 @@
 
 		currentLanguageSlug   = languageSlug;
 		currentDownloadSource = dlSource;
+		currentFileFormat     = link.dataset.fileFormat || '';
 
 		var isExternal   = !! link.dataset.fileUrl;
 		var directUrl    = link.dataset.fileUrl || link.href;

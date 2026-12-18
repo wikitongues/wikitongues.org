@@ -1,6 +1,6 @@
 {
     "key": "group_67d598f5811d2",
-    "title": "Post type: Document Files",
+    "title": "Post type: Document Versions",
     "fields": [
         {
             "key": "field_67d59913af082",
@@ -12,7 +12,7 @@
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
-                "width": "16.666666667",
+                "width": "40",
                 "class": "",
                 "id": ""
             },
@@ -30,29 +30,6 @@
             "bidirectional_target": []
         },
         {
-            "key": "field_67d59940af084",
-            "label": "Version Number",
-            "name": "version",
-            "aria-label": "",
-            "type": "number",
-            "instructions": "",
-            "required": 1,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "16.666666667",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "min": 0,
-            "max": "",
-            "allow_in_bindings": 1,
-            "placeholder": "",
-            "step": 1,
-            "prepend": "",
-            "append": ""
-        },
-        {
             "key": "field_67d59952af085",
             "label": "Language",
             "name": "language",
@@ -62,7 +39,7 @@
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
-                "width": "16.666666667",
+                "width": "20",
                 "class": "",
                 "id": ""
             },
@@ -80,53 +57,25 @@
             "bidirectional_target": []
         },
         {
-            "key": "field_67da007bd82c5",
-            "label": "Format",
-            "name": "format",
+            "key": "field_67d59940af084",
+            "label": "Version Number",
+            "name": "version",
             "aria-label": "",
-            "type": "select",
-            "instructions": "",
+            "type": "text",
+            "instructions": "Semver: edition.minor, e.g. 2.0 or 2.1. The edition (major) is shared by every language of the document: use one it already has, or the next one. A correction is a minor bump on the same post.",
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
-                "width": "16.666666667",
+                "width": "20",
                 "class": "",
                 "id": ""
             },
-            "choices": {
-                "A4": "A4",
-                "Letter": "Letter",
-                "Mobile": "Mobile"
-            },
-            "default_value": false,
-            "return_format": "value",
-            "multiple": 0,
-            "allow_null": 0,
-            "allow_in_bindings": 0,
-            "ui": 0,
-            "ajax": 0,
-            "placeholder": ""
-        },
-        {
-            "key": "field_67d5992faf083",
-            "label": "File",
-            "name": "file",
-            "aria-label": "",
-            "type": "file",
-            "instructions": "",
-            "required": 1,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "16.666666667",
-                "class": "",
-                "id": ""
-            },
-            "return_format": "url",
-            "library": "all",
-            "min_size": "",
-            "max_size": "",
-            "mime_types": "pdf, txt",
-            "allow_in_bindings": 1
+            "default_value": "",
+            "allow_in_bindings": 1,
+            "placeholder": "2.0",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
         },
         {
             "key": "field_67d6f9d2f2fdf",
@@ -138,14 +87,110 @@
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
-                "width": "16.666666667",
+                "width": "20",
                 "class": "",
                 "id": ""
             },
             "display_format": "F j, Y",
-            "return_format": "d\/m\/Y",
+            "return_format": "d/m/Y",
             "first_day": 1,
             "allow_in_bindings": 0
+        },
+        {
+            "key": "field_c251e71b14ff",
+            "label": "Files",
+            "name": "files",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "One PDF per format. The first row is the version's primary download.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "table",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "",
+            "button_label": "Add format",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_f30c1204f25c",
+                    "label": "Format",
+                    "name": "format",
+                    "aria-label": "",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "30",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "A4": "A4",
+                        "Letter": "Letter",
+                        "Mobile": "Mobile"
+                    },
+                    "default_value": false,
+                    "return_format": "value",
+                    "multiple": 0,
+                    "allow_null": 0,
+                    "allow_in_bindings": 0,
+                    "ui": 0,
+                    "ajax": 0,
+                    "placeholder": "",
+                    "parent_repeater": "field_c251e71b14ff"
+                },
+                {
+                    "key": "field_6016fe4c48d7",
+                    "label": "File",
+                    "name": "file",
+                    "aria-label": "",
+                    "type": "file",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "70",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "url",
+                    "library": "all",
+                    "min_size": "",
+                    "max_size": "",
+                    "mime_types": "pdf",
+                    "allow_in_bindings": 0,
+                    "parent_repeater": "field_c251e71b14ff"
+                }
+            ]
+        },
+        {
+            "key": "field_a38edc5f4147",
+            "label": "Text",
+            "name": "text",
+            "aria-label": "",
+            "type": "wysiwyg",
+            "instructions": "The version's web text, shown on the document page. Never gated. Add files, a text, or both.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "allow_in_bindings": 0,
+            "tabs": "all",
+            "toolbar": "full",
+            "media_upload": 1,
+            "delay": 1
         }
     ],
     "location": [
@@ -166,5 +211,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1742410828
+    "modified": 1797637148
 }

@@ -67,7 +67,7 @@ while ( have_rows( 'block_group' ) ) :
 	$linked_post_id   = ! empty( $link ) ? url_to_postid( $link['url'] ) : null;
 	$linked_post_type = $linked_post_id ? get_post_type( $linked_post_id ) : '';
 	$selected_file    = ( $linked_post_type === 'documents' ) ? get_field( 'selected_file', $linked_post_id ) : null;
-	$file_field       = $selected_file ? get_field( 'file', $selected_file->ID ) : '';
+	$file_field       = $selected_file ? wt_document_version_first_url( $selected_file->ID ) : '';
 
 	$gateway_active = shortcode_exists( 'gateway_download' ) && GATEWAY_ENABLED;
 

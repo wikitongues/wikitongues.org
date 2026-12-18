@@ -24,10 +24,11 @@ interface FileResolver {
 	/**
 	 * Resolve the downloadable file URL for a given post.
 	 *
-	 * @param int $post_id Post ID of the downloadable item.
+	 * @param int         $post_id     Post ID of the downloadable item.
+	 * @param string|null $file_format The file's format within the item (e.g. A4), when it has several.
 	 * @return string|null Absolute URL to the file, or null if unresolvable.
 	 */
-	public function resolve( int $post_id ): ?string;
+	public function resolve( int $post_id, ?string $file_format = null ): ?string;
 
 	/**
 	 * Return the storage type label for event logging.
