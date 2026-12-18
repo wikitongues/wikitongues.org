@@ -32,6 +32,8 @@ $templates = array(
 	'give_now_layout'      => 'modules/flexible-content/give-now-layout.php',
 	'faq_accordion_layout' => 'modules/flexible-content/faq-accordion-layout.php',
 	'closing_cta_layout'   => 'modules/flexible-content/closing-cta-layout.php',
+	// Documents only: the active version's text; see includes/template/document-versions.php.
+	'document_text_layout' => 'modules/flexible-content/document-text-layout.php',
 );
 
 if ( have_rows( $editorial_field, $editorial_source ) ) :

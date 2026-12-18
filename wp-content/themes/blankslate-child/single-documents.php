@@ -14,149 +14,119 @@ echo '<div class="main-content">';
 render_download_ui( get_the_ID() );
 echo '</div>';
 
+/**
+ * The versions table: one row per version, newest first (rule 4). It sits below
+ * the text; Read and Show make a version active (js/document-text.js).
+ *
+ * @param int $document_id Document post ID.
+ * @return void
+ */
 function render_download_ui( $document_id ) {
-	// One row per version, newest first; each lists its files by format.
-	$files = wt_document_versions( $document_id );
+	$reader   = wt_document_reader( $document_id );
+	$versions = $reader['versions'];
 
-	if ( ! $files ) {
-			echo '<p>No files available for download.</p>';
-			return;
+	if ( ! $versions ) {
+		echo '<p>No files available for download.</p>';
+		return;
 	}
 
-	// Determine gateway availability once for all rows.
-	$gateway_active = shortcode_exists( 'gateway_download' ) && GATEWAY_ENABLED;
-
-	// Build flat list of file data and collect unique languages for the selector.
-	$file_rows       = array();
-	$lang_index      = array(); // lang_id => ['name' => ..., 'iso' => ...]
-	$default_lang_id = null;
-
-	foreach ( $files as $file ) {
-		$lang_obj  = get_field( 'language', $file->ID );
-		$lang_id   = is_object( $lang_obj ) ? $lang_obj->ID : null;
-		$iso_code  = $lang_id ? get_the_title( $lang_id ) : 'unknown';
-		$lang_name = $lang_id ? ( get_field( 'standard_name', $lang_id ) ?: get_the_title( $lang_id ) ) : 'Unknown';
-		$version   = wt_semver_normalize( get_post_meta( $file->ID, 'version', true ) );
-
-		if ( $lang_id && ! isset( $lang_index[ $lang_id ] ) ) {
-			$lang_index[ $lang_id ] = array(
-				'name' => $lang_name,
-				'iso'  => $iso_code,
-			);
-			if ( 'eng' === $iso_code ) {
-				$default_lang_id = $lang_id;
-			}
-		}
-
-		// Resolve a gateway link or a direct file URL for each format.
-		$policy   = null;
-		$disabled = false;
-		$intake   = null;
-		if ( $gateway_active ) {
-			$policy   = \WT\DownloadGateway\PolicyResolver::resolve( $file->ID );
-			$disabled = ( $policy === \WT\DownloadGateway\SettingsRepository::POLICY_DISABLED );
-			$intake   = $disabled ? null : \WT\DownloadGateway\IntakeResolver::resolve( $file->ID );
-		}
-		$downloads = array();
-		foreach ( wt_document_version_files( $file->ID ) as $version_file ) {
-			$downloads[] = array(
-				'format' => $version_file['format'],
-				'url'    => $gateway_active
-					? add_query_arg( 'file', rawurlencode( $version_file['format'] ), rest_url( GATEWAY_REST_NAMESPACE . '/download/' . $file->ID ) )
-					: $version_file['url'],
+	// Languages in table order, and each language's newest version.
+	$languages = array();
+	foreach ( $versions as $v ) {
+		if ( ! isset( $languages[ $v['lang'] ] ) ) {
+			$languages[ $v['lang'] ] = array(
+				'name'   => $v['lang_name'] ? $v['lang_name'] : $v['lang'],
+				'newest' => $v['key'],
 			);
 		}
-
-		$file_rows[] = array(
-			'file_id'   => $file->ID,
-			'lang_id'   => $lang_id,
-			'lang_name' => $lang_name,
-			'version'   => $version,
-			'policy'    => $policy,
-			'disabled'  => $disabled,
-			'intake'    => $intake,
-			'downloads' => $downloads,
-		);
 	}
-
-	// Fall back to first language if English not present.
-	if ( null === $default_lang_id && ! empty( $lang_index ) ) {
-		$default_lang_id = array_key_first( $lang_index );
-	}
-
+	// Over about six languages, buttons give way to a picker, and the table
+	// opens on each language's newest version (Display, "Many languages").
+	$many = count( $languages ) > 6;
 	?>
-	<h3>Other available versions</h3>
-	<p>Wikitongues releases updates and translations to our resources periodically.<br>Below you can see all available versions of this document.</p>
-	<div class="download-container">
-		<div class="language-selector">
-			<label for="language-filter">Filter other downloads by language:</label>
-			<select id="language-filter">
-				<?php foreach ( $lang_index as $lid => $info ) : ?>
-					<option value="<?php echo esc_attr( $lid ); ?>"<?php selected( $lid, $default_lang_id ); ?>>
-						<?php echo esc_html( $info['name'] ); ?>
-					</option>
-				<?php endforeach; ?>
-			</select>
-		</div>
-		<table id="downloads-table">
-			<thead>
-				<tr>
-					<th>Language</th>
-					<th>Version</th>
-					<th>Download</th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $file_rows as $row ) : ?>
-					<tr data-lang-id="<?php echo esc_attr( $row['lang_id'] ); ?>"<?php echo ( $row['lang_id'] !== $default_lang_id ) ? ' style="display:none"' : ''; ?>>
-						<td><?php echo esc_html( $row['lang_name'] ); ?></td>
-						<td class="version"><?php echo esc_html( $row['version'] ); ?></td>
-						<td>
-							<?php if ( $row['disabled'] || ! $row['downloads'] ) : ?>
-								<span>Unavailable</span>
-							<?php else : ?>
-								<?php foreach ( $row['downloads'] as $download ) : ?>
-									<?php if ( $gateway_active ) : ?>
-										<a href="<?php echo esc_url( $download['url'] ); ?>"
-											class="gateway-download-link"
-											data-post-id="<?php echo esc_attr( (string) $row['file_id'] ); ?>"
-											data-file-format="<?php echo esc_attr( $download['format'] ); ?>"
-											data-policy="<?php echo esc_attr( $row['policy'] ?? '' ); ?>"
-											data-post-type="document_files"
-											data-intake-set="<?php echo esc_attr( is_array( $row['intake'] ) ? $row['intake']['set'] : '' ); ?>"
-											data-intake-always="<?php echo ( is_array( $row['intake'] ) && $row['intake']['always'] ) ? '1' : '0'; ?>"
-											data-download-source="resource-page"><?php echo esc_html( $download['format'] ?: 'Download' ); ?></a>
-									<?php else : ?>
-										<a href="<?php echo esc_url( $download['url'] ); ?>"><?php echo esc_html( $download['format'] ?: 'Download' ); ?></a>
-									<?php endif; ?>
-								<?php endforeach; ?>
+	<section class="wt_document-versions" id="document-versions" data-many="<?php echo $many ? '1' : '0'; ?>">
+		<h2>Versions</h2>
+		<p>Wikitongues releases updates and translations to our resources periodically. Every version of this document is here.</p>
+		<div class="download-container">
+			<?php if ( count( $languages ) > 1 ) : ?>
+				<div class="language-selector">
+					<?php if ( $many ) : ?>
+						<label for="document-language">Language</label>
+						<input id="document-language" type="search" list="document-languages" placeholder="Filter by language" autocomplete="off">
+						<datalist id="document-languages">
+							<?php foreach ( $languages as $code => $lang ) : ?>
+								<option value="<?php echo esc_attr( $lang['name'] ); ?>" data-lang="<?php echo esc_attr( $code ); ?>"></option>
+							<?php endforeach; ?>
+						</datalist>
+						<button type="button" class="wt_document-versions__all" data-show-all>Show all versions</button>
+					<?php else : ?>
+						<span class="language-selector__label">Language</span>
+						<button type="button" data-lang="" aria-pressed="true">All</button>
+						<?php foreach ( $languages as $code => $lang ) : ?>
+							<button type="button" data-lang="<?php echo esc_attr( $code ); ?>" aria-pressed="false"><?php echo esc_html( $lang['name'] ); ?></button>
+						<?php endforeach; ?>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+			<div class="table-scroll">
+				<table id="downloads-table">
+					<thead>
+						<tr>
+							<th>Language</th>
+							<th>Version</th>
+							<th>Edition</th>
+							<th>PDF</th>
+							<?php if ( $reader['has_text'] ) : ?>
+								<th>Text</th>
 							<?php endif; ?>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
-	</div>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $versions as $v ) : ?>
+							<?php $is_newest = $languages[ $v['lang'] ]['newest'] === $v['key']; ?>
+							<tr data-version="<?php echo esc_attr( $v['key'] ); ?>" data-lang="<?php echo esc_attr( $v['lang'] ); ?>" data-newest="<?php echo $is_newest ? '1' : '0'; ?>"<?php echo ( $many && ! $is_newest ) ? ' hidden' : ''; ?><?php echo $v['key'] === $reader['selected'] && $reader['has_text'] ? ' aria-current="true"' : ''; ?>>
+								<td><?php echo esc_html( $v['lang_name'] ? $v['lang_name'] : $v['lang'] ); ?></td>
+								<td class="version"><?php echo esc_html( $v['version'] ); ?></td>
+								<td>
+									<?php echo esc_html( (string) $v['edition'] ); ?>
+									<?php if ( $v['latest'] ) : ?>
+										<span class="wt_document-chip">Latest</span>
+									<?php endif; ?>
+								</td>
+								<td class="formats">
+									<?php
+									$links = array();
+									foreach ( $v['files'] as $file ) {
+										$attrs = wt_document_download_attrs( $v['id'], $file['format'], $file['url'], 'resource-page' );
+										if ( null !== $attrs ) {
+											$links[] = '<a' . wt_html_attrs( $attrs ) . '>' . esc_html( $file['format'] ? $file['format'] : 'Download' ) . '</a>';
+										}
+									}
+									echo $links ? implode( ' ', $links ) : '<span>—</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+									?>
+								</td>
+								<?php if ( $reader['has_text'] ) : ?>
+									<td>
+										<a href="#<?php echo esc_attr( $v['key'] ); ?>" data-read="<?php echo esc_attr( $v['key'] ); ?>"><?php echo $v['has_text'] ? 'Read' : 'Show'; ?></a>
+									</td>
+								<?php endif; ?>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<?php
+		$translate_email     = 'hello@wikitongues.org';
+		$translate_doc_title = get_the_title( $document_id );
+		$translate_subject   = rawurlencode( 'Translating "' . $translate_doc_title . '"' );
+		$translate_body      = rawurlencode( "Hi Wikitongues,\n\nI'd like to help translate \"" . $translate_doc_title . '" and would love to discuss how I can contribute.' );
+		$translate_mailto    = 'mailto:' . $translate_email . '?subject=' . $translate_subject . '&body=' . $translate_body;
+		?>
+		<p class="translate-cta">Every translation helps another community use this resource in their own language.<br/> If you'd like to help, write to <a href="<?php echo esc_url( $translate_mailto ); ?>"><?php echo esc_html( $translate_email ); ?></a>.</p>
+	</section>
 	<?php
-	$translate_email     = 'hello@wikitongues.org';
-	$translate_doc_title = get_the_title( $document_id );
-	$translate_subject   = rawurlencode( 'Translating "' . $translate_doc_title . '"' );
-	$translate_body      = rawurlencode( "Hi Wikitongues,\n\nI'd like to help translate \"" . $translate_doc_title . '" and would love to discuss how I can contribute.' );
-	$translate_mailto    = 'mailto:' . $translate_email . '?subject=' . $translate_subject . '&body=' . $translate_body;
-	?>
-	<p class="translate-cta">Every translation helps another community use this resource in their own language.<br/> If you'd like to help, write to <a href="<?php echo esc_url( $translate_mailto ); ?>"><?php echo esc_html( $translate_email ); ?></a>.</p>
-	<script>
-	document.addEventListener("DOMContentLoaded", function () {
-		const select = document.getElementById("language-filter");
-		function filterTable(langId) {
-			document.querySelectorAll("#downloads-table tbody tr").forEach(function (row) {
-				row.style.display = row.dataset.langId === langId ? "" : "none";
-			});
-		}
-		select.addEventListener("change", function () { filterTable(String(this.value)); });
-	});
-	</script>
-	<?php
+	wp_enqueue_script( 'wt-document-text', get_stylesheet_directory_uri() . '/js/document-text.js', array(), wp_get_theme()->get( 'Version' ), true );
 }
 
 require 'modules/newsletter.php';

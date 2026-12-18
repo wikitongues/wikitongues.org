@@ -292,7 +292,27 @@ parameters:
 
 		-
 			message: "#^Function get_field not found\\.$#"
-			count: 3
+			count: 4
+			path: wp-content/themes/blankslate-child/includes/template/document-versions.php
+
+		-
+			message: "#^Function wt_document_download_attrs\\(\\) never returns null so it can be removed from the return type\\.$#"
+			count: 1
+			path: wp-content/themes/blankslate-child/includes/template/document-versions.php
+
+		-
+			message: "#^Negated boolean expression is always true\\.$#"
+			count: 1
+			path: wp-content/themes/blankslate-child/includes/template/document-versions.php
+
+		-
+			message: "#^Right side of && is always false\\.$#"
+			count: 1
+			path: wp-content/themes/blankslate-child/includes/template/document-versions.php
+
+		-
+			message: "#^Unreachable statement \\- code above always terminates\\.$#"
+			count: 1
 			path: wp-content/themes/blankslate-child/includes/template/document-versions.php
 
 		-
@@ -316,12 +336,12 @@ parameters:
 			path: wp-content/themes/blankslate-child/modules/banners/banner--main.php
 
 		-
-			message: "#^Function get_field not found\\.$#"
+			message: "#^Elseif condition is always false\\.$#"
 			count: 1
 			path: wp-content/themes/blankslate-child/modules/banners/banner--main.php
 
 		-
-			message: "#^If condition is always false\\.$#"
+			message: "#^Function get_field not found\\.$#"
 			count: 1
 			path: wp-content/themes/blankslate-child/modules/banners/banner--main.php
 
@@ -821,43 +841,8 @@ parameters:
 			path: wp-content/themes/blankslate-child/single-careers.php
 
 		-
-			message: "#^Call to function is_array\\(\\) with null will always evaluate to false\\.$#"
-			count: 1
-			path: wp-content/themes/blankslate-child/single-documents.php
-
-		-
 			message: "#^Function get_field not found\\.$#"
-			count: 5
-			path: wp-content/themes/blankslate-child/single-documents.php
-
-		-
-			message: "#^If condition is always false\\.$#"
-			count: 2
-			path: wp-content/themes/blankslate-child/single-documents.php
-
-		-
-			message: "#^Left side of && is always false\\.$#"
-			count: 1
-			path: wp-content/themes/blankslate-child/single-documents.php
-
-		-
-			message: "#^Left side of \\|\\| is always false\\.$#"
-			count: 1
-			path: wp-content/themes/blankslate-child/single-documents.php
-
-		-
-			message: "#^Offset 'policy' on array\\{file_id\\: int, lang_id\\: mixed, lang_name\\: mixed, version\\: string\\|null, policy\\: null, disabled\\: false, intake\\: null, downloads\\: non\\-empty\\-array\\<int\\<0, max\\>, array\\{format\\: string, url\\: string\\}\\>\\} on left side of \\?\\? always exists and is always null\\.$#"
-			count: 1
-			path: wp-content/themes/blankslate-child/single-documents.php
-
-		-
-			message: "#^Right side of && is always false\\.$#"
-			count: 1
-			path: wp-content/themes/blankslate-child/single-documents.php
-
-		-
-			message: "#^Ternary operator condition is always false\\.$#"
-			count: 1
+			count: 3
 			path: wp-content/themes/blankslate-child/single-documents.php
 
 		-
