@@ -343,6 +343,67 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
+##### White paper as a document (alternative spec, 2026-12-18; awaiting a choice)
+
+An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-paper-page`). Pick one; both retire the disclosure and `rights_paper_text`.
+
+**Decision needed:** is the white paper a `documents` post, `/documents/{slug}/`, or a new child page, `/language-rights/white-paper/`?
+**Recommendation: a document.** It already holds a readable text body today: `single-documents.php` renders the editorial `main_content` field, whose *Text* row is a wysiwyg printed in `.wt_prose`. The PDF becomes a document file, so it is counted by the gateway and gets versions and translations like the toolkits. No new template, field or post type. The cost: the URL sits outside `/language-rights/`, and the page has the resource layout, not the rights hero.
+
+**Glossary.** *Document*: a `documents` post, the publication. *Document file*: one PDF version (language, format). *Text*: the paper's readable body, the document's *Text* rows in `main_content`. *Paper document*: the project page's new pick of the white paper document.
+
+**Entities**
+
+| Thing | Stored in | Notes |
+|---|---|---|
+| White paper | One `documents` post | Title, thumbnail; `main_content` = Banner (download button) + Text rows |
+| Text | `main_content` → *Text* rows (`text_area`) | Exists today; first row gets the drop cap. Not `post_content` (the type has no editor) and not per file (files have no URL) |
+| PDF | A `document_files` post: `eng`, Letter, version 1; the document's `selected_file` | Gate policy pinned to **None** on this file |
+| Paper document | Project page field `rights_paper_document` (post object → documents) | Replaces `rights_paper_text` and `rights_paper_file` |
+
+**Rules**
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | The paper's text is edited on the document, never copied to the project page | Content |
+| 2 | Its PDF file's gate policy is set to None on every environment; the launch checklist checks it. With the site default *Required*, a missed pin asks every reader for an email | Gateway panel on the file; pre-flight checklist |
+| 3 | Project page Background block: kicker, intro, "Read the white paper" → the picked document. No document picked → the block hides | `template-rights-project.php` |
+| 4 | Schedule announcement card: "Read the white paper" → the picked document, else the release's `paper_url` | `modules/rights/schedule.php` |
+| 5 | `paper_url` keeps one meaning, the PDF's address. A page URL is never typed there | Release file |
+| 6 | One URL for the paper. No `/language-rights/white-paper/` alias, redirect or second canonical | Router |
+| 7 | The text moves once, by hand, on each environment; `rights_paper_text` is emptied after the check and retired from the group | Content, ACF JSON |
+
+**Example cases**
+
+| Case | Document page | Project page | Announcement card |
+|---|---|---|---|
+| Rights white paper, today | — | Disclosure with text | PDF (`paper_url`) |
+| Document published, file pinned None | Banner + text + versions table | Intro + link → document | → document |
+| Same, pin forgotten on staging | Download asks for email | Same | Same |
+| Translated PDF added (`spa`, A4) | Language filter shows it; text stays English | Unchanged | Unchanged |
+| Language Sustainability Toolkit gets a web version | Text rows added; 3 PDFs unchanged | — | — |
+
+**Display.** The document page as it is: banner with download, the text in `.wt_prose`, versions table, translate invitation, newsletter. Two gaps, each a small follow-up: documents show the Revitalization submenu (`menus.php`) and have no share-card fields (*Global: Metadata* isn't assigned to documents).
+
+**Stupid test.** Dumbest working version: create the document in wp-admin with one Text row and the PDF file pinned None; add the project page pick and the two link changes. That is the whole build. It fails at a rights-styled hero and at section nav; neither blocks the launch.
+
+**Trade-offs vs the standalone page**
+
+| | Document | Standalone page |
+|---|---|---|
+| Code | A field + two links | A template + a field + two links |
+| PDF | Through the gateway: counted, versioned, translatable; needs a pin per environment | Direct link: open, uncounted, no pin |
+| URL, nav | `/documents/…`, Revitalization submenu | `/language-rights/white-paper/`, rights look |
+| Reuse | Any document can carry text (toolkits) | One-off |
+
+**Open questions**
+
+1. Is a `/documents/…` URL and the resource layout acceptable for a launch asset? If not, take the standalone page.
+2. Submenu: drop `documents` from the Revitalization rule, or leave it?
+3. Should a text-bearing document show "Other available versions" below a long text, or above it?
+
+**Out of scope.** Per-language text (a "Web" format on document files), a per-document gate policy in code, Prototype C, the documents archive (still redirects to `/revitalization`).
+
 ##### Prototype B layered into Kristen's composition (spec, 2026-12-09; approved 2026-12-09)
 
 **Decision needed:** Kristen's launch composition is the page (hero, Why, Background and method, Support, schedule). Prototype B, the marketing memo of 2026-12-05, adds no blocks to it. Its substance goes into her blocks: copy into fields that already exist, and two release-driven changes to her hero and schedule.
