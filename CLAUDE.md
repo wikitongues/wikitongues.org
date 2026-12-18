@@ -67,6 +67,9 @@ to review. These rules come first.
 - **Decision log.** One line per decision: date, decision, why.
 - **Write for review.** Concise and didactic: lead with the decision needed, then the options, then
   a recommendation. A prototype is evidence for a spec, not a spec.
+- **Review copy in a Doc.** Every spec, new or revised, also goes to the user as a full Claude Doc for
+  reading and approval. `plan.md` stays the source of truth: rebuild the Doc from it on each revision,
+  copy any edit made in the Doc back into `plan.md`, and record approval in the spec's decision log.
 - **Small steps.** Ship one reviewable change at a time; don't stack PRs on an unapproved model.
 
 ## Dev commands
