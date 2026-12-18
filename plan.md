@@ -375,7 +375,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | 7 | Migration: version posts that differ only by format merge into the lowest post ID (the toolkit's 17297, 17298 and 17299 → 17297). The merged-away posts are trashed with `_merged_into`, so their download history still resolves. Keyed on post IDs, dry-run by default; a second run makes 0 changes. Refresh from production first |
 | 8 | The documents single page has no section submenu (remove `documents` from the Revitalization rule in `menus.php`) |
 | 9 | Language Rights: a new project page field, `rights_paper_document`, replaces `rights_paper_text` and `rights_paper_file`. The Background block and the schedule card link to the document. `paper_url` stays the PDF's address. The white paper's version is pinned to the gate policy None on each environment, and the launch checklist checks it |
-| 10 | The server renders the page for the hash's version, else `selected_file`. The browser swaps the Banner row's download, the reading bar and the text together when the active version changes. Content blocks elsewhere that link to a document still download its selected version's first file |
+| 10 | *Proposed (option A).* The server always renders `selected_file`; browsers never send the hash. On load the browser reads the hash and swaps to that version. Picking a version swaps the text, the reading bar and the Banner row's download together. Content blocks elsewhere always download the selected version's first file |
 
 **Example cases**
 
@@ -409,7 +409,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 **Open questions**
 
-1. Rule 10: the header is the editor's Banner row, built on the server from `selected_file`. Following the active version means the same script that swaps the text also rewrites the banner's link. Proposed: yes (rule 10). The alternative is a banner fixed on the selected version, with the active version's PDFs in the reading bar.
+1. Rule 10: when a visitor picks another version, does the Banner row's download follow it? **A (proposed):** yes; one download button, always the version being read, but a script rewrites the editor's Banner row. **B:** no; the Banner stays on the selected version and the reading bar adds the picked version's PDFs, so the page can show two downloads naming two versions.
 
 **Out of scope.** Searching the text (WordPress search and typeahead don't index it; decided 2026-12-18), using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), Prototype C, the documents archive.
 
