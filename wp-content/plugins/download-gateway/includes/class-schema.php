@@ -25,7 +25,7 @@ class Schema {
 	const VERSION_OPTION = 'gateway_schema_version';
 
 	/** Bump this when the schema changes to trigger a migration. */
-	const SCHEMA_VERSION = 2;
+	const SCHEMA_VERSION = 3;
 
 	public static function create_tables(): void {
 		global $wpdb;
@@ -46,6 +46,7 @@ class Schema {
 				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 				token VARCHAR(64) NOT NULL,
 				post_id BIGINT UNSIGNED NOT NULL,
+				file_format VARCHAR(32) DEFAULT NULL,
 				visitor_id VARCHAR(64) DEFAULT NULL,
 				person_id BIGINT UNSIGNED DEFAULT NULL,
 				expires_at DATETIME NOT NULL,
@@ -102,6 +103,7 @@ class Schema {
 				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 				post_id BIGINT UNSIGNED NOT NULL,
 				post_type VARCHAR(50) NOT NULL,
+				file_format VARCHAR(32) DEFAULT NULL,
 				event_type VARCHAR(20) NOT NULL,
 				visitor_id VARCHAR(64) DEFAULT NULL,
 				person_id BIGINT UNSIGNED DEFAULT NULL,

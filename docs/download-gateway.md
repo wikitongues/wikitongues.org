@@ -50,7 +50,7 @@ Three content types are downloadable:
 
 | Post type | What it is | Where the file lives |
 |---|---|---|
-| `document_files` | One version (language, format) of a `documents` resource | WordPress media library |
+| `document_files` | One version of a `documents` resource: a language at a version number, with one PDF per format | WordPress media library |
 | `videos` | An oral history | Dropbox, plus an optional Wikimedia Commons copy |
 | `captions` | A caption file for a video | Dropbox |
 
@@ -221,6 +221,7 @@ The modal script binds to any anchor with the class `gateway-download-link` and 
    data-post-id="{ post ID }"
    data-policy="{ PolicyResolver::resolve( $post_id ) }"
    data-post-type="{ document_files, videos or captions }"
+   data-file-format="Letter"             optional, document versions: one of its files
    data-intake-set="{ IntakeResolver::resolve( $post_id )['set'] }"
    data-intake-always="{ 0 or 1 }"
    data-language-slug="nch"              optional, for GA4
@@ -228,6 +229,7 @@ The modal script binds to any anchor with the class `gateway-download-link` and 
    data-file-url="https://…">            optional, external files only
 ```
 
+- **Naming a file within a version.** A document version holds one PDF per format. Add `?file={format}` to the `href` and the same format in `data-file-format`; the modal passes it to the gate as `file_format`, and the token carries it. Without a format, or with one the version doesn't have, the version's first file is served. A trashed version with `_merged_into` (from the version migration) serves its old format from the version it merged into.
 - **One `class` attribute.** An HTML parser keeps the first `class` attribute and drops any second one. An anchor built with two therefore loses `gateway-download-link`, and the click skips the modal, the policy and the logging (#623).
 - **Resolve the policy first.** Render nothing, or "Unavailable", when it is `disabled`.
 - **Fall back when the gateway is off.** The templates check `shortcode_exists( 'gateway_download' ) && GATEWAY_ENABLED` and render a plain file link otherwise.
@@ -397,13 +399,13 @@ For the form setting, `none` means "no form" and stops the lookup. The settings 
 
 ### Database tables
 
-The plugin creates five tables with `dbDelta()` and upgrades them on `plugins_loaded` when `gateway_schema_version` is behind the code (currently version 2).
+The plugin creates five tables with `dbDelta()` and upgrades them on `plugins_loaded` when `gateway_schema_version` is behind the code (currently version 3: `file_format` on tokens and download events).
 
 | Table | One row per | Main columns |
 |---|---|---|
 | `wp_gateway_people` | Email-known visitor | `email_hash` (unique), `email`, `name`, `consent_download`, `is_anonymized`, `created_at`, `anonymized_at` |
-| `wp_gateway_tokens` | Issued token | `token`, `post_id`, `visitor_id`, `person_id`, `expires_at`, `used_at` |
-| `wp_gateway_download_events` | Logged download step | `post_id`, `post_type`, `event_type`, `visitor_id`, `person_id`, `storage_type`, `ip_hash`, `created_at` |
+| `wp_gateway_tokens` | Issued token | `token`, `post_id`, `file_format`, `visitor_id`, `person_id`, `expires_at`, `used_at` |
+| `wp_gateway_download_events` | Logged download step | `post_id`, `post_type`, `file_format`, `event_type`, `visitor_id`, `person_id`, `storage_type`, `ip_hash`, `created_at` |
 | `wp_gateway_intake_responses` | Follow-up submission | `person_id`, `post_id`, `post_type`, `responses` (JSON) |
 | `wp_gateway_webhook_delivery` | Outbound webhook | `event_id`, `payload` (JSON), `status`, `attempts`, `next_attempt_at` |
 
@@ -418,7 +420,7 @@ The plugin creates five tables with `dbDelta()` and upgrades them on `plugins_lo
 | `type` | Sent when | Fields |
 |---|---|---|
 | `person` | The modal form is submitted | `person_id`, `name`, `email`, `email_hash`, `consent_download`, `created_at` |
-| `download` | The server serves a file | `event_id`, `person_id`, `post_id`, `post_type`, `airtable_record_id`, `policy`, `created_at` |
+| `download` | The server serves a file | `event_id`, `person_id`, `post_id`, `post_type`, `file_format`, `airtable_record_id`, `policy`, `created_at` |
 | `intake` | Follow-up answers are saved | `person_id`, `download_event_id`, `post_id`, `post_type`, `airtable_record_id`, `intake_set`, `responses`, `created_at` |
 
 `airtable_record_id` lets Make join a download to its Videos, Captions or Lexicons record; `download_event_id` lets it update the matching Download record without a search (#589, #592).

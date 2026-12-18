@@ -14,15 +14,24 @@ function register_documents_post_type() {
 	register_post_type( 'documents', $args );
 }
 
-// Register Download File Post Type
+// Register the Document Versions post type (slug `document_files`, kept for history).
+// One post per version: a language at a semver number, with its PDFs and/or text.
 add_action( 'init', 'register_document_file_post_type' );
 function register_document_file_post_type() {
 	$args = array(
-		'label'       => 'Document Files',
+		'label'       => 'Document Versions',
+		'labels'      => array(
+			'name'          => 'Document Versions',
+			'singular_name' => 'Document Version',
+			'add_new_item'  => 'Add Document Version',
+			'edit_item'     => 'Edit Document Version',
+			'all_items'     => 'Document Versions',
+		),
 		'public'      => false,
 		'show_ui'     => true,
 		'has_archive' => false,
-		'supports'    => array( '' ),
+		// Revisions keep a corrected version's earlier text (a minor bump is edited in place).
+		'supports'    => array( 'revisions' ),
 		'menu_icon'   => 'dashicons-media-document',
 	);
 
@@ -37,9 +46,10 @@ add_filter( 'manage_document_files_posts_columns', 'add_document_files_custom_co
 function add_document_files_custom_columns( $columns ) {
 	unset( $columns['date'] );
 	$columns['parent_download'] = __( 'Version of', 'document_files' );
-	$columns['version']         = __( 'Version Number', 'document_files' );
+	$columns['version']         = __( 'Version', 'document_files' );
 	$columns['language']        = __( 'Language', 'document_files' );
-	$columns['format']          = __( 'Format', 'document_files' );
+	$columns['format']          = __( 'Files', 'document_files' );
+	$columns['text']            = __( 'Text', 'document_files' );
 	$columns['version_date']    = __( 'Version Date', 'document_files' );
 
 	return $columns;
@@ -54,8 +64,7 @@ function fill_document_files_custom_columns( $column, $post_id ) {
 			break;
 
 		case 'version':
-			$version = get_field( $column, $post_id );
-			echo esc_html( $version );
+			echo esc_html( (string) wt_semver_normalize( get_post_meta( $post_id, 'version', true ) ) );
 			break;
 
 		case 'version_date':
@@ -69,8 +78,11 @@ function fill_document_files_custom_columns( $column, $post_id ) {
 			break;
 
 		case 'format':
-			$format = get_field( $column, $post_id );
-			echo esc_html( $format );
+			echo esc_html( implode( ' · ', wp_list_pluck( wt_document_version_files( $post_id ), 'format' ) ) );
+			break;
+
+		case 'text':
+			echo '' !== wt_document_version_text( $post_id ) ? '✓' : '';
 			break;
 	}
 }
@@ -81,7 +93,6 @@ function make_document_files_columns_sortable( $columns ) {
 	$columns['version']         = 'version';
 	$columns['version_date']    = 'version_date';
 	$columns['language']        = 'language';
-	$columns['format']          = 'format';
 	return $columns;
 }
 
@@ -98,7 +109,7 @@ function document_files_custom_column_orderby( $query ) {
 	$orderby = $query->get( 'orderby' );
 	$order   = $query->get( 'order' ) ? $query->get( 'order' ) : 'ASC';
 
-	if ( in_array( $orderby, array( 'parent_download', 'version', 'version_date', 'language', 'format' ), true ) ) {
+	if ( in_array( $orderby, array( 'parent_download', 'version', 'version_date', 'language' ), true ) ) {
 		$query->set( 'meta_key', $orderby );
 		$query->set( 'orderby', 'meta_value' );
 	}

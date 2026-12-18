@@ -4,6 +4,10 @@
  *
  * Route: GET /wp-json/gateway/v1/download/{id}
  *
+ * Optional ?file={format} names one file of a document version (A4, Letter,
+ * Mobile). Without it, or with a format the version doesn't have, the
+ * version's first file is served. A token carries the format it was issued for.
+ *
  * {id} is either:
  *   - A 64-char hex token  (issued by a previous request or gate submission)
  *   - A numeric post ID    (for policy=none resources; token is issued on-the-fly)
@@ -44,6 +48,10 @@ class DownloadController {
 						'required'          => false,
 						'validate_callback' => fn( $v ) => in_array( $v, array( 'json' ), true ),
 					),
+					'file'   => array(
+						'required'          => false,
+						'validate_callback' => fn( $v ) => null !== self::sanitize_file_format( $v ),
+					),
 				),
 			)
 		);
@@ -65,7 +73,7 @@ class DownloadController {
 	public function handle( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$id     = $request->get_param( 'id' );
 		$format = (string) ( $request->get_param( 'format' ) ?? '' );
-		$result = $this->resolve( $id, $_COOKIE, $_SERVER );
+		$result = $this->resolve( $id, $_COOKIE, $_SERVER, self::sanitize_file_format( $request->get_param( 'file' ) ) );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -99,11 +107,12 @@ class DownloadController {
 	 * @param string $id      64-char hex token or numeric post ID string.
 	 * @param array  $cookies Cookie array (typically $_COOKIE).
 	 * @param array  $server  Server array (typically $_SERVER).
+	 * @param string|null $file_format Format of one file within the item; ignored for tokens, which carry their own.
 	 * @return string|\WP_Error File URL on success, WP_Error on failure.
 	 */
-	public function resolve( string $id, array $cookies = array(), array $server = array() ): string|\WP_Error {
+	public function resolve( string $id, array $cookies = array(), array $server = array(), ?string $file_format = null ): string|\WP_Error {
 		if ( ctype_digit( $id ) ) {
-			return $this->resolve_post_id( (int) $id, $cookies, $server );
+			return $this->resolve_post_id( (int) $id, $cookies, $server, $file_format );
 		}
 
 		if ( ctype_xdigit( $id ) && strlen( $id ) === 64 ) {
@@ -113,11 +122,29 @@ class DownloadController {
 		return new \WP_Error( 'invalid_id', 'Invalid download ID.', array( 'status' => 400 ) );
 	}
 
+	/**
+	 * A file format from a request: letters, digits, spaces, dots, hyphens and
+	 * underscores, up to 32 characters. Anything else is null (first file).
+	 *
+	 * @param mixed $value Raw request value.
+	 * @return string|null
+	 */
+	public static function sanitize_file_format( $value ): ?string {
+		if ( ! is_string( $value ) ) {
+			return null;
+		}
+		$value = trim( $value );
+		if ( '' === $value || strlen( $value ) > 32 || ! preg_match( '/^[A-Za-z0-9 ._-]+$/', $value ) ) {
+			return null;
+		}
+		return $value;
+	}
+
 	// -------------------------------------------------------------------------
 	// Private
 	// -------------------------------------------------------------------------
 
-	private function resolve_post_id( int $post_id, array $cookies, array $server ): string|\WP_Error {
+	private function resolve_post_id( int $post_id, array $cookies, array $server, ?string $file_format = null ): string|\WP_Error {
 		$resolver = FileResolverRegistry::for_post( $post_id );
 		if ( null === $resolver ) {
 			return new \WP_Error( 'not_found', 'No file resolver for this resource.', array( 'status' => 404 ) );
@@ -132,7 +159,7 @@ class DownloadController {
 		}
 
 		$visitor_id = VisitorId::from_cookies( $cookies ) ?? VisitorId::generate();
-		$token_str  = TokenRepository::create( $post_id, TokenRepository::TTL_DEFAULT, $visitor_id );
+		$token_str  = TokenRepository::create( $post_id, TokenRepository::TTL_DEFAULT, $visitor_id, null, $file_format );
 		$ip_hash    = IpHasher::hash_from_server( $server );
 		$post_type  = get_post_type( $post_id );
 
@@ -140,6 +167,7 @@ class DownloadController {
 			array(
 				'post_id'      => $post_id,
 				'post_type'    => $post_type,
+				'file_format'  => $file_format,
 				'event_type'   => DownloadEventRepository::EVENT_CLICK,
 				'visitor_id'   => $visitor_id,
 				'storage_type' => $resolver->storage_type(),
@@ -155,7 +183,7 @@ class DownloadController {
 			)
 		);
 
-		return $this->get_file_url( $post_id, $resolver, $visitor_id, $token_str, $server );
+		return $this->get_file_url( $post_id, $resolver, $visitor_id, $token_str, $server, null, $file_format );
 	}
 
 	private function resolve_token( string $token, array $cookies, array $server ): string|\WP_Error {
@@ -177,8 +205,9 @@ class DownloadController {
 
 		$visitor_id = $row->visitor_id ?? VisitorId::from_cookies( $cookies );
 		$person_id  = isset( $row->person_id ) ? (int) $row->person_id : null;
+		$format     = isset( $row->file_format ) ? self::sanitize_file_format( $row->file_format ) : null;
 
-		return $this->get_file_url( (int) $row->post_id, $resolver, $visitor_id, $token, $server, $person_id );
+		return $this->get_file_url( (int) $row->post_id, $resolver, $visitor_id, $token, $server, $person_id, $format );
 	}
 
 	private function get_file_url(
@@ -187,9 +216,10 @@ class DownloadController {
 		?string $visitor_id,
 		string $token_str,
 		array $server,
-		?int $person_id = null
+		?int $person_id = null,
+		?string $file_format = null
 	): string|\WP_Error {
-		$url = $resolver->resolve( $post_id );
+		$url = $resolver->resolve( $post_id, $file_format );
 		if ( null === $url ) {
 			Logger::error( "DownloadController: resolver returned null for post {$post_id}." );
 			return new \WP_Error( 'file_not_found', 'File could not be resolved.', array( 'status' => 404 ) );
@@ -200,6 +230,7 @@ class DownloadController {
 			array(
 				'post_id'      => $post_id,
 				'post_type'    => $post_type,
+				'file_format'  => $file_format,
 				'event_type'   => DownloadEventRepository::EVENT_REDIRECT,
 				'visitor_id'   => $visitor_id,
 				'person_id'    => $person_id,
@@ -221,6 +252,7 @@ class DownloadController {
 					'person_id'          => $person_id,
 					'post_id'            => $post_id,
 					'post_type'          => $post_type,
+					'file_format'        => $file_format,
 					'airtable_record_id' => get_post_meta( $post_id, '_airtable_record_id', true ) ?: null,
 					'policy'             => PolicyResolver::resolve( $post_id ),
 					'created_at'         => current_time( 'mysql' ),

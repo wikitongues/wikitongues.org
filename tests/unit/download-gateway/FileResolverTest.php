@@ -16,6 +16,7 @@ class FileResolverTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	public function test_resolve_returns_url_string_from_acf(): void {
+		$this->mock_unmigrated();
 		WP_Mock::userFunction(
 			'get_field',
 			array(
@@ -29,6 +30,7 @@ class FileResolverTest extends TestCase {
 	}
 
 	public function test_resolve_extracts_url_from_acf_array_format(): void {
+		$this->mock_unmigrated();
 		WP_Mock::userFunction(
 			'get_field',
 			array(
@@ -45,6 +47,7 @@ class FileResolverTest extends TestCase {
 	}
 
 	public function test_resolve_returns_null_when_field_is_empty(): void {
+		$this->mock_unmigrated();
 		WP_Mock::userFunction(
 			'get_field',
 			array(
@@ -58,6 +61,7 @@ class FileResolverTest extends TestCase {
 	}
 
 	public function test_resolve_returns_null_when_array_has_no_url_key(): void {
+		$this->mock_unmigrated();
 		WP_Mock::userFunction(
 			'get_field',
 			array(
@@ -68,6 +72,56 @@ class FileResolverTest extends TestCase {
 
 		$resolver = new DocumentFileResolver();
 		$this->assertNull( $resolver->resolve( 42 ) );
+	}
+
+	public function test_resolve_picks_the_requested_format(): void {
+		$this->mock_files();
+		$this->assertSame( 'https://example.com/letter.pdf', ( new DocumentFileResolver() )->resolve( 42, 'Letter' ) );
+	}
+
+	public function test_resolve_without_a_format_gets_the_first_file(): void {
+		$this->mock_files();
+		$this->assertSame( 'https://example.com/a4.pdf', ( new DocumentFileResolver() )->resolve( 42 ) );
+	}
+
+	public function test_resolve_with_an_unknown_format_gets_the_first_file(): void {
+		$this->mock_files();
+		$this->assertSame( 'https://example.com/a4.pdf', ( new DocumentFileResolver() )->resolve( 42, 'Mobile' ) );
+	}
+
+	public function test_resolve_follows_a_merged_version_to_its_format(): void {
+		WP_Mock::userFunction(
+			'get_post_meta',
+			array(
+				'args'   => array( 43, '_merged_into', true ),
+				'return' => '42',
+			)
+		);
+		WP_Mock::userFunction(
+			'get_post_meta',
+			array(
+				'args'   => array( 43, '_merged_format', true ),
+				'return' => 'Letter',
+			)
+		);
+		$this->mock_files();
+		$this->assertSame( 'https://example.com/letter.pdf', ( new DocumentFileResolver() )->resolve( 43 ) );
+	}
+
+	public function test_pick_skips_rows_without_a_file(): void {
+		$rows = array(
+			array(
+				'format' => 'A4',
+				'file'   => '',
+			),
+			array(
+				'format' => 'Letter',
+				'file'   => 'https://example.com/letter.pdf',
+			),
+		);
+		$this->assertSame( 'https://example.com/letter.pdf', DocumentFileResolver::pick( $rows, null ) );
+		$this->assertSame( 'https://example.com/letter.pdf', DocumentFileResolver::pick( $rows, 'A4' ) );
+		$this->assertNull( DocumentFileResolver::pick( array(), null ) );
 	}
 
 	public function test_storage_type_is_media(): void {
@@ -131,5 +185,48 @@ class FileResolverTest extends TestCase {
 		FileResolverRegistry::register( 'document_files', new DocumentFileResolver() );
 		FileResolverRegistry::reset();
 		$this->assertFalse( FileResolverRegistry::has_resolver( 'document_files' ) );
+	}
+
+	private function mock_unmigrated(): void {
+		WP_Mock::userFunction(
+			'get_post_meta',
+			array(
+				'args'   => array( 42, '_merged_into', true ),
+				'return' => '',
+			)
+		);
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'files', 42 ),
+				'return' => false,
+			)
+		);
+	}
+
+	private function mock_files(): void {
+		WP_Mock::userFunction(
+			'get_post_meta',
+			array(
+				'args'   => array( 42, '_merged_into', true ),
+				'return' => '',
+			)
+		);
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'files', 42 ),
+				'return' => array(
+					array(
+						'format' => 'A4',
+						'file'   => 'https://example.com/a4.pdf',
+					),
+					array(
+						'format' => 'Letter',
+						'file'   => 'https://example.com/letter.pdf',
+					),
+				),
+			)
+		);
 	}
 }
