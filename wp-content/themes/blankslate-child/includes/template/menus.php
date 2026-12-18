@@ -44,7 +44,7 @@ function wt_secondary_menu_location() {
 
 	if (
 		strpos( $template_slug, 'revitalization' ) !== false ||
-		is_singular( array( 'documents', 'fellows' ) ) ||
+		is_singular( 'fellows' ) ||
 		is_tax( 'fellow-category' )
 	) {
 		return 'revitalization-menu';
