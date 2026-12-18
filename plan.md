@@ -343,6 +343,50 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
+##### White paper as its own page (spec, 2026-12-17; reviewed 2026-12-18, container on hold)
+
+**Status 2026-12-18:** where the paper's text lives (this page, or a `documents` post: see the alternative spec on `docs/cc/rights-white-paper-document`) is **on hold**. Approved now, whichever container wins: the project page shows the paper's opening paragraphs with a "Continue reading" call to action; the announcement card, layout, share card and contents list below; the slug `background-and-methodology`.
+
+**Decision needed:** the white paper moves out of the project page's disclosure into a page of its own, `/language-rights/background-and-methodology/`. The project page keeps a short "Background and method" block: its intro, the paper's first two paragraphs, and a call to action to read the rest.
+
+**Glossary.** *White paper page*: the child page `/language-rights/white-paper/`. *Background block*: the project page's kicker, intro and link; no longer holds the paper's text.
+
+**Entities**
+
+| Thing | Stored in | Notes |
+|---|---|---|
+| White paper page | A WordPress page, child of Language Rights, template *Language Rights white paper* | Its body is the paper's text, edited in wp-admin |
+| PDF | The new page's White paper PDF field (moved from the project page); else the release's `paper_url` | Unchanged fallback |
+| Background block | Project page fields `rights_paper_kicker`, `rights_paper_intro` | `rights_paper_text` and the disclosure retire |
+
+**Rules**
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | The page lives at `/language-rights/background-and-methodology/`; the report keeps `/language-rights/report/…`, so no URL clash | WordPress page |
+| 2 | Layout: a hero like the project page's (kicker "Report on the Global State of Language Rights", title, deck), a contents list of the paper's h3 sections, the body in `.wt_prose`, the PDF link, then the donate band and the signup | New template |
+| 3 | The project page's Background block shows kicker, intro, the paper's **first two paragraphs** (the leading `<p>` elements of its text; fewer if a heading comes first) and a call to action. **Until the container lands** the call to action is "Continue reading" and opens the rest of the text in place, with the PDF link; **after**, it is "Read the full white paper" and links to the paper | `template-rights-project.php`, `wt_rights_paper_split()` |
+| 4 | The schedule's announcement card links "Read the white paper" to the page, not the PDF | `modules/rights/schedule.php` |
+| 5 | The page has its own share card (title, description, image) | Global: Metadata fields |
+| 6 | The text moves once from the project page's field to the new page's body, by hand in wp-admin on each environment; the old field stays in the database until the move is checked, then is retired | Content |
+
+**Example cases**
+
+| State | Project page Background block | White paper page | Announcement card |
+|---|---|---|---|
+| Page not yet created | As today (disclosure) | 404 | PDF link |
+| Page published, PDF picked | Intro + "Read the white paper" → page | Text + PDF link | → page |
+| Page published, no PDF picked, release has `paper_url` | Same | Text + `paper_url` link | → page |
+
+**Open questions**
+
+1. **Container:** this page or a `documents` post (on hold).
+2. **Kristen**, for the paper's own page: its deck (the line under its title) and its share card (the title, one-sentence description and image a link shows on social media and in email).
+
+*Settled 2026-12-18:* slug `background-and-methodology`; the page has a contents list.
+
+**Out of scope.** Prototype C (region page before release), the gateway on the PDF (stays open), translating the paper.
+
 ##### Prototype B layered into Kristen's composition (spec, 2026-12-09; approved 2026-12-09)
 
 **Decision needed:** Kristen's launch composition is the page (hero, Why, Background and method, Support, schedule). Prototype B, the marketing memo of 2026-12-05, adds no blocks to it. Its substance goes into her blocks: copy into fields that already exist, and two release-driven changes to her hero and schedule.
@@ -521,6 +565,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-09 | No people block or FAQ list on the project page; the seven-region map is built; region pages get a spec | B's map and archive content are the substance her composition lacks (Frederico) |
 | 2026-12-09 | Nation IDs, world map and region-page specs approved; Archive Nation ID added in both sandboxes | Data first: the map and the archive links key on archive record IDs (Frederico) |
 | 2026-12-09 | The 15 coded places Kristen added to Nations become first-class: their posts move to the Nations IDs | 6.8 already moves coded rows to Nations; no dual IDs, no workaround field (Frederico) |
+| 2026-12-18 | The project page shows the white paper's first two paragraphs and a "Continue reading" call to action; its own URL is `/language-rights/background-and-methodology/`, with a contents list. Where the full text lives (own page or a `documents` post) is on hold | Drive reading from the project page now; the container question is still being explored (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 
 #### 2.3 Language and territory pages

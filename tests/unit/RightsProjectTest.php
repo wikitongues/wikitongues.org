@@ -104,4 +104,39 @@ class RightsProjectTest extends TestCase {
 		$this->assertNull( wt_rights_next_index( array( 'released', 'released' ) ) );
 		$this->assertNull( wt_rights_next_index( array() ) );
 	}
+
+	public function test_paper_lead_is_the_first_two_paragraphs() {
+		$split = wt_rights_paper_split( "<p>One.</p>\n<p>Two.</p>\n<p>Three.</p>\n<h3>Method</h3>" );
+		$this->assertSame( "<p>One.</p>\n<p>Two.</p>", $split['lead'] );
+		$this->assertSame( "<p>Three.</p>\n<h3>Method</h3>", $split['rest'] );
+	}
+
+	public function test_paper_lead_stops_at_a_heading() {
+		$split = wt_rights_paper_split( "<p class=\"x\">One.</p>\n<h3>Method</h3>\n<p>Two.</p>" );
+		$this->assertSame( '<p class="x">One.</p>', $split['lead'] );
+		$this->assertSame( "<h3>Method</h3>\n<p>Two.</p>", $split['rest'] );
+	}
+
+	public function test_paper_opening_with_a_heading_has_no_lead() {
+		$split = wt_rights_paper_split( '<h3>Method</h3><p>One.</p>' );
+		$this->assertSame( '', $split['lead'] );
+		$this->assertSame( '<h3>Method</h3><p>One.</p>', $split['rest'] );
+	}
+
+	public function test_short_paper_is_all_lead() {
+		$this->assertSame(
+			array(
+				'lead' => "<p>One.</p>\n<p>Two\nlines.</p>",
+				'rest' => '',
+			),
+			wt_rights_paper_split( "<p>One.</p><p>Two\nlines.</p>" )
+		);
+		$this->assertSame(
+			array(
+				'lead' => '',
+				'rest' => '',
+			),
+			wt_rights_paper_split( '' )
+		);
+	}
 }
