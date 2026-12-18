@@ -402,7 +402,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 **Steps** (one PR each)
 1. Version model: the `files` repeater, `text`, semver, revisions, the admin label, the gateway's format, and the migration (rule 7).
-2. Display: the module, the table driving the active version, the affordance and the submenu removal.
+2. Display: the module, the table driving the active version, the pointer to the nearest text, the fixed Banner with its named download (rule 10) and the submenu removal.
 3. Language Rights links (rule 9), then the content on each environment.
 
 **Stupid test.** Dumbest working version for the paper alone: the `text` field and a module that prints `selected_file`'s text, with the Step 3 links. It fails at multi-format versions, semver and swapping the text, which is why Steps 1 and 2 exist; nothing for the paper needs them on day one.
