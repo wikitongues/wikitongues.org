@@ -343,6 +343,77 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
+##### White paper as a document version (spec, 2026-12-18; approved 2026-12-19)
+
+An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-paper-page`). Decided 2026-12-18: a `/documents/…` URL is fine for the paper, and documents lose the Revitalization submenu.
+
+**Decision needed:** approve the version model: one version post carries its metadata, a text and any number of PDF formats, numbered by semver. Major numbers are **editions**, shared by every language of the document. This is a refactor of `document_files`, a migration of the existing version posts, and a gateway change (a download names a file within its version).
+**Recommendation: approve it, and build in the order under Steps.** One record per version is what the word means, so a text can't be duplicated across format posts. The white paper itself needs only one PDF, so the refactor doesn't have to land before the paper, but it should land before a second text exists.
+
+**Glossary.** *Document*: a `documents` post, the page and its composition. *Version*: a `document_files` post; its admin label becomes "Document versions", and the slug is unchanged. *File*: one PDF of a version, in one format. *Text*: a version's rich-text body. *Edition*: a major number in the document's history, shared across languages; no language is the source. *Active version*: the version whose text the page shows: the one the URL hash names, else `selected_file`, then the visitor's pick in the table.
+
+**Entities**
+
+| Thing | Fields | Notes |
+|---|---|---|
+| Document | Title, thumbnail, `main_content`, `selected_file`, `file_cta` | Unchanged, plus the new module |
+| Version: required | `parent_download`, `language`, `version` (semver, e.g. `2.1`), `version_date` | `version` turns from a number into text; existing 1 and 2 become `1.0` and `2.0`. The admin offers the document's existing editions plus "New edition" |
+| Version: content | `files` (repeater: `format`, `file`) and/or `text` (wysiwyg). At least one is required | Replaces the single `file` and `format`. Revisions on (`supports: revisions`), so earlier minor versions' text can be read |
+| *Document text* module | A `main_content` layout with no fields | Embeds the active version's text in `.wt_prose`; shows nothing outside a document |
+
+**Rules**
+
+| # | Rule |
+|---|---|
+| 1 | The page shows only the active version's text. If that version has none, the module shows an affordance to the nearest version with text instead: the same language's closest edition (the newer one on a tie), else the same edition in another language, else `selected_file`. Example: "This version has no web text. Read 2.1 in English →", which makes that version active |
+| 2 | The table drives the text: picking a language or a row makes that version active, and the text swaps on the page. The text is embedded in the document page and has no page of its own. The active version is written to the URL hash (`#spa-1.0`), so a shared link opens it; the document keeps one canonical URL, and an unknown hash falls back to `selected_file` |
+| 2a | Editions are document-wide. A new language entry either joins an existing edition (it renders that edition in another language) or opens the next edition in the document's history, whatever its language. (document, edition) is what associates versions across languages; no other link is stored |
+| 3 | Semver: a correction (a typo or a broken link) is a minor bump within one language, edited in place on the same post; its previous state stays in revisions. Spanish 1.1 and English 1.0 are both edition 1. A change of substance opens a new edition, made as a new post, with `selected_file` moved to it if appropriate. A bump fixes the text and the PDFs alike when both carry the error |
+| 4 | The table shows one row per version, marking rows in the document's newest edition "Latest" (earlier ones carry no mark); with a download for each format and a "Read" link when the version has text. It sorts by semver (`version_compare`), not by number |
+| 5 | The text is never gated. A version's gate policy covers all of its files |
+| 6 | Download links name the version and the file's format. The gateway's resolver, its tokens and its event rows gain a format; a link without one gets the version's first file (old shape still accepted) |
+| 7 | Migration: version posts that differ only by format merge into the lowest post ID (the toolkit's 17297, 17298 and 17299 → 17297). The merged-away posts are trashed with `_merged_into`, so their download history still resolves. Keyed on post IDs, dry-run by default; a second run makes 0 changes. Refresh from production first |
+| 8 | The documents single page has no section submenu (remove `documents` from the Revitalization rule in `menus.php`) |
+| 9 | Language Rights: a new project page field, `rights_paper_document`, replaces `rights_paper_text` and `rights_paper_file`. The Background block and the schedule card link to the document. `paper_url` stays the PDF's address. The white paper's version is pinned to the gate policy None on each environment, and the launch checklist checks it |
+| 10 | The Banner row is the document's anchor: it is built from the document and `selected_file`, and nothing the visitor does changes it. The server always renders `selected_file`; browsers never send the hash, so on load the browser reads the hash and swaps only the text and the reading bar. A download in the Banner names its version (*Download PDF · English 2.0*). Other versions' PDFs appear only in the versions table. Content blocks elsewhere download the selected version's first file |
+
+**Example cases**
+
+| Case | Versions | Page shows |
+|---|---|---|
+| White paper at launch | `eng` 1.0: Letter PDF + text, policy None | Banner (PDF) · text · table: one row, Download + Read |
+| Typo found after launch | Same post, now `eng` 1.1 | 1.1 text; 1.0 is in revisions, not in the table |
+| Spanish PDF, no text | + `spa` 1.0 (joins edition 1): A4 PDF | Picking Spanish → "This version has no web text. Read 1.1 in English →" |
+| A Spanish-only revision | + `spa` 2.0 (new edition 2): PDF + text; English has no 2 yet | Spanish 2.0 text, marked "Latest"; English 1.1 has no mark |
+| Shared link `…/white-paper/#spa-2.0` | As above | Opens with Spanish 2.0 active |
+| Corrected edition | + `eng` 2.0; `selected_file` → 2.0 | 2.0 text; 1.1 row stays in the table |
+| Language Sustainability Toolkit after migration | `eng` 2.0: A4, Letter and Mobile, no text | One row with three downloads; the module hides, or isn't placed |
+
+**Display** (decided 2026-12-18; mockups on the design canvas *Document versions: look dev and admin wireframes*)
+
+| Part | Shows |
+|---|---|
+| Header | Kicker, title, intro, and one call to action: *Download PDF* for the selected version, naming it (*Download PDF · English 2.0*), with a secondary button only when it has more formats. It never changes with the visitor's pick |
+| Reading bar | "Reading English 2.0 · Edition 2", a "Latest" mark when the version is in the newest edition, and "N other versions ↓", which jumps to the table. When the active version isn't the selected one, "PDF of this version in the table ↓" |
+| Text | The *Document text* module: the active version's text in `.wt_prose`, 760px, centred, drop cap on the first paragraph; or the rule 1 affordance |
+| Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Latest chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
+| No text anywhere | The module renders nothing; the page is today's: header, table |
+| Phones | Same order: text, then the table; the table scrolls sideways in its box |
+| Many languages (over about 6) | Public: the language buttons become a typeahead picker; picking a language filters the table to its versions, and with none picked the table shows each language's newest version, with "Show all versions" for the rest. Admin: the edition grid turns to one row per language and one column per edition, with a language filter and two views: in the latest edition, missing from it. The data model doesn't change |
+
+**Steps** (one PR each)
+1. Version model: the `files` repeater, `text`, semver, revisions, the admin label, the gateway's format, and the migration (rule 7).
+2. Display: the module, the table driving the active version, the pointer to the nearest text, the fixed Banner with its named download (rule 10) and the submenu removal.
+3. Language Rights links (rule 9), then the content on each environment.
+
+**Stupid test.** Dumbest working version for the paper alone: the `text` field and a module that prints `selected_file`'s text, with the Step 3 links. It fails at multi-format versions, semver and swapping the text, which is why Steps 1 and 2 exist; nothing for the paper needs them on day one.
+
+**Open questions**
+
+None open.
+
+**Out of scope.** Searching the text (WordPress search and typeahead don't index it; decided 2026-12-18), using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), a giving-led call to action for document headers (the story leading to a donation; its own spec later), Prototype C, the documents archive.
+
 ##### Prototype B layered into Kristen's composition (spec, 2026-12-09; approved 2026-12-09)
 
 **Decision needed:** Kristen's launch composition is the page (hero, Why, Background and method, Support, schedule). Prototype B, the marketing memo of 2026-12-05, adds no blocks to it. Its substance goes into her blocks: copy into fields that already exist, and two release-driven changes to her hero and schedule.
@@ -522,6 +593,13 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-09 | Nation IDs, world map and region-page specs approved; Archive Nation ID added in both sandboxes | Data first: the map and the archive links key on archive record IDs (Frederico) |
 | 2026-12-09 | The 15 coded places Kristen added to Nations become first-class: their posts move to the Nations IDs | 6.8 already moves coded rows to Nations; no dual IDs, no workaround field (Frederico) |
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
+| 2026-12-18 | The white paper may live at `/documents/{slug}/`; documents lose the Revitalization submenu | A document is the paper's container; the submenu misplaced non-revitalization documents (Frederico) |
+| 2026-12-18 | A document's text lives on its version, not the document; the page shows only the active version's text, with an affordance to the nearest version that has one | The document composes the page; the version is the content (Frederico) |
+| 2026-12-18 | Editions (major numbers) are shared across a document's languages; minors are per language; the active version goes in the URL hash; the text is not searched for now | No language is canonical, so the document's history is the source of truth (Frederico) |
+| 2026-12-18 | The versions table sits below the text | Readers come to read one version; switching is rare, text-less documents keep today's page, and phones get the text first (Frederico) |
+| 2026-12-18 | Mark the newest edition "Latest" instead of marking earlier ones | One mark on the current rows reads faster than a mark on every old one (Frederico) |
+| 2026-12-18 | The Banner row is the document's anchor and never follows the visitor's pick; its call to action stays a download for now, naming its version | The page anchors the document as a concept: a fixed header keeps the mental map reliable. A giving-led header is the longer-term direction; kept simple for now (Frederico) |
+| 2026-12-19 | White paper as a document version: spec approved. A version's primary download is its first file, in the editor's order; the site sets no default paper size | Reviewed in full in the review Doc and the canvas; the paper size is the edition's choice, not the site's (Frederico) |
 
 #### 2.3 Language and territory pages
 
