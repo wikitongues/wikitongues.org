@@ -393,7 +393,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 | Part | Shows |
 |---|---|
-| Header | Kicker, title, intro, and the editor's call to action. Download is not the default: the page leads toward giving through the story (open question 1). A download, when the editor keeps one, is the selected version's and names it (*Download PDF · English 2.0*), with a secondary button only when it has more formats. It never changes with the visitor's pick |
+| Header | Kicker, title, intro, and one call to action: *Download PDF* for the selected version, naming it (*Download PDF · English 2.0*), with a secondary button only when it has more formats. It never changes with the visitor's pick |
 | Reading bar | "Reading English 2.0 · Edition 2", the Earlier or Newest edition mark, and "N other versions ↓", which jumps to the table. When the active version isn't the selected one, "PDF of this version in the table ↓" |
 | Text | The *Document text* module: the active version's text in `.wt_prose`, 760px, centred, drop cap on the first paragraph; or the rule 1 affordance |
 | Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Earlier edition chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
@@ -409,9 +409,9 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 **Open questions**
 
-1. The header's default call to action. Download is not the default; the page leads toward giving through the story. What replaces it (a donate button, a story link) is a page-direction question for every document, not only the paper: propose it as its own spec. Today the Banner row's button can only be a download of `selected_file`.
+None open.
 
-**Out of scope.** Searching the text (WordPress search and typeahead don't index it; decided 2026-12-18), using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), Prototype C, the documents archive.
+**Out of scope.** Searching the text (WordPress search and typeahead don't index it; decided 2026-12-18), using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), a giving-led call to action for document headers (the story leading to a donation; its own spec later), Prototype C, the documents archive.
 
 ##### Prototype B layered into Kristen's composition (spec, 2026-12-09; approved 2026-12-09)
 
@@ -596,7 +596,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-18 | A document's text lives on its version, not the document; the page shows only the active version's text, with an affordance to the nearest version that has one | The document composes the page; the version is the content (Frederico) |
 | 2026-12-18 | Editions (major numbers) are shared across a document's languages; minors are per language; the active version goes in the URL hash; the text is not searched for now | No language is canonical, so the document's history is the source of truth (Frederico) |
 | 2026-12-18 | The versions table sits below the text | Readers come to read one version; switching is rare, text-less documents keep today's page, and phones get the text first (Frederico) |
-| 2026-12-18 | The Banner row is the document's anchor and never follows the visitor's pick; download is not its default call to action; a kept download names its version | The page anchors the document as a concept: a fixed header keeps the mental map reliable. The site's goal is giving, then engagement, and reading beats picking files (Frederico) |
+| 2026-12-18 | The Banner row is the document's anchor and never follows the visitor's pick; its call to action stays a download for now, naming its version | The page anchors the document as a concept: a fixed header keeps the mental map reliable. A giving-led header is the longer-term direction; kept simple for now (Frederico) |
 
 #### 2.3 Language and territory pages
 
