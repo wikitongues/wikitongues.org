@@ -158,10 +158,18 @@ The page follows Kristen's launch prototype: hero, Why this matters, Background 
 |---|---|---|
 | Hero | Deck, Signup label | The deck (empty: the release summary); the red signup button's words (empty: "Get release updates"). The ring pattern behind the hero is CSS |
 | Why this matters | Kicker, Heading | Above the page content |
-| Background and method | Kicker, Intro, White paper text, White paper PDF | When it has text or a PDF (the picked file, else the release's `paper_url`): the intro, then "Read the white paper", a disclosure holding the text and the PDF link |
+| Background and method | Kicker, Intro, White paper document (Old: white paper text, Old: white paper PDF) | With a document picked: the intro, then "Read the white paper →" to the document's page and "Download the white paper (PDF)" to the release's `paper_url`. Until one is picked, the old disclosure: the inline text and the picked PDF, else `paper_url` |
 | Publication schedule | Heading, Intro | The schedule's heading and intro; the schedule shows once a release is imported |
 
 The jump links show only when there are three or more (`modules/rights/jumpnav.php`).
+
+**The white paper is a document.** Its text and PDFs live on a version of a `documents` post (see [content-model.md](content-model.md#documents-and-document-versions)), and the project page and the schedule's announcement card link to that page. The schedule finds it through the project page, so the hub links there too. Before launch, on each environment:
+
+1. The white paper document is published and picked in *White paper document*.
+2. Its version's gate policy is **None** (the site-wide default is `hard`, which would ask for an email).
+3. Logged out, "Read the white paper →" opens the document with its text, and the header's PDF downloads without a form.
+
+The old text and PDF fields go once the document is live everywhere.
 
 **The next region** (plan 2.2, "Prototype B layered"; no fields). `wt_rights_next_region()` is the first region, in release order, that is not Released; embargoed and previewed regions still count. Two things follow it, both from the imported release:
 

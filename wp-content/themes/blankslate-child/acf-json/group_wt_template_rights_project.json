@@ -177,12 +177,39 @@
             "new_lines": ""
         },
         {
+            "key": "field_wt_rp_paper_document",
+            "label": "White paper document",
+            "name": "rights_paper_document",
+            "aria-label": "",
+            "type": "post_object",
+            "instructions": "The white paper's document page (Documents). Its versions hold the text and the PDFs; this block and the schedule link to it. Its version's gate policy must be None on each environment.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "documents"
+            ],
+            "post_status": "",
+            "taxonomy": "",
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 1,
+            "allow_in_bindings": 0,
+            "bidirectional": 0,
+            "ui": 1,
+            "bidirectional_target": []
+        },
+        {
             "key": "field_wt_rp_paper_text",
-            "label": "White paper text",
+            "label": "Old: white paper text",
             "name": "rights_paper_text",
             "aria-label": "",
             "type": "wysiwyg",
-            "instructions": "Shown under \"Read the white paper\". The PDF link comes from the release.",
+            "instructions": "Used only while no document is picked above. Removed once the document is live on every environment.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -206,10 +233,10 @@
                 "id": ""
             },
             "key": "field_wt_rp_paper_file",
-            "label": "White paper PDF",
+            "label": "Old: white paper PDF",
             "name": "rights_paper_file",
             "type": "file",
-            "instructions": "The \"Download the white paper (PDF)\" link. Empty: the release's paper_url.",
+            "instructions": "Used only while no document is picked above. Empty: the release's paper_url.",
             "return_format": "id",
             "library": "all",
             "min_size": "",
@@ -294,5 +321,5 @@
     "description": "Plan 2.2, the project page. Rendered by template-rights-project.php; an empty field hides its block.",
     "show_in_rest": 0,
     "display_title": "",
-    "modified": 1796830822
+    "modified": 1797641000
 }

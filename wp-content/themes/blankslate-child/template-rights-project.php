@@ -9,9 +9,11 @@
  * and the publication schedule.
  *
  * Each block's copy is edited in the ACF group "Template: Language Rights
- * project"; an empty field hides its block. The white paper PDF is picked
- * there too (else the release's paper_url); the hero kicker (the announcement,
- * then the next region) and the schedule come from the imported release.
+ * project"; an empty field hides its block. The white paper is a document
+ * picked there: the block links to its page, and the PDF is the release's
+ * paper_url (wt_rights_paper_links(); until a document is picked, the old
+ * inline text and PDF). The hero kicker (the announcement, then the next
+ * region) and the schedule come from the imported release.
  */
 get_header();
 
@@ -22,8 +24,8 @@ $wt_paper_url    = (string) ( $wt_announcement['paper_url'] ?? '' );
 $wt_page         = wt_rights_project_fields( (int) get_queried_object_id() );
 $wt_deck         = '' !== $wt_page['deck'] ? $wt_page['deck'] : (string) ( $wt_front['summary'] ?? '' );
 $wt_paper_file   = (int) $wt_page['paper_file'] > 0 ? (string) wp_get_attachment_url( (int) $wt_page['paper_file'] ) : '';
-$wt_paper_pdf    = '' !== $wt_paper_file ? $wt_paper_file : $wt_paper_url;
-$wt_paper_out    = '' !== $wt_page['paper_text'] || '' !== $wt_paper_pdf;
+$wt_paper        = wt_rights_paper_links( wt_rights_paper_document_url(), $wt_page['paper_text'], $wt_paper_file, $wt_paper_url );
+$wt_paper_out    = '' !== $wt_paper['read'] || '' !== $wt_paper['text'] || '' !== $wt_paper['pdf'];
 $wt_has_schedule = (bool) wt_rights_regions();
 $wt_next         = wt_rights_next_region();
 $wt_kicker       = wt_rights_project_kicker(
@@ -85,15 +87,24 @@ if ( $wt_has_schedule ) {
 				<?php if ( '' !== $wt_page['paper_intro'] ) : ?>
 					<div class="wt-rights__paper-intro"><?php echo wp_kses_post( wpautop( $wt_page['paper_intro'] ) ); ?></div>
 				<?php endif; ?>
-				<details class="wt-rights__paper">
-					<summary data-rights-paper="project-open">Read the white paper</summary>
-					<div class="wt-rights__paper-body wt_prose">
-						<?php echo wp_kses_post( $wt_page['paper_text'] ); ?>
-						<?php if ( '' !== $wt_paper_pdf ) : ?>
-							<p><a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper_pdf ); ?>" data-rights-paper="project">Download the white paper (PDF)</a></p>
+				<?php if ( '' !== $wt_paper['read'] ) : ?>
+					<p class="wt-rights__paper-links">
+						<a class="wt-rights__paper-read" href="<?php echo esc_url( $wt_paper['read'] ); ?>" data-rights-paper="project-open">Read the white paper →</a>
+						<?php if ( '' !== $wt_paper['pdf'] ) : ?>
+							<a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper['pdf'] ); ?>" data-rights-paper="project">Download the white paper (PDF)</a>
 						<?php endif; ?>
-					</div>
-				</details>
+					</p>
+				<?php else : ?>
+					<details class="wt-rights__paper">
+						<summary data-rights-paper="project-open">Read the white paper</summary>
+						<div class="wt-rights__paper-body wt_prose">
+							<?php echo wp_kses_post( $wt_paper['text'] ); ?>
+							<?php if ( '' !== $wt_paper['pdf'] ) : ?>
+								<p><a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper['pdf'] ); ?>" data-rights-paper="project">Download the white paper (PDF)</a></p>
+							<?php endif; ?>
+						</div>
+					</details>
+				<?php endif; ?>
 			</div>
 		</section>
 	<?php endif; ?>
