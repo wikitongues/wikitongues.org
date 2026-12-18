@@ -401,6 +401,17 @@ rights-link()
 	&__paper-pdf
 		text--strong($blue())
 
+	// With a document picked: two links, the page first.
+	&__paper-links
+		display flex
+		flex-wrap wrap
+		align-items baseline
+		gap 12px 32px
+
+	&__paper-read
+		text--strong($blue())
+		font-size clamp(20px, 2.4vw, 28px)
+
 	// Donate band
 	&__support
 		padding 76px 0

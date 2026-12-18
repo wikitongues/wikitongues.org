@@ -18,13 +18,15 @@ $wt_regions      = wt_rights_regions();
 $wt_front        = wt_rights_front_matter();
 $wt_announcement = (array) ( $wt_front['announcement'] ?? array() );
 $wt_announced_on = (string) ( $wt_announcement['release_date'] ?? '' );
-$wt_paper_url    = (string) ( $wt_announcement['paper_url'] ?? '' );
-$wt_synthesis    = (string) ( $wt_front['synthesis']['release_date'] ?? '' );
-$wt_date         = static fn( string $ymd ): string => wp_date( 'F j, Y', (int) strtotime( $ymd . ' 12:00:00' ) );
-$wt_number       = static fn( int $n ): string => sprintf( '%02d', $n );
-$wt_actions      = (bool) ( $args['actions'] ?? true );
-$wt_signup       = (string) ( $args['signup'] ?? '' );
-$wt_next         = wt_rights_next_region();
+// The white paper's document page once one is picked (rule 9), else its PDF.
+$wt_paper_url = wt_rights_paper_document_url();
+$wt_paper_url = '' !== $wt_paper_url ? $wt_paper_url : (string) ( $wt_announcement['paper_url'] ?? '' );
+$wt_synthesis = (string) ( $wt_front['synthesis']['release_date'] ?? '' );
+$wt_date      = static fn( string $ymd ): string => wp_date( 'F j, Y', (int) strtotime( $ymd . ' 12:00:00' ) );
+$wt_number    = static fn( int $n ): string => sprintf( '%02d', $n );
+$wt_actions   = (bool) ( $args['actions'] ?? true );
+$wt_signup    = (string) ( $args['signup'] ?? '' );
+$wt_next      = wt_rights_next_region();
 
 if ( ! $wt_regions ) {
 	return; // No release imported yet.
