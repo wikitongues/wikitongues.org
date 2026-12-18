@@ -353,9 +353,24 @@ rights-link()
 			line-height 1.6
 			margin 0 0 18px
 
+	// The paper's opening paragraphs, shown above "Continue reading"
+	&__paper-lead
+		max-width 790px
+		padding 0 0 8px
+
+	&__paper-download
+		margin 18px 0 0
+
 	&__paper
 		max-width 820px
 		border-top 1.5px solid $black
+
+		// Once open, the text runs on from the lead: the summary row steps aside
+		&[open]
+			border-top 0
+
+			summary
+				display none
 
 		summary
 			display flex

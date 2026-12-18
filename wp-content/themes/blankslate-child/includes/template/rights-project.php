@@ -82,3 +82,28 @@ function wt_rights_project_kicker( string $announced_on, string $today, string $
 function wt_rights_today_eastern(): string {
 	return ( new DateTimeImmutable( 'now', new DateTimeZone( 'America/New_York' ) ) )->format( 'Y-m-d' );
 }
+
+/**
+ * Splits the white paper's text into its opening paragraphs and the rest.
+ *
+ * The lead is the leading run of `<p>` elements, at most $count of them; it
+ * stops early at anything that is not a paragraph (a heading, a list), so a
+ * paper that opens with a heading has no lead. The two parts concatenate back
+ * to the original text, less the whitespace between them.
+ *
+ * @param string $html  The paper's text (HTML from the White paper text field).
+ * @param int    $count How many paragraphs the lead may hold.
+ * @return array{lead: string, rest: string}
+ */
+function wt_rights_paper_split( string $html, int $count = 2 ): array {
+	$rest = trim( $html );
+	$lead = array();
+	while ( count( $lead ) < $count && preg_match( '/^<p\b[^>]*>.*?<\/p>/is', $rest, $match ) ) {
+		$lead[] = $match[0];
+		$rest   = ltrim( substr( $rest, strlen( $match[0] ) ) );
+	}
+	return array(
+		'lead' => implode( "\n", $lead ),
+		'rest' => $rest,
+	);
+}

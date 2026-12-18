@@ -23,6 +23,7 @@ $wt_page         = wt_rights_project_fields( (int) get_queried_object_id() );
 $wt_deck         = '' !== $wt_page['deck'] ? $wt_page['deck'] : (string) ( $wt_front['summary'] ?? '' );
 $wt_paper_file   = (int) $wt_page['paper_file'] > 0 ? (string) wp_get_attachment_url( (int) $wt_page['paper_file'] ) : '';
 $wt_paper_pdf    = '' !== $wt_paper_file ? $wt_paper_file : $wt_paper_url;
+$wt_paper        = wt_rights_paper_split( $wt_page['paper_text'] );
 $wt_paper_out    = '' !== $wt_page['paper_text'] || '' !== $wt_paper_pdf;
 $wt_has_schedule = (bool) wt_rights_regions();
 $wt_next         = wt_rights_next_region();
@@ -85,15 +86,22 @@ if ( $wt_has_schedule ) {
 				<?php if ( '' !== $wt_page['paper_intro'] ) : ?>
 					<div class="wt-rights__paper-intro"><?php echo wp_kses_post( wpautop( $wt_page['paper_intro'] ) ); ?></div>
 				<?php endif; ?>
-				<details class="wt-rights__paper">
-					<summary data-rights-paper="project-open">Read the white paper</summary>
-					<div class="wt-rights__paper-body wt_prose">
-						<?php echo wp_kses_post( $wt_page['paper_text'] ); ?>
-						<?php if ( '' !== $wt_paper_pdf ) : ?>
-							<p><a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper_pdf ); ?>" data-rights-paper="project">Download the white paper (PDF)</a></p>
-						<?php endif; ?>
-					</div>
-				</details>
+				<?php if ( '' !== $wt_paper['lead'] ) : ?>
+					<div class="wt-rights__paper-lead wt_prose"><?php echo wp_kses_post( $wt_paper['lead'] ); ?></div>
+				<?php endif; ?>
+				<?php if ( '' !== $wt_paper['rest'] ) : ?>
+					<details class="wt-rights__paper">
+						<summary data-rights-paper="project-open"><?php echo '' !== $wt_paper['lead'] ? 'Continue reading' : 'Read the white paper'; ?></summary>
+						<div class="wt-rights__paper-body wt_prose">
+							<?php echo wp_kses_post( $wt_paper['rest'] ); ?>
+							<?php if ( '' !== $wt_paper_pdf ) : ?>
+								<p><a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper_pdf ); ?>" data-rights-paper="project">Download the white paper (PDF)</a></p>
+							<?php endif; ?>
+						</div>
+					</details>
+				<?php elseif ( '' !== $wt_paper_pdf ) : ?>
+					<p class="wt-rights__paper-download"><a class="wt-rights__paper-pdf" href="<?php echo esc_url( $wt_paper_pdf ); ?>" data-rights-paper="project">Download the white paper (PDF)</a></p>
+				<?php endif; ?>
 			</div>
 		</section>
 	<?php endif; ?>
