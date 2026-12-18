@@ -399,6 +399,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Earlier edition chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
 | No text anywhere | The module renders nothing; the page is today's: header, table |
 | Phones | Same order: text, then the table; the table scrolls sideways in its box |
+| Many languages (over about 6) | Public: the language buttons become a typeahead picker; picking a language filters the table to its versions, and with none picked the table shows each language's newest version, with "Show all versions" for the rest. Admin: the edition grid turns to one row per language and one column per edition, with a language filter and two views: in the latest edition, missing from it. The data model doesn't change |
 
 **Steps** (one PR each)
 1. Version model: the `files` repeater, `text`, semver, revisions, the admin label, the gateway's format, and the migration (rule 7).
