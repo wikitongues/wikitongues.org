@@ -47,6 +47,27 @@ class RightsProjectTest extends TestCase {
 		$this->assertSame( '412', $page['paper_file'] );
 	}
 
+	public function test_a_picked_document_takes_the_read_link_and_the_pdf_stays_paper_url() {
+		$links = wt_rights_paper_links( 'https://wikitongues.org/documents/white-paper/', '<p>Old text</p>', 'https://x/old.pdf', 'https://x/paper.pdf' );
+
+		$this->assertSame( 'https://wikitongues.org/documents/white-paper/', $links['read'] );
+		$this->assertSame( '', $links['text'] );
+		$this->assertSame( 'https://x/paper.pdf', $links['pdf'] );
+	}
+
+	public function test_without_a_document_the_old_text_and_pdf_stay() {
+		$links = wt_rights_paper_links( '', '<p>Old text</p>', 'https://x/old.pdf', 'https://x/paper.pdf' );
+		$this->assertSame( '', $links['read'] );
+		$this->assertSame( '<p>Old text</p>', $links['text'] );
+		$this->assertSame( 'https://x/old.pdf', $links['pdf'] );
+
+		$this->assertSame( 'https://x/paper.pdf', wt_rights_paper_links( '', '', '', 'https://x/paper.pdf' )['pdf'] );
+	}
+
+	public function test_the_document_is_a_post_id() {
+		$this->assertSame( '20990', wt_rights_project_clean( array( 'rights_paper_document' => 20990 ) )['paper_document'] );
+	}
+
 	public function test_the_signup_button_keeps_its_default_label_and_link_style() {
 		WP_Mock::userFunction( 'home_url', array( 'return' => 'https://wikitongues.org/#signup' ) );
 		WP_Mock::passthruFunction( 'esc_url' );
