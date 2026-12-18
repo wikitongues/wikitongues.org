@@ -343,21 +343,21 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
-##### White paper as a document version (alternative spec, 2026-12-18; revised twice 2026-12-18; awaiting approval)
+##### White paper as a document version (alternative spec, 2026-12-18; revised three times 2026-12-18; awaiting approval)
 
 An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-paper-page`). Decided 2026-12-18: a `/documents/…` URL is fine for the paper, and documents lose the Revitalization submenu.
 
-**Decision needed:** approve the version model: one version post carries its metadata, a text and any number of PDF formats, numbered by semver. This is a refactor of `document_files`, a migration of the existing version posts, and a gateway change (a download names a file within its version).
+**Decision needed:** approve the version model: one version post carries its metadata, a text and any number of PDF formats, numbered by semver. Major numbers are **editions**, shared by every language of the document. This is a refactor of `document_files`, a migration of the existing version posts, and a gateway change (a download names a file within its version).
 **Recommendation: approve it, and build in the order under Steps.** One record per version is what the word means, so a text can't be duplicated across format posts. The white paper itself needs only one PDF, so the refactor doesn't have to land before the paper, but it should land before a second text exists.
 
-**Glossary.** *Document*: a `documents` post, the page and its composition. *Version*: a `document_files` post; its admin label becomes "Document versions", and the slug is unchanged. *File*: one PDF of a version, in one format. *Text*: a version's rich-text body. *Active version*: the version whose text the page shows: `selected_file` when the page loads, then the visitor's pick in the table.
+**Glossary.** *Document*: a `documents` post, the page and its composition. *Version*: a `document_files` post; its admin label becomes "Document versions", and the slug is unchanged. *File*: one PDF of a version, in one format. *Text*: a version's rich-text body. *Edition*: a major number in the document's history, shared across languages; no language is the source. *Active version*: the version whose text the page shows: the one the URL hash names, else `selected_file`, then the visitor's pick in the table.
 
 **Entities**
 
 | Thing | Fields | Notes |
 |---|---|---|
 | Document | Title, thumbnail, `main_content`, `selected_file`, `file_cta` | Unchanged, plus the new module |
-| Version: required | `parent_download`, `language`, `version` (semver, e.g. `2.1`), `version_date` | `version` turns from a number into text; existing 1 and 2 become `1.0` and `2.0` |
+| Version: required | `parent_download`, `language`, `version` (semver, e.g. `2.1`), `version_date` | `version` turns from a number into text; existing 1 and 2 become `1.0` and `2.0`. The admin offers the document's existing editions plus "New edition" |
 | Version: content | `files` (repeater: `format`, `file`) and/or `text` (wysiwyg). At least one is required | Replaces the single `file` and `format`. Revisions on (`supports: revisions`), so earlier minor versions' text can be read |
 | *Document text* module | A `main_content` layout with no fields | Embeds the active version's text in `.wt_prose`; shows nothing outside a document |
 
@@ -365,9 +365,10 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 | # | Rule |
 |---|---|
-| 1 | The page shows only the active version's text. If that version has none, the module shows an affordance to the nearest version with text instead: same language and closest version number (the newer one on a tie), else `selected_file`. Example: "This version has no web text. Read 2.1 in English →", which makes that version active |
-| 2 | The table drives the text: picking a language or a row makes that version active, and the text swaps on the page. The text is embedded in the document page and has no page of its own |
-| 3 | Semver: a correction (a typo or a broken link) is a minor bump, edited in place on the same post; its previous state stays in revisions. A change of substance is a major bump, made as a new post, with `selected_file` moved to it. A bump fixes the text and the PDFs alike when both carry the error |
+| 1 | The page shows only the active version's text. If that version has none, the module shows an affordance to the nearest version with text instead: the same language's closest edition (the newer one on a tie), else the same edition in another language, else `selected_file`. Example: "This version has no web text. Read 2.1 in English →", which makes that version active |
+| 2 | The table drives the text: picking a language or a row makes that version active, and the text swaps on the page. The text is embedded in the document page and has no page of its own. The active version is written to the URL hash (`#spa-1.0`), so a shared link opens it; the document keeps one canonical URL, and an unknown hash falls back to `selected_file` |
+| 2a | Editions are document-wide. A new language entry either joins an existing edition (it renders that edition in another language) or opens the next edition in the document's history, whatever its language. (document, edition) is what associates versions across languages; no other link is stored |
+| 3 | Semver: a correction (a typo or a broken link) is a minor bump within one language, edited in place on the same post; its previous state stays in revisions. Spanish 1.1 and English 1.0 are both edition 1. A change of substance opens a new edition, made as a new post, with `selected_file` moved to it if appropriate. A bump fixes the text and the PDFs alike when both carry the error |
 | 4 | The table shows one row per version, with a download for each format and a "Read" link when the version has text. It sorts by semver (`version_compare`), not by number |
 | 5 | The text is never gated. A version's gate policy covers all of its files |
 | 6 | Download links name the version and the file's format. The gateway's resolver, its tokens and its event rows gain a format; a link without one gets the version's first file (old shape still accepted) |
@@ -381,7 +382,9 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 |---|---|---|
 | White paper at launch | `eng` 1.0: Letter PDF + text, policy None | Banner (PDF) · text · table: one row, Download + Read |
 | Typo found after launch | Same post, now `eng` 1.1 | 1.1 text; 1.0 is in revisions, not in the table |
-| Spanish PDF, no text | + `spa` 1.0: A4 PDF | Picking Spanish → "This version has no web text. Read 1.1 in English →" |
+| Spanish PDF, no text | + `spa` 1.0 (joins edition 1): A4 PDF | Picking Spanish → "This version has no web text. Read 1.1 in English →" |
+| A Spanish-only revision | + `spa` 2.0 (new edition 2): PDF + text; English has no 2 yet | Spanish 2.0 text; the English table shows editions 1 only |
+| Shared link `…/white-paper/#spa-2.0` | As above | Opens with Spanish 2.0 active |
 | Corrected edition | + `eng` 2.0; `selected_file` → 2.0 | 2.0 text; 1.1 row stays in the table |
 | Language Sustainability Toolkit after migration | `eng` 2.0: A4, Letter and Mobile, no text | One row with three downloads; the module hides, or isn't placed |
 
@@ -394,11 +397,9 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 **Open questions**
 
-1. Does the active version go in the URL, so a shared link opens Spanish 1.0? Proposed: a hash (`#spa-1.0`), so the document keeps one canonical URL.
-2. Do translations follow the source's numbers (Spanish 1.0 translates English 1.0), or number independently?
-3. Is the text findable? It lives in a non-public type's meta, so WordPress search and typeahead miss it.
+1. When a new edition opens in one language, should the table mark the other languages' latest versions as "earlier edition"?
 
-**Out of scope.** Using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), Prototype C, the documents archive.
+**Out of scope.** Searching the text (WordPress search and typeahead don't index it; decided 2026-12-18), using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), Prototype C, the documents archive.
 
 ##### Prototype B layered into Kristen's composition (spec, 2026-12-09; approved 2026-12-09)
 
@@ -581,6 +582,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-11-22 | Each report has its own version and public changelog: the why in an Airtable Changes table, the what and the number from the exporter, shown in WordPress | Kristen writes one sentence, never touches GitHub; the log can't drift from what shipped |
 | 2026-12-18 | The white paper may live at `/documents/{slug}/`; documents lose the Revitalization submenu | A document is the paper's container; the submenu misplaced non-revitalization documents (Frederico) |
 | 2026-12-18 | A document's text lives on its version, not the document; the page shows only the active version's text, with an affordance to the nearest version that has one | The document composes the page; the version is the content (Frederico) |
+| 2026-12-18 | Editions (major numbers) are shared across a document's languages; minors are per language; the active version goes in the URL hash; the text is not searched for now | No language is canonical, so the document's history is the source of truth (Frederico) |
 
 #### 2.3 Language and territory pages
 
