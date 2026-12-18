@@ -55,3 +55,95 @@
 
 		a
 			text--strong($blue())
+
+// The active version's text (Document Text layout) and the reading bar above it.
+.wt_document-text
+	max-width $measure
+	margin 4rem auto 0
+	padding 0 16px
+	scroll-margin-top 9rem
+
+	&__bar
+		text--body($grey-65)
+		font-size 1.28rem
+		margin-bottom 2.4rem
+		padding-bottom 1.2rem
+		border-bottom 1px solid $rule
+
+		strong
+			text--strong($black)
+			font-size inherit
+
+		a
+			anchor($blue(), 2px)
+
+	&__none
+		text--body($black)
+
+		a
+			text--strong($blue())
+
+.wt_document-chip
+	display inline-block
+	padding 0 6px
+	border-radius 999px
+	background $blue(10)
+	color $blue()
+	font-size 1.12rem
+	font-weight 700
+	letter-spacing .04em
+	text-transform uppercase
+	vertical-align middle
+
+.main-content .wt_document-versions
+	scroll-margin-top 9rem
+	margin-top 6rem
+
+	h2
+		text--strong($black)
+		font-size $fontScale(5)
+
+	.download-container
+		float none
+
+		.language-selector
+			display flex
+			flex-wrap wrap
+			align-items center
+			gap 8px
+
+			.language-selector__label
+				text--strong($black)
+				margin-right 8px
+
+			button
+				background transparent
+				border 1px solid $border-color
+				border-radius 999px
+				padding 4px 12px
+				text--body($blue())
+				font-size 1.4rem
+				cursor pointer
+
+				&[aria-pressed="true"]
+					background $blue()
+					border-color $blue()
+					color $parchment
+
+			input[type="search"]
+				text--body($black)
+				font-size 1.4rem
+				padding 6px 10px
+				border 1px solid $border-color
+				border-radius 4px
+				background transparent
+
+		.table-scroll
+			overflow-x auto
+
+		table
+			tbody tr[aria-current="true"] td
+				box-shadow inset 0 -2px 0 $blue()
+
+			td.formats a + a
+				margin-left 8px
