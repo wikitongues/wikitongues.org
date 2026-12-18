@@ -392,7 +392,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 | Part | Shows |
 |---|---|
-| Header | Kicker, title, intro; download buttons for the **active** version's PDFs (one per format) |
+| Header | Kicker, title, intro; for the **active** version, one primary *Download PDF* button (its first format) and, only when it has more formats, one secondary button for them; format, size and "open download" in small type below |
 | Reading bar | "Reading English 2.0 · Edition 2", the Earlier or Newest edition mark, and "N other versions ↓", which jumps to the table |
 | Text | The *Document text* module: the active version's text in `.wt_prose`, 760px, centred, drop cap on the first paragraph; or the rule 1 affordance |
 | Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Earlier edition chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
