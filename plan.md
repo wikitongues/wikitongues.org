@@ -343,7 +343,7 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
-##### White paper as a document version (alternative spec, 2026-12-18; revised three times 2026-12-18; awaiting approval)
+##### White paper as a document version (spec, 2026-12-18; approved 2026-12-19)
 
 An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-paper-page`). Decided 2026-12-18: a `/documents/…` URL is fine for the paper, and documents lose the Revitalization submenu.
 
@@ -599,6 +599,7 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-18 | The versions table sits below the text | Readers come to read one version; switching is rare, text-less documents keep today's page, and phones get the text first (Frederico) |
 | 2026-12-18 | Mark the newest edition "Latest" instead of marking earlier ones | One mark on the current rows reads faster than a mark on every old one (Frederico) |
 | 2026-12-18 | The Banner row is the document's anchor and never follows the visitor's pick; its call to action stays a download for now, naming its version | The page anchors the document as a concept: a fixed header keeps the mental map reliable. A giving-led header is the longer-term direction; kept simple for now (Frederico) |
+| 2026-12-19 | White paper as a document version: spec approved. A version's primary download is its first file, in the editor's order; the site sets no default paper size | Reviewed in full in the review Doc and the canvas; the paper size is the edition's choice, not the site's (Frederico) |
 
 #### 2.3 Language and territory pages
 
