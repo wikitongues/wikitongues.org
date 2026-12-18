@@ -343,66 +343,64 @@ PRs 1–8 are merged and deployed; production stays dark until a release is impo
 
 **Out of scope.** The seven-region map and the "Next region" panel (separate specs). `og:url` is printed as a relative URL on every page; that is a site-wide fix of its own.
 
-##### White paper as a document (alternative spec, 2026-12-18; awaiting a choice)
+##### White paper as a document version (alternative spec, 2026-12-18; revised 2026-12-18; awaiting approval)
 
-An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-paper-page`). Pick one; both retire the disclosure and `rights_paper_text`.
+An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-paper-page`). Both retire the disclosure and `rights_paper_text`.
 
-**Decision needed:** is the white paper a `documents` post, `/documents/{slug}/`, or a new child page, `/language-rights/white-paper/`?
-**Recommendation: a document.** It already holds a readable text body today: `single-documents.php` renders the editorial `main_content` field, whose *Text* row is a wysiwyg printed in `.wt_prose`. The PDF becomes a document file, so it is counted by the gateway and gets versions and translations like the toolkits. No new template, field or post type. The cost: the URL sits outside `/language-rights/`, and the page has the resource layout, not the rights hero.
+**Decision needed:** approve the model below. A document version (`document_files` post) carries the content: a PDF, a text, or both. The document only composes the page, and a new *Document text* module places the text on it.
+**Recommendation: approve it.** Translations and new versions of the text then work like the PDFs already do: one post per language and version. The PDF and the text of a version can't drift apart, because they sit on the same record. Any document can gain a readable text, the toolkits included. Cost: one new field, one new module and a version-picking rule. The URL is `/documents/{slug}/`, outside `/language-rights/`.
 
-**Glossary.** *Document*: a `documents` post, the publication. *Document file*: one PDF version (language, format). *Text*: the paper's readable body, the document's *Text* rows in `main_content`. *Paper document*: the project page's new pick of the white paper document.
+**Glossary.** *Document*: a `documents` post, the page and its composition. *Version*: a `document_files` post; its admin label becomes "Document versions", while the slug `document_files` is unchanged. *PDF*: a version's `file`. *Text*: a version's new rich-text field `text`. *Reading version*: the version whose text the page shows.
 
 **Entities**
 
-| Thing | Stored in | Notes |
+| Thing | Fields | Notes |
 |---|---|---|
-| White paper | One `documents` post | Title, thumbnail; `main_content` = Banner (download button) + Text rows |
-| Text | `main_content` → *Text* rows (`text_area`) | Exists today; first row gets the drop cap. Not `post_content` (the type has no editor) and not per file (files have no URL) |
-| PDF | A `document_files` post: `eng`, Letter, version 1; the document's `selected_file` | Gate policy pinned to **None** on this file |
-| Paper document | Project page field `rights_paper_document` (post object → documents) | Replaces `rights_paper_text` and `rights_paper_file` |
+| Document | Title, thumbnail, `main_content`, `selected_file`, `file_cta` | Unchanged, plus the new module in `main_content` |
+| Version: required | `parent_download`, `language`, `version`, `version_date` | As today, with `version_date` now required |
+| Version: content | `file` (PDF) and/or `text` (wysiwyg, new). **At least one** is required | `format` (A4, Letter, Mobile) describes the PDF, so it is required only when there is a PDF |
+| *Document text* module | A `main_content` layout with no fields of its own | Renders the reading version's text in `.wt_prose`; shows nothing outside a document |
 
 **Rules**
 
-| # | Rule | Where |
-|---|---|---|
-| 1 | The paper's text is edited on the document, never copied to the project page | Content |
-| 2 | Its PDF file's gate policy is set to None on every environment; the launch checklist checks it. With the site default *Required*, a missed pin asks every reader for an email | Gateway panel on the file; pre-flight checklist |
-| 3 | Project page Background block: kicker, intro, "Read the white paper" → the picked document. No document picked → the block hides | `template-rights-project.php` |
-| 4 | Schedule announcement card: "Read the white paper" → the picked document, else the release's `paper_url` | `modules/rights/schedule.php` |
-| 5 | `paper_url` keeps one meaning, the PDF's address. A page URL is never typed there | Release file |
-| 6 | One URL for the paper. No `/language-rights/white-paper/` alias, redirect or second canonical | Router |
-| 7 | The text moves once, by hand, on each environment; `rights_paper_text` is emptied after the check and retired from the group | Content, ACF JSON |
+| # | Rule |
+|---|---|
+| 1 | Reading version = `selected_file` if it has a text; else the newest version with text in `selected_file`'s language; else none, and the module hides |
+| 2 | At most one version per (document, language, version number) has a text. When one version has several PDF formats (the toolkit's A4, Letter and Mobile), the text goes on one of them. The admin warns when a second one has a text |
+| 3 | The text is never gated: it is page content. The gateway still gates only the PDF, using the version's own policy |
+| 4 | The white paper's PDF version is pinned to None on every environment, and the launch checklist checks it (the site default is *Required*) |
+| 5 | Versions table: a row shows Download when it has a PDF and "Read" when its text is the one on the page. A text-only row that isn't the reading version shows its language and version number only (rule 1 picks one text per page) |
+| 6 | A typo fix edits the version in place. A change of substance is a new version post, with its PDF re-exported, and `selected_file` moves to it |
+| 7 | Project page: a new field, `rights_paper_document` (picks a document), replaces `rights_paper_text` and `rights_paper_file`. Background block = kicker, intro, "Read the white paper" → the document. The schedule card links to the document, else to the release's `paper_url` |
+| 8 | `paper_url` keeps one meaning, the PDF's address. The paper has one URL, with no `/language-rights/white-paper/` alias |
+| 9 | The text moves once, by hand, on each environment; `rights_paper_text` is emptied after the check and then retired |
 
 **Example cases**
 
-| Case | Document page | Project page | Announcement card |
-|---|---|---|---|
-| Rights white paper, today | — | Disclosure with text | PDF (`paper_url`) |
-| Document published, file pinned None | Banner + text + versions table | Intro + link → document | → document |
-| Same, pin forgotten on staging | Download asks for email | Same | Same |
-| Translated PDF added (`spa`, A4) | Language filter shows it; text stays English | Unchanged | Unchanged |
-| Language Sustainability Toolkit gets a web version | Text rows added; 3 PDFs unchanged | — | — |
-
-**Display.** The document page as it is: banner with download, the text in `.wt_prose`, versions table, translate invitation, newsletter. Two gaps, each a small follow-up: documents show the Revitalization submenu (`menus.php`) and have no share-card fields (*Global: Metadata* isn't assigned to documents).
-
-**Stupid test.** Dumbest working version: create the document in wp-admin with one Text row and the PDF file pinned None; add the project page pick and the two link changes. That is the whole build. It fails at a rights-styled hero and at section nav; neither blocks the launch.
-
-**Trade-offs vs the standalone page**
-
-| | Document | Standalone page |
+| Case | Versions | Page shows |
 |---|---|---|
-| Code | A field + two links | A template + a field + two links |
-| PDF | Through the gateway: counted, versioned, translatable; needs a pin per environment | Direct link: open, uncounted, no pin |
-| URL, nav | `/documents/…`, Revitalization submenu | `/language-rights/white-paper/`, rights look |
-| Reuse | Any document can carry text (toolkits) | One-off |
+| White paper at launch | `eng` v1: PDF (Letter, None) + text | Banner (PDF) · text · table (Download, Read) |
+| Text ready, PDF not yet | `eng` v1: text only | Text; banner has no download; table row with no Download |
+| Spanish PDF added | + `spa` v1: PDF only | Same English text; table filter offers Spanish |
+| Corrected edition | + `eng` v2: PDF + text; `selected_file` → v2 | v2 text; v1 stays in the table |
+| Language Sustainability Toolkit today | `eng` v2: 3 PDFs, no text | Module hides (if placed); page unchanged |
+| Toolkit gets a web version | Text added to its `eng` v2 Letter post | Text appears where the module sits |
+
+**Display.** Editors place *Document text* among the document's rows; a document without the module shows no text. The table stays below. Small follow-ups:
+- Documents show the Revitalization submenu.
+- Documents have no share-card fields, because *Global: Metadata* isn't assigned to them.
+- The text lives in post meta on a non-public type, so WordPress search and typeahead don't find it.
+
+**Stupid test.** Dumbest working version: the `text` field on versions, a module that prints `selected_file`'s text, and the project page pick. Rules 1's language fallback, 2's warning and 5's "Read" are what it fails at, and none is needed for launch: they can wait for a second text.
 
 **Open questions**
 
-1. Is a `/documents/…` URL and the resource layout acceptable for a launch asset? If not, take the standalone page.
-2. Submenu: drop `documents` from the Revitalization rule, or leave it?
-3. Should a text-bearing document show "Other available versions" below a long text, or above it?
+1. Should switching the table's language filter swap the text too (in the browser), or does each language's text need its own URL (`?lang=spa`, canonical to the document)?
+2. Should versions keep revisions (add `revisions` support), so text edits can be diffed?
+3. Is a `/documents/…` URL with the resource layout acceptable for a launch asset? If not, the standalone page wins.
+4. Submenu: drop `documents` from the Revitalization rule, or leave it?
 
-**Out of scope.** Per-language text (a "Web" format on document files), a per-document gate policy in code, Prototype C, the documents archive (still redirects to `/revitalization`).
+**Out of scope.** Using the module outside documents (for example, the project page embedding a version's text), a per-document gate policy in code, Prototype C, the documents archive.
 
 ##### Prototype B layered into Kristen's composition (spec, 2026-12-09; approved 2026-12-09)
 
