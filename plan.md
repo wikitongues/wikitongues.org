@@ -375,7 +375,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 | 7 | Migration: version posts that differ only by format merge into the lowest post ID (the toolkit's 17297, 17298 and 17299 → 17297). The merged-away posts are trashed with `_merged_into`, so their download history still resolves. Keyed on post IDs, dry-run by default; a second run makes 0 changes. Refresh from production first |
 | 8 | The documents single page has no section submenu (remove `documents` from the Revitalization rule in `menus.php`) |
 | 9 | Language Rights: a new project page field, `rights_paper_document`, replaces `rights_paper_text` and `rights_paper_file`. The Background block and the schedule card link to the document. `paper_url` stays the PDF's address. The white paper's version is pinned to the gate policy None on each environment, and the launch checklist checks it |
-| 10 | *Proposed (option A).* The server always renders `selected_file`; browsers never send the hash. On load the browser reads the hash and swaps to that version. Picking a version swaps the text, the reading bar and the Banner row's download together. Content blocks elsewhere always download the selected version's first file |
+| 10 | The Banner row is the document's anchor: it is built from the document and `selected_file`, and nothing the visitor does changes it. The server always renders `selected_file`; browsers never send the hash, so on load the browser reads the hash and swaps only the text and the reading bar. A download in the Banner names its version (*Download PDF · English 2.0*). Other versions' PDFs appear only in the versions table. Content blocks elsewhere download the selected version's first file |
 
 **Example cases**
 
@@ -393,8 +393,8 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 | Part | Shows |
 |---|---|
-| Header | Kicker, title, intro; for the **active** version, one primary *Download PDF* button (its first format) and, only when it has more formats, one secondary button for them; format, size and "open download" in small type below |
-| Reading bar | "Reading English 2.0 · Edition 2", the Earlier or Newest edition mark, and "N other versions ↓", which jumps to the table |
+| Header | Kicker, title, intro, and the editor's call to action. Download is not the default: the page leads toward giving through the story (open question 1). A download, when the editor keeps one, is the selected version's and names it (*Download PDF · English 2.0*), with a secondary button only when it has more formats. It never changes with the visitor's pick |
+| Reading bar | "Reading English 2.0 · Edition 2", the Earlier or Newest edition mark, and "N other versions ↓", which jumps to the table. When the active version isn't the selected one, "PDF of this version in the table ↓" |
 | Text | The *Document text* module: the active version's text in `.wt_prose`, 760px, centred, drop cap on the first paragraph; or the rule 1 affordance |
 | Versions table | **Below the text**: heading, language buttons, one row per version (language, version, edition with the Earlier edition chip, PDF formats, Read or Show). Read swaps the text and scrolls back up to it. Today's box, zebra rows and the translate invitation stay |
 | No text anywhere | The module renders nothing; the page is today's: header, table |
@@ -409,7 +409,7 @@ An alternative to *White paper as its own page* (draft on `docs/cc/rights-white-
 
 **Open questions**
 
-1. Rule 10: when a visitor picks another version, does the Banner row's download follow it? **A (proposed):** yes; one download button, always the version being read, but a script rewrites the editor's Banner row. **B:** no; the Banner stays on the selected version and the reading bar adds the picked version's PDFs, so the page can show two downloads naming two versions.
+1. The header's default call to action. Download is not the default; the page leads toward giving through the story. What replaces it (a donate button, a story link) is a page-direction question for every document, not only the paper: propose it as its own spec. Today the Banner row's button can only be a download of `selected_file`.
 
 **Out of scope.** Searching the text (WordPress search and typeahead don't index it; decided 2026-12-18), using the module outside documents, share-card fields for documents (*Global: Metadata* isn't assigned to them; a separate fix), Prototype C, the documents archive.
 
@@ -595,7 +595,8 @@ Live sync from Docs or Airtable; editing report text in WordPress; earlier editi
 | 2026-12-18 | The white paper may live at `/documents/{slug}/`; documents lose the Revitalization submenu | A document is the paper's container; the submenu misplaced non-revitalization documents (Frederico) |
 | 2026-12-18 | A document's text lives on its version, not the document; the page shows only the active version's text, with an affordance to the nearest version that has one | The document composes the page; the version is the content (Frederico) |
 | 2026-12-18 | Editions (major numbers) are shared across a document's languages; minors are per language; the active version goes in the URL hash; the text is not searched for now | No language is canonical, so the document's history is the source of truth (Frederico) |
-| 2026-12-18 | The versions table sits below the text; the header's downloads follow the active version | Readers come to read one version; switching is rare, text-less documents keep today's page, and phones get the text first (Frederico) |
+| 2026-12-18 | The versions table sits below the text | Readers come to read one version; switching is rare, text-less documents keep today's page, and phones get the text first (Frederico) |
+| 2026-12-18 | The Banner row is the document's anchor and never follows the visitor's pick; download is not its default call to action; a kept download names its version | The page anchors the document as a concept: a fixed header keeps the mental map reliable. The site's goal is giving, then engagement, and reading beats picking files (Frederico) |
 
 #### 2.3 Language and territory pages
 
