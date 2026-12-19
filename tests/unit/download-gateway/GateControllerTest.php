@@ -124,6 +124,47 @@ class GateControllerTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/^\d+\.[0-9a-f]{64}$/', $result['person_cookie'] );
 	}
 
+	public function test_submit_issues_a_token_for_the_chosen_format(): void {
+		/** @var \Mockery\MockInterface&\wpdb $wpdb */
+		$wpdb             = Mockery::mock( 'wpdb' );
+		$wpdb->prefix     = 'wp_';
+		$wpdb->insert_id  = 1;
+		$wpdb->last_error = '';
+		$wpdb->shouldReceive( 'prepare' )->once()->andReturn( 'SELECT_SQL' );
+		$wpdb->shouldReceive( 'get_var' )->once()->andReturn( null );
+		$wpdb->shouldReceive( 'insert' )
+			->once()
+			->with( 'wp_gateway_people', Mockery::any() )
+			->andReturn( 1 );
+		$wpdb->shouldReceive( 'insert' )
+			->once()
+			->with( 'wp_gateway_tokens', Mockery::on( fn( $r ) => 'Letter' === $r['file_format'] && 42 === $r['post_id'] ) )
+			->andReturn( 1 );
+		$GLOBALS['wpdb'] = $wpdb;
+
+		WP_Mock::userFunction( 'wp_verify_nonce', array( 'return' => 1 ) );
+		WP_Mock::userFunction( 'get_transient', array( 'return' => 0 ) );
+		WP_Mock::userFunction( 'set_transient', array( 'return' => true ) );
+		WP_Mock::userFunction( 'is_email', array( 'return' => true ) );
+		WP_Mock::userFunction( 'current_time', array( 'return' => '2026-03-15 10:00:00' ) );
+
+		$result = $this->controller->submit(
+			42,
+			'user@example.com',
+			'Jane Doe',
+			true,
+			'valid-nonce',
+			'',
+			array(),
+			array( 'REMOTE_ADDR' => '10.0.0.1' ),
+			'',
+			'Letter'
+		);
+
+		$this->assertIsArray( $result );
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{64}$/', $result['token'] );
+	}
+
 	// -------------------------------------------------------------------------
 	// Passthrough path
 	// -------------------------------------------------------------------------
@@ -287,5 +328,43 @@ class GateControllerTest extends TestCase {
 
 		$this->assertInstanceOf( \WP_Error::class, $result );
 		$this->assertSame( 500, $result->get_error_data()['status'] );
+	}
+
+	public function test_submit_passthrough_issues_a_token_for_the_chosen_format(): void {
+		$person     = new stdClass();
+		$person->id = 1;
+
+		/** @var \Mockery\MockInterface&\wpdb $wpdb */
+		$wpdb             = Mockery::mock( 'wpdb' );
+		$wpdb->prefix     = 'wp_';
+		$wpdb->insert_id  = 1;
+		$wpdb->last_error = '';
+		$wpdb->shouldReceive( 'prepare' )->twice()->andReturn( 'SELECT_SQL' );
+		$wpdb->shouldReceive( 'get_row' )->once()->andReturn( $person );
+		$wpdb->shouldReceive( 'get_results' )->once()->andReturn( array() );
+		$wpdb->shouldReceive( 'insert' )
+			->once()
+			->with( 'wp_gateway_tokens', Mockery::on( fn( $r ) => 'Mobile' === $r['file_format'] ) )
+			->andReturn( 1 );
+		$GLOBALS['wpdb'] = $wpdb;
+
+		WP_Mock::userFunction( 'wp_verify_nonce', array( 'return' => 1 ) );
+		WP_Mock::userFunction( 'current_time', array( 'return' => '2026-03-15 10:00:00' ) );
+
+		$result = $this->controller->submit(
+			42,
+			'',
+			'',
+			false,
+			'valid-nonce',
+			'',
+			array(),
+			array( 'REMOTE_ADDR' => '10.0.0.1' ),
+			PersonCookie::sign( 1 ),
+			'Mobile'
+		);
+
+		$this->assertIsArray( $result );
+		$this->assertMatchesRegularExpression( '/^[0-9a-f]{64}$/', $result['token'] );
 	}
 }

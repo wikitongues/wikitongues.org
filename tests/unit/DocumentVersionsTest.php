@@ -59,6 +59,95 @@ class DocumentVersionsTest extends TestCase {
 	// wt_document_versions_sort() — rule 4
 	// -------------------------------------------------------------------------
 
+	// -------------------------------------------------------------------------
+	// wt_document_version_files()
+	// -------------------------------------------------------------------------
+
+	public function test_files_come_from_the_repeater_in_the_editors_order(): void {
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'files', 7 ),
+				'return' => array(
+					array(
+						'format' => 'Letter',
+						'file'   => array( 'url' => 'https://example.com/letter.pdf' ),
+					),
+					array(
+						'format' => 'A4',
+						'file'   => 'https://example.com/a4.pdf',
+					),
+					array(
+						'format' => 'Mobile',
+						'file'   => '',
+					),
+				),
+			)
+		);
+
+		$this->assertSame(
+			array(
+				array(
+					'format' => 'Letter',
+					'url'    => 'https://example.com/letter.pdf',
+				),
+				array(
+					'format' => 'A4',
+					'url'    => 'https://example.com/a4.pdf',
+				),
+			),
+			wt_document_version_files( 7 )
+		);
+	}
+
+	public function test_a_version_not_yet_migrated_reads_its_old_file(): void {
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'files', 7 ),
+				'return' => false,
+			)
+		);
+		WP_Mock::userFunction(
+			'get_post_meta',
+			array(
+				'args'   => array( 7, 'file', true ),
+				'return' => '123',
+			)
+		);
+		WP_Mock::userFunction(
+			'get_post_meta',
+			array(
+				'args'   => array( 7, 'format', true ),
+				'return' => 'A4',
+			)
+		);
+		WP_Mock::userFunction(
+			'wp_get_attachment_url',
+			array(
+				'args'   => array( 123 ),
+				'return' => 'https://example.com/uploads/old.pdf',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				array(
+					'format' => 'A4',
+					'url'    => 'https://example.com/uploads/old.pdf',
+				),
+			),
+			wt_document_version_files( 7 )
+		);
+	}
+
+	public function test_a_version_with_no_file_has_no_files(): void {
+		WP_Mock::userFunction( 'get_field', array( 'return' => false ) );
+		WP_Mock::userFunction( 'get_post_meta', array( 'return' => '' ) );
+
+		$this->assertSame( array(), wt_document_version_files( 7 ) );
+	}
+
 	public function test_sorts_by_semver_not_by_string(): void {
 		$rows = wt_document_versions_sort(
 			array(

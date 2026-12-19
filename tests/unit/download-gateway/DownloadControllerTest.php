@@ -100,6 +100,49 @@ class DownloadControllerTest extends TestCase {
 		$this->assertSame( 'https://example.com/uploads/doc.pdf', $result );
 	}
 
+	public function test_resolve_serves_the_format_a_direct_link_names(): void {
+		FileResolverRegistry::register( 'document_files', new DocumentFileResolver() );
+
+		$this->mock_policy_none();
+
+		/** @var \Mockery\MockInterface&\wpdb $wpdb */
+		$wpdb             = Mockery::mock( 'wpdb' );
+		$wpdb->prefix     = 'wp_';
+		$wpdb->last_error = '';
+		$wpdb->insert_id  = 1;
+		$wpdb->shouldReceive( 'insert' )
+			->once()
+			->with( 'wp_gateway_tokens', Mockery::on( fn( $r ) => 'Letter' === $r['file_format'] ) )
+			->andReturn( 1 );
+		$wpdb->shouldReceive( 'insert' )
+			->twice() // click event + redirect event
+			->with( 'wp_gateway_download_events', Mockery::on( fn( $r ) => 'Letter' === $r['file_format'] ) )
+			->andReturn( 1 );
+		$GLOBALS['wpdb'] = $wpdb;
+
+		WP_Mock::userFunction( 'current_time', array( 'return' => '2026-03-14 12:00:00' ) );
+		WP_Mock::userFunction( 'get_post_type', array( 'return' => 'document_files' ) );
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'files', 42 ),
+				'return' => array(
+					array(
+						'format' => 'A4',
+						'file'   => 'https://example.com/a4.pdf',
+					),
+					array(
+						'format' => 'Letter',
+						'file'   => 'https://example.com/letter.pdf',
+					),
+				),
+			)
+		);
+		WP_Mock::userFunction( 'do_action', array( 'return' => null ) );
+
+		$this->assertSame( 'https://example.com/letter.pdf', $this->controller->resolve( '42', array(), array(), 'Letter' ) );
+	}
+
 	public function test_resolve_returns_404_when_resolver_returns_null_url(): void {
 		FileResolverRegistry::register( 'document_files', new DocumentFileResolver() );
 
