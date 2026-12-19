@@ -335,4 +335,118 @@ class DocumentVersionsTest extends TestCase {
 			$this->assertSame( array(), $merge['absorb'] );
 		}
 	}
+
+	// -------------------------------------------------------------------------
+	// wt_document_nearest_text() — rule 1
+	// -------------------------------------------------------------------------
+
+	/** The spec's white paper: English 1.1 and 2.0 with text, Spanish 1.0 without, Spanish 2.0 with. */
+	private function paper(): array {
+		return array(
+			'eng-2.0' => array(
+				'lang'     => 'eng',
+				'version'  => '2.0',
+				'has_text' => true,
+			),
+			'spa-2.0' => array(
+				'lang'     => 'spa',
+				'version'  => '2.0',
+				'has_text' => true,
+			),
+			'eng-1.1' => array(
+				'lang'     => 'eng',
+				'version'  => '1.1',
+				'has_text' => true,
+			),
+			'spa-1.0' => array(
+				'lang'     => 'spa',
+				'version'  => '1.0',
+				'has_text' => false,
+			),
+		);
+	}
+
+	public function test_a_version_with_text_points_at_itself(): void {
+		$this->assertSame( 'eng-1.1', wt_document_nearest_text( $this->paper(), 'eng-1.1', 'eng-2.0' ) );
+	}
+
+	public function test_no_text_points_at_the_same_languages_closest_edition(): void {
+		$this->assertSame( 'spa-2.0', wt_document_nearest_text( $this->paper(), 'spa-1.0', 'eng-2.0' ) );
+	}
+
+	public function test_a_tie_between_editions_goes_to_the_newer(): void {
+		$versions = array(
+			'eng-1.0' => array(
+				'lang'     => 'eng',
+				'version'  => '1.0',
+				'has_text' => true,
+			),
+			'eng-2.0' => array(
+				'lang'     => 'eng',
+				'version'  => '2.0',
+				'has_text' => false,
+			),
+			'eng-3.0' => array(
+				'lang'     => 'eng',
+				'version'  => '3.0',
+				'has_text' => true,
+			),
+		);
+		$this->assertSame( 'eng-3.0', wt_document_nearest_text( $versions, 'eng-2.0', 'eng-1.0' ) );
+	}
+
+	public function test_then_the_same_edition_in_another_language(): void {
+		// The spec's case: Spanish 1.0 has no text and Spanish has nothing else → English 1.1.
+		$versions = $this->paper();
+		unset( $versions['spa-2.0'], $versions['eng-2.0'] );
+		$this->assertSame( 'eng-1.1', wt_document_nearest_text( $versions, 'spa-1.0', 'eng-1.1' ) );
+	}
+
+	public function test_then_the_selected_version_or_nothing(): void {
+		$versions = array(
+			'spa-1.0' => array(
+				'lang'     => 'spa',
+				'version'  => '1.0',
+				'has_text' => false,
+			),
+			'eng-2.0' => array(
+				'lang'     => 'eng',
+				'version'  => '2.0',
+				'has_text' => true,
+			),
+		);
+		$this->assertSame( 'eng-2.0', wt_document_nearest_text( $versions, 'spa-1.0', 'eng-2.0' ) );
+
+		$versions['eng-2.0']['has_text'] = false;
+		$this->assertNull( wt_document_nearest_text( $versions, 'spa-1.0', 'eng-2.0' ) );
+		$this->assertNull( wt_document_nearest_text( $versions, 'fra-1.0', 'eng-2.0' ) );
+	}
+
+	public function test_read_links_need_the_document_text_layout(): void {
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'main_content', 5 ),
+				'return' => array( array( 'acf_fc_layout' => 'text_layout' ), array( 'acf_fc_layout' => 'document_text_layout' ) ),
+			)
+		);
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'main_content', 6 ),
+				'return' => array( array( 'acf_fc_layout' => 'text_layout' ) ),
+			)
+		);
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'main_content', 7 ),
+				'return' => false,
+			)
+		);
+
+		$this->assertTrue( wt_document_has_text_layout( 5 ) );
+		$this->assertFalse( wt_document_has_text_layout( 6 ) );
+		$this->assertFalse( wt_document_has_text_layout( 7 ) );
+	}
 }

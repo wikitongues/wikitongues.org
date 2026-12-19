@@ -2204,6 +2204,34 @@
 					],
 					"min": "",
 					"max": ""
+				},
+				"layout_3dca14adcfa1": {
+					"key": "layout_3dca14adcfa1",
+					"name": "document_text_layout",
+					"label": "Document Text",
+					"display": "block",
+					"sub_fields": [
+						{
+							"key": "field_9b2e7c41d0a5",
+							"label": "Document text",
+							"name": "",
+							"aria-label": "",
+							"type": "message",
+							"instructions": "",
+							"required": 0,
+							"conditional_logic": 0,
+							"wrapper": {
+								"width": "",
+								"class": "",
+								"id": ""
+							},
+							"message": "Shows the web text of the version a visitor is reading, with a pointer to the nearest version that has one. Documents only; it shows nothing elsewhere or when no version has text.",
+							"new_lines": "wpautop",
+							"esc_html": 0
+						}
+					],
+					"min": "",
+					"max": "1"
 				}
 			},
 			"min": "",
@@ -2310,5 +2338,5 @@
 	"description": "",
 	"show_in_rest": 0,
 	"display_title": "",
-	"modified": 1793994270
+	"modified": 1797640000
 }
