@@ -315,6 +315,25 @@ function wt_document_nearest_text( array $versions, $key, $selected ) {
 }
 
 /**
+ * Whether a document's page has the Document Text layout, which shows the text.
+ *
+ * @param int $document_id Document post ID.
+ * @return bool
+ */
+function wt_document_has_text_layout( $document_id ) {
+	$rows = get_field( 'main_content', $document_id );
+	if ( ! is_array( $rows ) ) {
+		return false;
+	}
+	foreach ( $rows as $row ) {
+		if ( 'document_text_layout' === ( $row['acf_fc_layout'] ?? '' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * Everything the document page needs about its versions, newest first.
  *
  * @param int $document_id Document post ID.

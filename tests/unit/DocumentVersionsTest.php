@@ -421,4 +421,32 @@ class DocumentVersionsTest extends TestCase {
 		$this->assertNull( wt_document_nearest_text( $versions, 'spa-1.0', 'eng-2.0' ) );
 		$this->assertNull( wt_document_nearest_text( $versions, 'fra-1.0', 'eng-2.0' ) );
 	}
+
+	public function test_read_links_need_the_document_text_layout(): void {
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'main_content', 5 ),
+				'return' => array( array( 'acf_fc_layout' => 'text_layout' ), array( 'acf_fc_layout' => 'document_text_layout' ) ),
+			)
+		);
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'main_content', 6 ),
+				'return' => array( array( 'acf_fc_layout' => 'text_layout' ) ),
+			)
+		);
+		WP_Mock::userFunction(
+			'get_field',
+			array(
+				'args'   => array( 'main_content', 7 ),
+				'return' => false,
+			)
+		);
+
+		$this->assertTrue( wt_document_has_text_layout( 5 ) );
+		$this->assertFalse( wt_document_has_text_layout( 6 ) );
+		$this->assertFalse( wt_document_has_text_layout( 7 ) );
+	}
 }

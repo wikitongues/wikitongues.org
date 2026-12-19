@@ -22,8 +22,10 @@ echo '</div>';
  * @return void
  */
 function render_download_ui( $document_id ) {
-	$reader   = wt_document_reader( $document_id );
-	$versions = $reader['versions'];
+	$reader = wt_document_reader( $document_id );
+	// Read links only where the page shows the text (the Document Text layout).
+	$reader['has_text'] = $reader['has_text'] && wt_document_has_text_layout( $document_id );
+	$versions           = $reader['versions'];
 
 	if ( ! $versions ) {
 		echo '<p>No files available for download.</p>';
@@ -102,7 +104,7 @@ function render_download_ui( $document_id ) {
 											$links[] = '<a' . wt_html_attrs( $attrs ) . '>' . esc_html( $file['format'] ? $file['format'] : 'Download' ) . '</a>';
 										}
 									}
-									echo $links ? implode( ' ', $links ) : '<span>—</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+									echo $links ? implode( ' ', $links ) : ( $v['files'] ? '<span>Unavailable</span>' : '<span>—</span>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 									?>
 								</td>
 								<?php if ( $reader['has_text'] ) : ?>
