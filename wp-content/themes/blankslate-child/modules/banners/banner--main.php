@@ -32,7 +32,7 @@ if ( $selected_file && $gateway_active ) {
 
 $principal_file = $page_banner['principal_file'] ?? false;
 if ( $principal_file ) {
-	$file_field = get_field( 'file', $principal_file->ID );
+	$file_field = wt_document_version_first_url( $principal_file->ID );
 }
 
 $banner_cta_placeholder = $page_banner['banner_cta_placeholder'] ?? false;

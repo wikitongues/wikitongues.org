@@ -23,7 +23,7 @@ final class Pdf_Resolver implements FileResolver {
 	 *
 	 * @param int $post_id A rights_reports post.
 	 */
-	public function resolve( int $post_id ): ?string {
+	public function resolve( int $post_id, ?string $file_format = null ): ?string {
 		if ( 'rights_reports' !== get_post_type( $post_id ) || 'publish' !== get_post_status( $post_id ) ) {
 			return null;
 		}

@@ -37,6 +37,7 @@ class DownloadEventRepository {
 	 *     @type int    $post_id      Required. Post ID of the downloadable item.
 	 *     @type string $post_type    Required. Post type of the downloadable item.
 	 *     @type string $event_type   Required. One of the EVENT_* constants.
+	 *     @type string $file_format  Optional. The file's format within the item (e.g. A4).
 	 *     @type string $visitor_id   Optional. Value of the gateway_vid cookie.
 	 *     @type int    $person_id    Optional. FK to wp_gateway_people.
 	 *     @type string $storage_type Optional. 'local'|'media'|'dropbox'|'external'.
@@ -61,6 +62,7 @@ class DownloadEventRepository {
 		$row = array(
 			'post_id'      => (int) $data['post_id'],
 			'post_type'    => sanitize_key( $data['post_type'] ),
+			'file_format'  => isset( $data['file_format'] ) && '' !== $data['file_format'] ? sanitize_text_field( $data['file_format'] ) : null,
 			'event_type'   => sanitize_key( $data['event_type'] ),
 			'visitor_id'   => isset( $data['visitor_id'] ) ? sanitize_text_field( $data['visitor_id'] ) : null,
 			'person_id'    => isset( $data['person_id'] ) ? (int) $data['person_id'] : null,

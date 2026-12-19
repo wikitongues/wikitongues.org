@@ -2,7 +2,7 @@ parameters:
 	ignoreErrors:
 		-
 			message: "#^Call to an undefined method Mockery\\\\ExpectationInterface\\|Mockery\\\\HigherOrderMessage\\:\\:once\\(\\)\\.$#"
-			count: 9
+			count: 13
 			path: tests/unit/download-gateway/DownloadControllerTest.php
 
 		-
@@ -11,13 +11,18 @@ parameters:
 			path: tests/unit/download-gateway/DownloadControllerTest.php
 
 		-
+			message: "#^Call to an undefined method Mockery\\\\ExpectationInterface\\|Mockery\\\\HigherOrderMessage\\:\\:twice\\(\\)\\.$#"
+			count: 1
+			path: tests/unit/download-gateway/DownloadControllerTest.php
+
+		-
 			message: "#^Call to an undefined method Mockery\\\\ExpectationInterface\\|Mockery\\\\HigherOrderMessage\\:\\:once\\(\\)\\.$#"
-			count: 13
+			count: 20
 			path: tests/unit/download-gateway/GateControllerTest.php
 
 		-
 			message: "#^Call to an undefined method Mockery\\\\ExpectationInterface\\|Mockery\\\\HigherOrderMessage\\:\\:twice\\(\\)\\.$#"
-			count: 3
+			count: 4
 			path: tests/unit/download-gateway/GateControllerTest.php
 
 		-
@@ -57,7 +62,7 @@ parameters:
 
 		-
 			message: "#^Function get_field not found\\.$#"
-			count: 1
+			count: 2
 			path: wp-content/plugins/download-gateway/includes/class-document-file-resolver.php
 
 		-
@@ -116,12 +121,12 @@ parameters:
 			path: wp-content/plugins/wt-gallery/includes/templates/gallery-fellows.php
 
 		-
-			message: "#^Variable \\$title might not be defined\\.$#"
+			message: "#^Variable \\$query might not be defined\\.$#"
 			count: 1
 			path: wp-content/plugins/wt-gallery/includes/templates/gallery-languages.php
 
 		-
-			message: "#^Variable \\$query might not be defined\\.$#"
+			message: "#^Variable \\$title might not be defined\\.$#"
 			count: 1
 			path: wp-content/plugins/wt-gallery/includes/templates/gallery-languages.php
 
@@ -216,6 +221,11 @@ parameters:
 			path: wp-content/themes/blankslate-child/header.php
 
 		-
+			message: "#^Function update_field not found\\.$#"
+			count: 3
+			path: wp-content/themes/blankslate-child/includes/cli/migrate-document-versions.php
+
+		-
 			message: "#^Function delete_field not found\\.$#"
 			count: 1
 			path: wp-content/themes/blankslate-child/includes/cli/migrate-fellow-category-banner.php
@@ -231,8 +241,8 @@ parameters:
 			path: wp-content/themes/blankslate-child/includes/cli/migrate-people.php
 
 		-
-			message: "#^Function get_field not found\\.$#"
-			count: 4
+			message: "#^Function acf_add_validation_error not found\\.$#"
+			count: 2
 			path: wp-content/themes/blankslate-child/includes/integrations/document-download-handler.php
 
 		-
@@ -244,6 +254,7 @@ parameters:
 			message: "#^Function acf_flush_value_cache not found\\.$#"
 			count: 1
 			path: wp-content/themes/blankslate-child/includes/integrations/resource-card-abilities.php
+
 		-
 			message: "#^Function add_sub_row not found\\.$#"
 			count: 1
@@ -256,7 +267,7 @@ parameters:
 
 		-
 			message: "#^Function get_field not found\\.$#"
-			count: 5
+			count: 3
 			path: wp-content/themes/blankslate-child/includes/taxonomies/documents.php
 
 		-
@@ -282,6 +293,11 @@ parameters:
 		-
 			message: "#^Function get_field not found\\.$#"
 			count: 3
+			path: wp-content/themes/blankslate-child/includes/template/document-versions.php
+
+		-
+			message: "#^Function get_field not found\\.$#"
+			count: 3
 			path: wp-content/themes/blankslate-child/includes/template/router.php
 
 		-
@@ -301,7 +317,7 @@ parameters:
 
 		-
 			message: "#^Function get_field not found\\.$#"
-			count: 2
+			count: 1
 			path: wp-content/themes/blankslate-child/modules/banners/banner--main.php
 
 		-
@@ -431,7 +447,7 @@ parameters:
 
 		-
 			message: "#^Function get_field not found\\.$#"
-			count: 2
+			count: 1
 			path: wp-content/themes/blankslate-child/modules/flexible-content/block-layout.php
 
 		-
@@ -811,7 +827,7 @@ parameters:
 
 		-
 			message: "#^Function get_field not found\\.$#"
-			count: 9
+			count: 5
 			path: wp-content/themes/blankslate-child/single-documents.php
 
 		-
@@ -825,13 +841,23 @@ parameters:
 			path: wp-content/themes/blankslate-child/single-documents.php
 
 		-
-			message: "#^Offset 'policy' on array\\{file_id\\: int, lang_id\\: mixed, lang_name\\: mixed, version\\: mixed, format\\: mixed, policy\\: null, disabled\\: false, intake\\: null, \\.\\.\\.\\} on left side of \\?\\? always exists and is always null\\.$#"
+			message: "#^Left side of \\|\\| is always false\\.$#"
+			count: 1
+			path: wp-content/themes/blankslate-child/single-documents.php
+
+		-
+			message: "#^Offset 'policy' on array\\{file_id\\: int, lang_id\\: mixed, lang_name\\: mixed, version\\: string\\|null, policy\\: null, disabled\\: false, intake\\: null, downloads\\: non\\-empty\\-array\\<int\\<0, max\\>, array\\{format\\: string, url\\: string\\}\\>\\} on left side of \\?\\? always exists and is always null\\.$#"
 			count: 1
 			path: wp-content/themes/blankslate-child/single-documents.php
 
 		-
 			message: "#^Right side of && is always false\\.$#"
-			count: 2
+			count: 1
+			path: wp-content/themes/blankslate-child/single-documents.php
+
+		-
+			message: "#^Ternary operator condition is always false\\.$#"
+			count: 1
 			path: wp-content/themes/blankslate-child/single-documents.php
 
 		-

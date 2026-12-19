@@ -4,7 +4,7 @@ get_header();
 $description   = get_field( 'description' );
 $selected_file = get_field( 'selected_file' );
 if ( $selected_file ) {
-	$file_field = get_field( 'file', $selected_file->ID );
+	$file_field = wt_document_version_first_url( $selected_file->ID );
 }
 $file_cta = get_field( 'file_cta' );
 
@@ -15,23 +15,8 @@ render_download_ui( get_the_ID() );
 echo '</div>';
 
 function render_download_ui( $document_id ) {
-	// Fetch all files
-	$files = get_posts(
-		array(
-			'post_type'      => 'document_files',
-			'meta_query'     => array(
-				array(
-					'key'     => 'parent_download',
-					'value'   => $document_id,
-					'compare' => '=',
-				),
-			),
-			'orderby'        => 'meta_value_num',
-			'meta_key'       => 'version',
-			'order'          => 'DESC',
-			'posts_per_page' => -1,
-		)
-	);
+	// One row per version, newest first; each lists its files by format.
+	$files = wt_document_versions( $document_id );
 
 	if ( ! $files ) {
 			echo '<p>No files available for download.</p>';
@@ -51,8 +36,7 @@ function render_download_ui( $document_id ) {
 		$lang_id   = is_object( $lang_obj ) ? $lang_obj->ID : null;
 		$iso_code  = $lang_id ? get_the_title( $lang_id ) : 'unknown';
 		$lang_name = $lang_id ? ( get_field( 'standard_name', $lang_id ) ?: get_the_title( $lang_id ) ) : 'Unknown';
-		$version   = get_field( 'version', $file->ID );
-		$format    = get_field( 'format', $file->ID );
+		$version   = wt_semver_normalize( get_post_meta( $file->ID, 'version', true ) );
 
 		if ( $lang_id && ! isset( $lang_index[ $lang_id ] ) ) {
 			$lang_index[ $lang_id ] = array(
@@ -64,17 +48,23 @@ function render_download_ui( $document_id ) {
 			}
 		}
 
-		// Resolve gateway link or direct file URL.
+		// Resolve a gateway link or a direct file URL for each format.
+		$policy   = null;
+		$disabled = false;
+		$intake   = null;
 		if ( $gateway_active ) {
 			$policy   = \WT\DownloadGateway\PolicyResolver::resolve( $file->ID );
 			$disabled = ( $policy === \WT\DownloadGateway\SettingsRepository::POLICY_DISABLED );
 			$intake   = $disabled ? null : \WT\DownloadGateway\IntakeResolver::resolve( $file->ID );
-			$dl_url   = $disabled ? null : rest_url( GATEWAY_REST_NAMESPACE . '/download/' . $file->ID );
-		} else {
-			$policy   = null;
-			$disabled = false;
-			$intake   = null;
-			$dl_url   = get_field( 'file', $file->ID ) ?: null;
+		}
+		$downloads = array();
+		foreach ( wt_document_version_files( $file->ID ) as $version_file ) {
+			$downloads[] = array(
+				'format' => $version_file['format'],
+				'url'    => $gateway_active
+					? add_query_arg( 'file', rawurlencode( $version_file['format'] ), rest_url( GATEWAY_REST_NAMESPACE . '/download/' . $file->ID ) )
+					: $version_file['url'],
+			);
 		}
 
 		$file_rows[] = array(
@@ -82,11 +72,10 @@ function render_download_ui( $document_id ) {
 			'lang_id'   => $lang_id,
 			'lang_name' => $lang_name,
 			'version'   => $version,
-			'format'    => $format,
 			'policy'    => $policy,
 			'disabled'  => $disabled,
 			'intake'    => $intake,
-			'dl_url'    => $dl_url,
+			'downloads' => $downloads,
 		);
 	}
 
@@ -114,7 +103,6 @@ function render_download_ui( $document_id ) {
 				<tr>
 					<th>Language</th>
 					<th>Version</th>
-					<th>Format</th>
 					<th>Download</th>
 				</tr>
 			</thead>
@@ -123,23 +111,25 @@ function render_download_ui( $document_id ) {
 					<tr data-lang-id="<?php echo esc_attr( $row['lang_id'] ); ?>"<?php echo ( $row['lang_id'] !== $default_lang_id ) ? ' style="display:none"' : ''; ?>>
 						<td><?php echo esc_html( $row['lang_name'] ); ?></td>
 						<td class="version"><?php echo esc_html( $row['version'] ); ?></td>
-						<td><?php echo esc_html( $row['format'] ); ?></td>
 						<td>
-							<?php if ( $row['disabled'] ) : ?>
+							<?php if ( $row['disabled'] || ! $row['downloads'] ) : ?>
 								<span>Unavailable</span>
-							<?php elseif ( $row['dl_url'] && $gateway_active ) : ?>
-								<a href="<?php echo esc_url( $row['dl_url'] ); ?>"
-									class="gateway-download-link"
-									data-post-id="<?php echo esc_attr( (string) $row['file_id'] ); ?>"
-									data-policy="<?php echo esc_attr( $row['policy'] ?? '' ); ?>"
-									data-post-type="document_files"
-									data-intake-set="<?php echo esc_attr( is_array( $row['intake'] ) ? $row['intake']['set'] : '' ); ?>"
-									data-intake-always="<?php echo ( is_array( $row['intake'] ) && $row['intake']['always'] ) ? '1' : '0'; ?>"
-									data-download-source="resource-page">Download</a>
-							<?php elseif ( $row['dl_url'] ) : ?>
-								<a href="<?php echo esc_url( $row['dl_url'] ); ?>">Download</a>
 							<?php else : ?>
-								<span>Unavailable</span>
+								<?php foreach ( $row['downloads'] as $download ) : ?>
+									<?php if ( $gateway_active ) : ?>
+										<a href="<?php echo esc_url( $download['url'] ); ?>"
+											class="gateway-download-link"
+											data-post-id="<?php echo esc_attr( (string) $row['file_id'] ); ?>"
+											data-file-format="<?php echo esc_attr( $download['format'] ); ?>"
+											data-policy="<?php echo esc_attr( $row['policy'] ?? '' ); ?>"
+											data-post-type="document_files"
+											data-intake-set="<?php echo esc_attr( is_array( $row['intake'] ) ? $row['intake']['set'] : '' ); ?>"
+											data-intake-always="<?php echo ( is_array( $row['intake'] ) && $row['intake']['always'] ) ? '1' : '0'; ?>"
+											data-download-source="resource-page"><?php echo esc_html( $download['format'] ?: 'Download' ); ?></a>
+									<?php else : ?>
+										<a href="<?php echo esc_url( $download['url'] ); ?>"><?php echo esc_html( $download['format'] ?: 'Download' ); ?></a>
+									<?php endif; ?>
+								<?php endforeach; ?>
 							<?php endif; ?>
 						</td>
 					</tr>

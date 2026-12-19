@@ -13,7 +13,7 @@ Field definitions live in `wp-content/themes/blankslate-child/acf-json/` (one JS
 - [Territories and regions](#territories-and-regions)
 - [Fellows](#fellows)
 - [People](#people)
-- [Documents and document files](#documents-and-document-files)
+- [Documents and document versions](#documents-and-document-versions)
 - [Financials (Form 990s)](#financials-form-990s)
 - [Smaller types](#smaller-types)
 - [Editorial content](#editorial-content)
@@ -52,7 +52,7 @@ The download gateway's contacts (`wp_gateway_people`) are not content and not pa
 | `fellows` | A Revitalization Fellow | `/fellows/{slug}/` | `single-fellows.php` | Yes |
 | `people` | Staff, board, advisors, volunteers | None: redirects to the staff page | Sections of `template-people.php` pages | **No** |
 | `documents` | A downloadable resource, such as a toolkit guide | `/documents/{slug}/` | `single-documents.php` | Yes |
-| `document_files` | One version of a document (language, format) | None | Downloaded through the gateway | No |
+| `document_files` | One version of a document (a language at a semver number): its PDFs and/or text | None | Downloaded through the gateway | No |
 | `form_990` | An annual IRS filing | Listed at `/financials/` | `archive-form_990.php` | **No** |
 | `events` | An event | None: redirects to `/events` | `events-page.php` lists them | Yes |
 | `careers` | A job or volunteer opening | `/careers/{slug}/` | `single-careers.php` | Yes |
@@ -159,19 +159,22 @@ Territories arrived in February 2026 (#445, #491) and give the archive a geograp
 
 ---
 
-## Documents and document files
+## Documents and document versions
 
-A **document** is a resource page; **document files** are its downloadable versions.
+A **document** is a resource page; its **versions** (the `document_files` post type, labelled *Document Versions* in the admin) are what it publishes, one post per language at a version number.
 
-| | `documents` | `document_files` |
+| | `documents` | `document_files` (Document Versions) |
 |---|---|---|
-| Is | The resource: title, thumbnail, editorial content, CTA text | One version: a language and format of the file |
-| Fields | `selected_file` (the default version), `file_cta` | `parent_download` (its document), `version`, `version_date`, `language` (a language post), `format`, `file` |
+| Is | The resource: title, thumbnail, editorial content, CTA text | One version: a language at a semver number, with its PDFs and/or a web text |
+| Fields | `selected_file` (the default version), `file_cta` | `parent_download` (its document), `language` (a language post), `version` (`edition.minor`, e.g. `2.1`), `version_date`, `files` (repeater: `format`, `file`), `text` (wysiwyg) |
 | Public | `/documents/{slug}/`; the archive redirects to `/revitalization` | Not public; downloaded through the gateway |
+
+- **Versions are semver.** The major number is an **edition**, shared by every language of the document: a new version joins an edition the document has, or opens the next one. A document's first version may start at any edition, since earlier editions aren't online (the toolkit starts at 2.0), and a saved version keeps its edition. A correction (a typo, a broken link) is a minor bump on the same post; its earlier state stays in the post's revisions. A version needs files, a text, or both, and lists each format once. The first file is its primary download. Helpers: `includes/template/document-versions.php`.
+- **Migration.** `wp wt migrate-document-versions` (dry run by default; `--execute` writes) merges the old one-post-per-format versions into the lowest post ID, trashes the rest with `_merged_into` and `_merged_format` (so their old download links and event history still resolve), and renumbers `2` → `2.0`. A second run makes 0 changes.
 
 - **The page.** `single-documents.php` shows the description, a banner with a download button for the selected file, a versions table that visitors can filter by language, and an invitation to help translate (a `mailto:` link to hello@wikitongues.org, #606).
 - **Downloads.** Every download goes through the gateway (#598). Banners and editorial card blocks that point at a document download its `selected_file` (see [download-gateway.md](download-gateway.md#where-download-links-appear)).
-- **Admin.** The `selected_file` picker only offers the document's own files. The document files list has sortable version, language and format columns.
+- **Admin.** The `selected_file` picker only offers the document's own versions. The Document Versions list shows version, language, files and text; version and language sort. Titles are generated: `{document}_v{version}_{language code}`.
 
 ---
 

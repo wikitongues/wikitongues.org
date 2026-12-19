@@ -54,7 +54,7 @@ function custom_reorder_admin_menu( array $menu_order ): array {
 		'upload.php',                         // Media
 		'wt-section-documents',               // ── Documents ────────────────────
 		'edit.php?post_type=documents',       // Documents
-		'edit.php?post_type=document_files',  // Document Files
+		'edit.php?post_type=document_files',  // Document Versions
 		'wt-section-admin',                   // ── Admin ────────────────────────
 		'edit.php?post_type=acf-field-group', // ACF
 		// 'batch-update',                    // Batch Update

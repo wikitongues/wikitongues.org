@@ -22,13 +22,15 @@ class TokenRepository {
 	 * @param int         $ttl_seconds  Seconds until expiry. Defaults to TTL_DEFAULT.
 	 * @param string|null $visitor_id   gateway_vid cookie value, if known.
 	 * @param int|null    $person_id    FK to wp_gateway_people, if gate was completed.
+	 * @param string|null $file_format  The file's format within the item (e.g. A4); null for its first file.
 	 * @return string 64-character hex token.
 	 */
 	public static function create(
 		int $post_id,
 		int $ttl_seconds = self::TTL_DEFAULT,
 		?string $visitor_id = null,
-		?int $person_id = null
+		?int $person_id = null,
+		?string $file_format = null
 	): string {
 		global $wpdb;
 
@@ -37,12 +39,13 @@ class TokenRepository {
 		$wpdb->insert(
 			$wpdb->prefix . 'gateway_tokens',
 			array(
-				'token'      => $token,
-				'post_id'    => $post_id,
-				'visitor_id' => $visitor_id,
-				'person_id'  => $person_id,
-				'expires_at' => gmdate( 'Y-m-d H:i:s', time() + $ttl_seconds ),
-				'created_at' => gmdate( 'Y-m-d H:i:s' ),
+				'token'       => $token,
+				'post_id'     => $post_id,
+				'file_format' => $file_format,
+				'visitor_id'  => $visitor_id,
+				'person_id'   => $person_id,
+				'expires_at'  => gmdate( 'Y-m-d H:i:s', time() + $ttl_seconds ),
+				'created_at'  => gmdate( 'Y-m-d H:i:s' ),
 			)
 		);
 

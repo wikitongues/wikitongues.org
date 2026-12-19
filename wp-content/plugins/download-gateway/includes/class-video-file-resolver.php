@@ -19,7 +19,7 @@ class VideoFileResolver implements FileResolver {
 		$this->adapter = $adapter ?? new DropboxAdapter();
 	}
 
-	public function resolve( int $post_id ): ?string {
+	public function resolve( int $post_id, ?string $file_format = null ): ?string {
 		$shared_url = get_field( 'dropbox_link', $post_id );
 
 		if ( empty( $shared_url ) || ! is_string( $shared_url ) ) {
