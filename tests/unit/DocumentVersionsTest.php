@@ -37,9 +37,10 @@ class DocumentVersionsTest extends TestCase {
 	// wt_document_version_error() — rule 2a
 	// -------------------------------------------------------------------------
 
-	public function test_a_first_version_opens_edition_one(): void {
+	public function test_a_first_version_may_start_at_any_edition(): void {
+		// Earlier editions aren't online: the toolkit's first version here is 2.0.
 		$this->assertNull( wt_document_version_error( '1.0', array() ) );
-		$this->assertNotNull( wt_document_version_error( '2.0', array() ) );
+		$this->assertNull( wt_document_version_error( '2.0', array() ) );
 	}
 
 	public function test_a_version_joins_an_edition_or_opens_the_next(): void {
@@ -47,12 +48,26 @@ class DocumentVersionsTest extends TestCase {
 		$this->assertNull( wt_document_version_error( '1.0', array( 1 ) ) );
 		$this->assertNull( wt_document_version_error( '1.1', array( 1 ) ) );
 		$this->assertNull( wt_document_version_error( '2.0', array( 1 ) ) );
-		$this->assertNotNull( wt_document_version_error( '3.0', array( 1 ) ) );
+		$this->assertSame(
+			'This document has edition 1. Use one of those, or 2 for a new edition.',
+			wt_document_version_error( '3.0', array( 1 ) )
+		);
+	}
+
+	public function test_a_saved_version_keeps_its_own_edition(): void {
+		// The toolkit's only version, 2.0, re-saved: no other version has an edition.
+		$this->assertNull( wt_document_version_error( '2.0', array(), 2 ) );
+		$this->assertNull( wt_document_version_error( '2.1', array(), 2 ) );
+		// English 3.0 re-saved beside Spanish 1.0 (a gap from before the rule).
+		$this->assertNull( wt_document_version_error( '3.0', array( 1 ), 3 ) );
+		$this->assertNull( wt_document_version_error( '4.0', array( 1 ), 3 ) );
+		$this->assertNotNull( wt_document_version_error( '5.0', array( 1 ), 3 ) );
 	}
 
 	public function test_malformed_and_zero_editions_are_refused(): void {
 		$this->assertNotNull( wt_document_version_error( 'two', array( 1 ) ) );
 		$this->assertNotNull( wt_document_version_error( '0.1', array() ) );
+		$this->assertNotNull( wt_document_version_error( '2.0.1', array() ) );
 	}
 
 	// -------------------------------------------------------------------------

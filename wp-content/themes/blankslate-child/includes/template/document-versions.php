@@ -43,13 +43,17 @@ function wt_semver_edition( $version ) {
 
 /**
  * Why a version number can't be used, given the editions the document has.
- * A version joins an existing edition or opens the next one.
+ * A version joins an existing edition or opens the next one. A document's
+ * first version may start at any edition: earlier editions aren't online
+ * (the toolkit's first version here is 2.0). A saved version keeps its own
+ * edition.
  *
  * @param string     $version  Submitted version number.
  * @param array<int> $editions Editions the document's other versions use.
+ * @param int        $current  The edition this version is saved with; 0 for a new one.
  * @return string|null Error message, or null when it's fine.
  */
-function wt_document_version_error( $version, array $editions ) {
+function wt_document_version_error( $version, array $editions, $current = 0 ) {
 	$normal = wt_semver_normalize( $version );
 	if ( null === $normal ) {
 		return 'Use edition.minor, e.g. 2.0 or 2.1.';
@@ -58,10 +62,19 @@ function wt_document_version_error( $version, array $editions ) {
 	if ( $edition < 1 ) {
 		return 'Editions start at 1.';
 	}
-	$next = $editions ? max( $editions ) + 1 : 1;
-	if ( ! in_array( $edition, $editions, true ) && $edition !== $next ) {
-		$known = $editions ? 'This document has edition ' . implode( ', ', $editions ) . '; ' : '';
-		return $known . 'use one of those, or ' . $next . ' for a new edition.';
+	if ( ! $editions ) {
+		return null;
+	}
+	$allowed = $editions;
+	if ( $current > 0 ) {
+		$allowed[] = (int) $current;
+	}
+	$next = max( $allowed ) + 1;
+	if ( ! in_array( $edition, $allowed, true ) && $edition !== $next ) {
+		$allowed = array_values( array_unique( $allowed ) );
+		sort( $allowed );
+		$label = 1 === count( $allowed ) ? 'edition ' : 'editions ';
+		return 'This document has ' . $label . implode( ', ', $allowed ) . '. Use one of those, or ' . $next . ' for a new edition.';
 	}
 	return null;
 }

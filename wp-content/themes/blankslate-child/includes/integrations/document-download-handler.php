@@ -85,7 +85,8 @@ function validate_unique_document_file( $valid, $value, $field, $input_name ) {
 		return $valid;
 	}
 
-	$error = wt_document_version_error( (string) $value, wt_document_editions( $parent, $post_id ) );
+	$current = $post_id ? wt_semver_edition( get_post_meta( $post_id, 'version', true ) ) : 0;
+	$error   = wt_document_version_error( (string) $value, wt_document_editions( $parent, $post_id ), $current );
 	if ( null !== $error ) {
 		return $error;
 	}
