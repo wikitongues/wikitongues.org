@@ -13,6 +13,7 @@ const WT_RIGHTS_PROJECT_TEXT = array(
 	'why_heading'      => 'rights_why_heading',
 	'paper_kicker'     => 'rights_paper_kicker',
 	'paper_intro'      => 'rights_paper_intro',
+	'paper_document'   => 'rights_paper_document',
 	'paper_text'       => 'rights_paper_text',
 	'paper_file'       => 'rights_paper_file',
 	'schedule_heading' => 'rights_schedule_heading',
@@ -81,4 +82,60 @@ function wt_rights_project_kicker( string $announced_on, string $today, string $
  */
 function wt_rights_today_eastern(): string {
 	return ( new DateTimeImmutable( 'now', new DateTimeZone( 'America/New_York' ) ) )->format( 'Y-m-d' );
+}
+
+/**
+ * Where the white paper's links go (plan 2.2, "White paper as a document
+ * version", rule 9). With a document picked, "Read the white paper" opens its
+ * page and the PDF is the release's paper_url. Without one, the page keeps the
+ * old block: the text inline and the picked PDF, else paper_url.
+ *
+ * @param string $document_url The picked document's permalink, or ''.
+ * @param string $text         The old inline text field, or ''.
+ * @param string $file_url     The old PDF field's URL, or ''.
+ * @param string $paper_url    The release's paper_url, or ''.
+ * @return array{read: string, text: string, pdf: string} read: the document page; text: inline text; pdf: the PDF link.
+ */
+function wt_rights_paper_links( string $document_url, string $text, string $file_url, string $paper_url ): array {
+	if ( '' !== $document_url ) {
+		return array(
+			'read' => $document_url,
+			'text' => '',
+			'pdf'  => $paper_url,
+		);
+	}
+	return array(
+		'read' => '',
+		'text' => $text,
+		'pdf'  => '' !== $file_url ? $file_url : $paper_url,
+	);
+}
+
+/**
+ * The white paper's document page, as picked on the project page, or ''.
+ * The schedule reads it on the hub too, so it finds the project page itself.
+ */
+function wt_rights_paper_document_url(): string {
+	static $url = null;
+	if ( null !== $url ) {
+		return $url;
+	}
+	$url   = '';
+	$pages = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one indexed lookup.
+			'meta_value'     => 'template-rights-project.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		)
+	);
+	if ( $pages ) {
+		$document_id = (int) wt_rights_project_fields( (int) $pages[0] )['paper_document'];
+		if ( $document_id > 0 && 'publish' === get_post_status( $document_id ) ) {
+			$url = (string) get_permalink( $document_id );
+		}
+	}
+	return $url;
 }
